@@ -12,14 +12,3 @@ document.querySelectorAll(".nav__menu a").forEach((a) =>
     toggle?.setAttribute("aria-expanded", "false");
   })
 );
-
-// Newsletter form: placeholder handler until a mailing-list provider is connected
-const form = document.querySelector(".subscribe__form");
-form?.addEventListener("submit", (e) => {
-  e.preventDefault();
-  const input = form.querySelector("input");
-  if (!input.checkValidity()) return input.reportValidity();
-  input.value = "";
-  input.placeholder = "Thanks! You're on the list.";
-  form.classList.add("is-done");
-});

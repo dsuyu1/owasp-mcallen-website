@@ -21,26 +21,17 @@ assets/icons/       UI icons (from the Figma file)
 assets/vectors/     hand-drawn underlines and dashed curves (from the Figma file)
 ```
 
-## Placeholders to replace
+## Content
 
-Every placeholder file starts with `placeholder-`. Keep the file name when you swap one, or update the `src` in `index.html`.
+Page content comes from the chapter's page on owasp.org (https://owasp.org/chapters/mcallen): the About text, focus areas, Robot TARA project, leaders, meetings and social links. Meeting and project images were downloaded from that page into `assets/img/` (`chapter-banner.webp`, `robot-tara.webp`, `meeting-*.webp`). When owasp.org changes, for example a new meeting, update `index.html` to match.
 
-| File | Where it appears | Suggested size |
-| --- | --- | --- |
-| `assets/img/placeholder-hero-1.webp` | Hero collage, left card (cut-out portrait, transparent PNG works best) | ~600px wide |
-| `assets/img/placeholder-hero-2.webp` | Hero collage, bottom card (head pops out above the card) | ~600px wide |
-| `assets/img/placeholder-hero-3.webp` | Hero collage, top card | ~600px wide |
-| `assets/img/placeholder-member-1…4.webp` | "Meet the leaders" cards (also change names, roles and cities) | portrait or landscape |
-| `assets/img/placeholder-trip.webp` | Workshop cards | 1100×733 |
-| `assets/img/placeholder-event-1.webp`, `placeholder-event-2.webp` | Event cards | ~650px tall |
+Still placeholder:
 
-Text that also needs real content:
-
-- Leader names, roles and cities (`.members__row`)
-- Workshop titles, dates and prices (`.trips__grid`)
-- Event names, venues and dates (`.events__grid`)
-- Second event card (the first card is the real Dec 12, 2026 kickoff, 8 AM – 12 PM CST)
-- Newsletter form: `js/main.js` only shows a thank-you message. Point the form `action` at your mailing-list provider (Mailchimp, Buttondown, Google Form, etc.).
+| File / section | Notes |
+| --- | --- |
+| `assets/img/placeholder-hero-1…3.webp` | Hero collage stock portraits (transparent cut-outs work best, ~600px wide) |
+| Leader cards | Show initials. Add photos by replacing the `.profile__photo--initials` block with an `<img>` |
+| "Our Projects" cards 2 and 3 | "Coming Soon" until the chapter starts another project |
 
 ## Deployment
 
