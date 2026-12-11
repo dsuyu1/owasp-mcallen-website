@@ -27,14 +27,14 @@ Every placeholder file starts with `placeholder-`. Keep the file name when you s
 
 | File | Where it appears | Suggested size |
 | --- | --- | --- |
-| `assets/img/placeholder-hero-1.png` | Hero collage, left card (cut-out portrait, transparent PNG works best) | ~600px wide |
-| `assets/img/placeholder-hero-2.png` | Hero collage, bottom card (head pops out above the card) | ~600px wide |
-| `assets/img/placeholder-hero-3.png` | Hero collage, top card | ~600px wide |
-| `assets/img/placeholder-video.jpg` | "Welcome" video thumbnail (link it to a real video in `index.html`) | 1800×1200 |
+| `assets/img/placeholder-hero-1.webp` | Hero collage, left card (cut-out portrait, transparent PNG works best) | ~600px wide |
+| `assets/img/placeholder-hero-2.webp` | Hero collage, bottom card (head pops out above the card) | ~600px wide |
+| `assets/img/placeholder-hero-3.webp` | Hero collage, top card | ~600px wide |
+| `assets/img/placeholder-video.webp` | "Welcome" video thumbnail (link it to a real video in `index.html`) | 1800×1200 |
 | `assets/img/placeholder-sponsor-1…6.svg` | Sponsor logo strip | ~130×40 |
-| `assets/img/placeholder-member-1…4.jpg` | "Meet the leaders" cards (also change names, roles and cities) | portrait or landscape |
-| `assets/img/placeholder-trip.jpg` | Workshop cards | 1100×733 |
-| `assets/img/placeholder-event-1.jpg`, `placeholder-event-2.jpg` | Event cards | ~650px tall |
+| `assets/img/placeholder-member-1…4.webp` | "Meet the leaders" cards (also change names, roles and cities) | portrait or landscape |
+| `assets/img/placeholder-trip.webp` | Workshop cards | 1100×733 |
+| `assets/img/placeholder-event-1.webp`, `placeholder-event-2.webp` | Event cards | ~650px tall |
 
 Text that also needs real content:
 
