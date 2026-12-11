@@ -43,3 +43,12 @@ Text that also needs real content:
 - Event names, venues and dates (`.events__grid`)
 - Second event card (the first card is the real Dec 12, 2026 kickoff; its calendar link assumes a 2-hour slot)
 - Newsletter form: `js/main.js` only shows a thank-you message. Point the form `action` at your mailing-list provider (Mailchimp, Buttondown, Google Form, etc.).
+
+## Deployment
+
+Hosted on Cloudflare Pages (project `owasp-mcallen`), connected to this GitHub repo. No build step: Pages serves the repo root as-is.
+
+- Production: https://owaspmcallen.org (and www), via proxied CNAMEs to `owasp-mcallen.pages.dev`
+- Production branch is currently `claude/happy-dirac-se04bs`. After merging to `main`, change it in Pages → Settings → Builds & deployments.
+- Every push to the production branch redeploys. Other branches get preview URLs.
+- `_headers` sets security headers (CSP, HSTS, X-Frame-Options, etc.). If you add a third-party script, font or image host, add it to the CSP there.
