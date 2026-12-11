@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OWASP McAllen | Application Security Community in the Rio Grande Valley</title>
+  <meta name="description" content="OWASP McAllen is the local chapter of the OWASP Foundation in the Rio Grande Valley: meetups, workshops, CTFs and a community of people who build and break software securely." />
+  <link rel="icon" type="image/png" href="assets/img/owasp-mcallen-logo-dark.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Darker+Grotesque:wght@500;600;700&family=Inter:wght@300;400;500&family=Manrope:wght@200;300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- ============ NAV ============ -->
+  <header class="nav">
+    <div class="container nav__inner">
+      <a href="#home" class="nav__logo" aria-label="OWASP McAllen home">
+        <img src="assets/img/owasp-mcallen-logo-dark.png" alt="OWASP McAllen" />
+      </a>
+      <button class="nav__toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav-menu">
+        <span></span><span></span><span></span>
+      </button>
+      <nav id="nav-menu" class="nav__menu">
+        <ul class="nav__items">
+          <li><a href="#home">Home</a></li>
+          <li><a href="#about">About us</a></li>
+          <li><a href="#events">Events</a></li>
+          <li><a href="#workshops">Workshops</a></li>
+          <li><a href="#resources">Resources</a></li>
+        </ul>
+        <a href="#join" class="btn btn--outline nav__cta">Join chapter</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ HERO ============ -->
+    <section class="hero" id="home">
+      <img class="hero__curve" src="assets/vectors/hero-curve-right.svg" alt="" aria-hidden="true" />
+      <div class="hero__inner">
+        <div class="hero__collage-wrap">
+          <div class="hero__collage" aria-hidden="true">
+            <img class="collage__loop" src="assets/vectors/hero-dashed-loop.svg" alt="" />
+            <img class="collage__dot collage__dot--1" src="assets/icons/dot.svg" alt="" />
+
+            <!-- Stock photo placeholder: replace assets/img/placeholder-hero-1.png -->
+            <div class="collage__card collage__card--1">
+              <img class="collage__photo" src="assets/img/placeholder-hero-1.png" alt="" />
+            </div>
+
+            <!-- Stock photo placeholder: replace assets/img/placeholder-hero-2.png -->
+            <div class="collage__card collage__card--2">
+              <img class="collage__photo" src="assets/img/placeholder-hero-2.png" alt="" />
+            </div>
+            <div class="collage__pop collage__pop--2">
+              <img src="assets/img/placeholder-hero-2.png" alt="" />
+            </div>
+            <div class="connect connect--a">
+              <img src="assets/icons/code-circle.svg" alt="" />
+              <p>Hey! I’m a Developer<br />Let’s connect.</p>
+            </div>
+
+            <img class="collage__dot collage__dot--2" src="assets/icons/dot.svg" alt="" />
+            <div class="connect connect--b">
+              <img src="assets/icons/data.svg" alt="" />
+              <p>Hey! I’m a Pentester<br />Let’s connect.</p>
+            </div>
+
+            <!-- Stock photo placeholder: replace assets/img/placeholder-hero-3.png -->
+            <div class="collage__card collage__card--3">
+              <img class="collage__photo" src="assets/img/placeholder-hero-3.png" alt="" />
+            </div>
+            <div class="collage__pop collage__pop--3">
+              <img src="assets/img/placeholder-hero-3.png" alt="" />
+            </div>
+            <div class="connect connect--c">
+              <img src="assets/icons/global-sm.svg" alt="" />
+              <p>Hey! I’m a Security Engineer<br />Let’s connect.</p>
+            </div>
+            <img class="collage__dot collage__dot--3" src="assets/icons/dot.svg" alt="" />
+          </div>
+        </div>
+
+        <div class="hero__text">
+          <h1 class="hero__title">
+            The local community for <span class="hl hl--pen">secure builders</span> and hackers
+          </h1>
+          <p class="hero__lead">
+            Connect online and in-person, find opportunities, learn, hack, build and grow with a community of security people just like you.
+          </p>
+          <a href="#join" class="btn btn--dark btn--lg">Join chapter</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ WELCOME / VIDEO ============ -->
+    <section class="welcome" id="about">
+      <h2 class="section-title">Welcome to <span class="hl hl--welcome">OWASP McAllen</span></h2>
+      <p class="welcome__lead">
+        Watch an introduction video of who we are at OWASP McAllen, and the security community we are building in the Rio Grande Valley
+      </p>
+      <!-- Stock photo placeholder: replace assets/img/placeholder-video.jpg (or swap in an embedded video) -->
+      <a href="#" class="video" aria-label="Play introduction video">
+        <img class="video__img" src="assets/img/placeholder-video.jpg" alt="Chapter members collaborating around a table" />
+        <span class="video__overlay"></span>
+        <img class="video__play" src="assets/icons/play.svg" alt="" />
+      </a>
+
+      <!-- Sponsor logo placeholders: replace assets/img/placeholder-sponsor-*.svg -->
+      <ul class="logos" aria-label="Chapter sponsors">
+        <li><img src="assets/img/placeholder-sponsor-1.svg" alt="Sponsor 1" /></li>
+        <li><img src="assets/img/placeholder-sponsor-2.svg" alt="Sponsor 2" /></li>
+        <li><img src="assets/img/placeholder-sponsor-3.svg" alt="Sponsor 3" /></li>
+        <li><img src="assets/img/placeholder-sponsor-4.svg" alt="Sponsor 4" /></li>
+        <li><img src="assets/img/placeholder-sponsor-5.svg" alt="Sponsor 5" /></li>
+        <li><img src="assets/img/placeholder-sponsor-6.svg" alt="Sponsor 6" /></li>
+      </ul>
+    </section>
+
+    <!-- ============ WHAT HAPPENS ============ -->
+    <section class="features" id="resources">
+      <h2 class="section-title">What happens at <span class="hl hl--what">OWASP McAllen</span></h2>
+      <div class="features__grid">
+        <article class="feature">
+          <div class="feature__icon"><img src="assets/icons/book.svg" alt="" /></div>
+          <h3>Chapter Meetings</h3>
+          <p>Give a talk yourself or join one on an application security topic you're passionate about</p>
+        </article>
+        <article class="feature">
+          <div class="feature__icon"><img src="assets/icons/map.svg" alt="" /></div>
+          <h3>Hands-on Workshops</h3>
+          <p>Learn by doing alongside people who think like you. We break, fix, and secure real apps together in guided labs</p>
+        </article>
+        <article class="feature">
+          <div class="feature__icon"><img src="assets/icons/people.svg" alt="" /></div>
+          <h3>CTFs and Hack Nights</h3>
+          <p>We host capture-the-flag events and social hack nights. A great chance to leave your desk and meet others like you</p>
+        </article>
+        <article class="feature">
+          <div class="feature__icon"><span class="feature__num">4</span></div>
+          <h3>Opportunities &amp; Resources</h3>
+          <p>Find your next job, internship, certification, or bug bounty program. We share opportunities and resources for career growth.</p>
+        </article>
+        <article class="feature">
+          <div class="feature__icon"><img src="assets/icons/global.svg" alt="" /></div>
+          <h3>OWASP Projects</h3>
+          <p>Get involved with flagship OWASP projects like the Top 10, ASVS, ZAP and Juice Shop, and contribute to open source security.</p>
+        </article>
+        <article class="feature">
+          <div class="feature__icon"><img src="assets/icons/profile.svg" alt="" /></div>
+          <h3>Mentorship</h3>
+          <p>Grow your skills, network, and confidence by pairing with experienced practitioners and students across the Valley.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ MEMBERS ============ -->
+    <section class="members">
+      <h2 class="section-title">Meet the <span class="hl hl--members">leaders</span></h2>
+      <p class="members__lead">
+        A diverse group of developers, pentesters, security engineers, students, educators, researchers, IT professionals, and bug bounty hunters united with a common mission of making software in the Rio Grande Valley more secure.
+      </p>
+      <!-- Stock photo placeholders: replace assets/img/placeholder-member-*.jpg and the names below -->
+      <div class="members__row">
+        <article class="profile">
+          <div class="profile__photo"><img class="p1" src="assets/img/placeholder-member-1.jpg" alt="Chapter leader" /></div>
+          <h3>Leader Name</h3>
+          <p class="profile__role">Chapter Leader</p>
+          <p class="profile__loc"><img src="assets/icons/location.svg" alt="" />McAllen, TX</p>
+        </article>
+        <article class="profile">
+          <div class="profile__photo"><img class="p2" src="assets/img/placeholder-member-2.jpg" alt="Chapter leader" /></div>
+          <h3>Leader Name</h3>
+          <p class="profile__role">Chapter Leader</p>
+          <p class="profile__loc"><img src="assets/icons/location.svg" alt="" />Edinburg, TX</p>
+        </article>
+        <article class="profile">
+          <div class="profile__photo"><img class="p3" src="assets/img/placeholder-member-3.jpg" alt="Board member" /></div>
+          <h3>Member Name</h3>
+          <p class="profile__role">Events Coordinator</p>
+          <p class="profile__loc"><img src="assets/icons/location.svg" alt="" />Mission, TX</p>
+        </article>
+        <article class="profile">
+          <div class="profile__photo"><img class="p4" src="assets/img/placeholder-member-4.jpg" alt="Board member" /></div>
+          <h3>Member Name</h3>
+          <p class="profile__role">Outreach Lead</p>
+          <p class="profile__loc"><img src="assets/icons/location.svg" alt="" />Harlingen, TX</p>
+        </article>
+        <article class="profile">
+          <div class="profile__photo"><img class="p1" src="assets/img/placeholder-member-1.jpg" alt="Board member" /></div>
+          <h3>Member Name</h3>
+          <p class="profile__role">Workshop Lead</p>
+          <p class="profile__loc"><img src="assets/icons/location.svg" alt="" />Brownsville, TX</p>
+        </article>
+      </div>
+      <a href="#join" class="btn btn--dark btn--md">Become a member today</a>
+    </section>
+
+    <!-- ============ WORKSHOPS ============ -->
+    <section class="trips" id="workshops">
+      <img class="trips__curve" src="assets/vectors/trips-curve.svg" alt="" aria-hidden="true" />
+      <h2 class="section-title section-title--green">Upcoming <span class="hl hl--trips">Workshops</span></h2>
+      <div class="trips__grid">
+        <article class="trip">
+          <!-- Stock photo placeholder: replace assets/img/placeholder-trip.jpg -->
+          <div class="trip__img"><img src="assets/img/placeholder-trip.jpg" alt="Workshop placeholder image" /></div>
+          <h3>Intro to Web App Hacking</h3>
+          <p class="trip__desc">A hands-on evening covering the OWASP Top 10 using OWASP Juice Shop. Bring a laptop.</p>
+          <p class="trip__date">Date TBA, 2027</p>
+          <p class="trip__price"><strong>Free</strong><span>/person</span></p>
+          <a href="#" class="btn btn--dark btn--sm">See more <img src="assets/icons/arrow-right.svg" alt="" /></a>
+        </article>
+        <article class="trip trip--soon">
+          <div class="trip__img"><img src="assets/img/placeholder-trip.jpg" alt="" /></div>
+          <h3>Secure Code Review</h3>
+          <p class="trip__desc">Learn to spot vulnerabilities in real-world code and fix them.</p>
+          <p class="trip__date">Date TBA</p>
+          <p class="trip__price"><strong>Free</strong><span>/person</span></p>
+          <a href="#" class="btn btn--dark btn--sm" tabindex="-1">See more <img src="assets/icons/arrow-right.svg" alt="" /></a>
+          <div class="trip__soon"><span>Coming Soon...</span></div>
+        </article>
+        <article class="trip trip--soon">
+          <div class="trip__img"><img src="assets/img/placeholder-trip.jpg" alt="" /></div>
+          <h3>Beginner CTF Night</h3>
+          <p class="trip__desc">Team up and solve beginner-friendly security challenges.</p>
+          <p class="trip__date">Date TBA</p>
+          <p class="trip__price"><strong>Free</strong><span>/person</span></p>
+          <a href="#" class="btn btn--dark btn--sm" tabindex="-1">See more <img src="assets/icons/arrow-right.svg" alt="" /></a>
+          <div class="trip__soon"><span>Coming Soon...</span></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ EVENTS ============ -->
+    <section class="events" id="events">
+      <h2 class="section-title">Upcoming <span class="hl hl--events">Events</span></h2>
+      <div class="events__grid">
+        <article class="event">
+          <!-- Stock photo placeholder: replace assets/img/placeholder-event-1.jpg -->
+          <div class="event__img"><img src="assets/img/placeholder-event-1.jpg" alt="Event placeholder image" /></div>
+          <div class="event__body">
+            <dl>
+              <div><dt>Event name</dt><dd class="event__name">Chapter Kickoff Meeting</dd></div>
+              <div><dt>Venue</dt><dd>McAllen, TX (TBA)</dd></div>
+              <div><dt>Date</dt><dd>January 2027</dd></div>
+              <div><dt>Host</dt><dd>OWASP McAllen</dd></div>
+            </dl>
+            <a href="#" class="event__cal"><img src="assets/icons/add.svg" alt="" />Add to calendar</a>
+          </div>
+        </article>
+        <article class="event">
+          <!-- Stock photo placeholder: replace assets/img/placeholder-event-2.jpg -->
+          <div class="event__img"><img src="assets/img/placeholder-event-2.jpg" alt="Event placeholder image" /></div>
+          <div class="event__body">
+            <dl>
+              <div><dt>Event name</dt><dd class="event__name">OWASP Top 10 Deep Dive</dd></div>
+              <div><dt>Venue</dt><dd>Virtual</dd></div>
+              <div><dt>Date</dt><dd>February 2027</dd></div>
+              <div><dt>Host</dt><dd>OWASP McAllen</dd></div>
+            </dl>
+            <a href="#" class="event__cal"><img src="assets/icons/add.svg" alt="" />Add to calendar</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ SUBSCRIBE ============ -->
+    <section class="subscribe" id="join">
+      <h2 class="section-title">Subscribe</h2>
+      <p class="subscribe__lead">
+        Stay updated with OWASP McAllen news, meetup announcements, and the latest insights, happenings, and opportunities in application security across the Rio Grande Valley.
+      </p>
+      <form class="subscribe__form" action="#" method="post">
+        <label class="subscribe__field">
+          <img src="assets/icons/sms.svg" alt="" />
+          <span class="sr-only">Email address</span>
+          <input type="email" name="email" placeholder="Email Address" required />
+        </label>
+        <button type="submit">subscribe</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <img src="assets/img/owasp-mcallen-logo.png" alt="OWASP McAllen" />
+        <p>where secure builders connect</p>
+      </div>
+      <div class="footer__col footer__col--features">
+        <h4>Chapter</h4>
+        <ul>
+          <li><a href="#about">About Us</a></li>
+          <li><a href="#events">Events (Meetings &amp; CTFs)</a></li>
+          <li><a href="#workshops">Workshops</a></li>
+          <li><a href="#resources">Resources (Projects &amp; Talks)</a></li>
+          <li><a href="#join">Join chapter</a></li>
+        </ul>
+      </div>
+      <div class="footer__col footer__col--company">
+        <h4>OWASP</h4>
+        <ul>
+          <li><a href="https://owasp.org" target="_blank" rel="noopener">OWASP Foundation</a></li>
+          <li><a href="https://owasp.org/www-policy/operational/code-of-conduct" target="_blank" rel="noopener">Code of Conduct</a></li>
+          <li><a href="https://owasp.org/www-policy/operational/privacy" target="_blank" rel="noopener">Privacy policy</a></li>
+        </ul>
+      </div>
+      <p class="footer__copy">All Rights Reserved. OWASP McAllen 2026</p>
+      <ul class="footer__social">
+        <li><a href="#" aria-label="Instagram"><img src="assets/icons/instagram.svg" alt="" /></a></li>
+        <li><a href="#" aria-label="X (Twitter)"><img src="assets/icons/twitter.svg" alt="" /></a></li>
+        <li><a href="#" aria-label="LinkedIn"><img src="assets/icons/linkedin.svg" alt="" /></a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

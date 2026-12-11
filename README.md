@@ -1,0 +1,45 @@
+# OWASP McAllen Website
+
+Static landing page for the OWASP McAllen chapter. Plain HTML, CSS and a small JS file: no build step.
+
+## Run locally
+
+```bash
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000.
+
+## Structure
+
+```
+index.html          page markup
+css/styles.css      all styles (desktop layout matches the 1440px Figma frame, plus tablet/mobile breakpoints)
+js/main.js          mobile menu + placeholder newsletter handler
+assets/img/         logo and photos
+assets/icons/       UI icons (from the Figma file)
+assets/vectors/     hand-drawn underlines and dashed curves (from the Figma file)
+```
+
+## Placeholders to replace
+
+Every placeholder file starts with `placeholder-`. Keep the file name when you swap one, or update the `src` in `index.html`.
+
+| File | Where it appears | Suggested size |
+| --- | --- | --- |
+| `assets/img/placeholder-hero-1.png` | Hero collage, left card (cut-out portrait, transparent PNG works best) | ~600px wide |
+| `assets/img/placeholder-hero-2.png` | Hero collage, bottom card (head pops out above the card) | ~600px wide |
+| `assets/img/placeholder-hero-3.png` | Hero collage, top card | ~600px wide |
+| `assets/img/placeholder-video.jpg` | "Welcome" video thumbnail (link it to a real video in `index.html`) | 1800×1200 |
+| `assets/img/placeholder-sponsor-1…6.svg` | Sponsor logo strip | ~130×40 |
+| `assets/img/placeholder-member-1…4.jpg` | "Meet the leaders" cards (also change names, roles and cities) | portrait or landscape |
+| `assets/img/placeholder-trip.jpg` | Workshop cards | 1100×733 |
+| `assets/img/placeholder-event-1.jpg`, `placeholder-event-2.jpg` | Event cards | ~650px tall |
+
+Text that also needs real content:
+
+- Leader names, roles and cities (`.members__row`)
+- Workshop titles, dates and prices (`.trips__grid`)
+- Event names, venues and dates (`.events__grid`)
+- Footer social links (`.footer__social`, currently `#`)
+- Newsletter form: `js/main.js` only shows a thank-you message. Point the form `action` at your mailing-list provider (Mailchimp, Buttondown, Google Form, etc.).
