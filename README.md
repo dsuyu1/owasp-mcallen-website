@@ -45,7 +45,10 @@ Text that also needs real content:
 
 ## Deployment
 
-**Not deployed.** The site was briefly live on Cloudflare Pages and was taken down on 2026-12-11 until the content is final. The Pages project and its DNS records were deleted. The `owaspmcallen.org` zone is still in Cloudflare with no records.
+**Private preview only.** Cloudflare Pages project `owasp-mcallen` builds every pushed branch as a *preview*. The production branch is set to `main`, which doesn't exist yet, and production deploys are off. Every `*.owasp-mcallen.pages.dev` address is behind the Cloudflare Access app "OWASP McAllen site preview" (one-time PIN by email; only allowlisted emails get in). `owaspmcallen.org` has no DNS records and serves nothing.
+
+- Preview for this branch: https://claude-happy-dirac-se04bs.owasp-mcallen.pages.dev
+- To let co-leaders view it, add their emails to the Access app's "Site owner" policy (Zero Trust → Access → Applications).
 
 To preview without hosting, build a single self-contained HTML file (CSS, JS and images inlined) and open it in a browser:
 
