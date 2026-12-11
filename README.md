@@ -46,9 +46,14 @@ Text that also needs real content:
 
 ## Deployment
 
-Hosted on Cloudflare Pages (project `owasp-mcallen`), connected to this GitHub repo. No build step: Pages serves the repo root as-is.
+**Not deployed.** The site was briefly live on Cloudflare Pages and was taken down on 2026-12-11 until the content is final. The Pages project and its DNS records were deleted. The `owaspmcallen.org` zone is still in Cloudflare with no records.
 
-- Production: https://owaspmcallen.org (and www), via proxied CNAMEs to `owasp-mcallen.pages.dev`
-- Production branch is currently `claude/happy-dirac-se04bs`. After merging to `main`, change it in Pages → Settings → Builds & deployments.
-- Every push to the production branch redeploys. Other branches get preview URLs.
-- `_headers` sets security headers (CSP, HSTS, X-Frame-Options, etc.). If you add a third-party script, font or image host, add it to the CSP there.
+To preview without hosting, build a single self-contained HTML file (CSS, JS and images inlined) and open it in a browser:
+
+```bash
+python3 tools/build-preview.py
+```
+
+This writes `preview/owasp-mcallen-preview.html` (git-ignored).
+
+When the site is ready to launch: create a Cloudflare Pages project from this repo (no build command, output directory = repo root), add `owaspmcallen.org` and `www` as custom domains, and add proxied CNAMEs to `<project>.pages.dev`. `_headers` sets security headers (CSP, HSTS, X-Frame-Options, etc.). If you add a third-party script, font or image host, add it to the CSP there.
