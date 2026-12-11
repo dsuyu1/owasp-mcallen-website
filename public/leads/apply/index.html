@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apply to be a chapter lead | OWASP McAllen</title>
+  <meta name="description" content="Help run OWASP McAllen. Apply to be a chapter lead: plan meetings, run projects and grow the security community in the Rio Grande Valley." />
+  <link rel="icon" type="image/png" href="/assets/img/owasp-mcallen-logo-dark.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Darker+Grotesque:wght@500;600;700&family=Inter:wght@300;400;500&family=Manrope:wght@200;300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="page-apply">
+  <!-- ============ NAV ============ -->
+  <header class="nav">
+    <div class="container nav__inner">
+      <a href="/" class="nav__logo" aria-label="OWASP McAllen home">
+        <img src="/assets/img/owasp-mcallen-logo.png" alt="OWASP McAllen" />
+      </a>
+      <button class="nav__toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav-menu">
+        <span></span><span></span><span></span>
+      </button>
+      <nav id="nav-menu" class="nav__menu">
+        <ul class="nav__items">
+          <li><a href="/">Home</a></li>
+          <li><a href="/#about">About us</a></li>
+          <li><a href="/projects/">Projects</a></li>
+          <li><a href="/#meetings">Meetings</a></li>
+          <li><a href="/#leaders">Leaders</a></li>
+        </ul>
+        <div class="nav__actions">
+          <div class="nav__auth" data-auth hidden></div>
+          <a href="https://owasp.org/chapters/mcallen#chapter-application-form" class="btn btn--outline nav__cta" target="_blank" rel="noopener">Join chapter</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="phead">
+      <h1 class="section-title">Apply to be a <span class="hl hl--members">chapter lead</span></h1>
+      <p class="phead__lead">
+        Chapter leads plan meetings, find speakers and venues, run chapter projects, and welcome new members.
+        Tell us a little about yourself. When you submit, you’ll be added to the leads channel on our Discord so you can meet the team.
+      </p>
+      <div class="notice" data-notice role="status" hidden></div>
+    </section>
+
+    <section class="apply">
+      <div class="apply__card">
+        <div class="apply__gate" data-lead-gate hidden>
+          <p><strong>Sign in with Discord to apply.</strong> We use your Discord account to add you to the leads channel. Your answers are saved while you sign in.</p>
+          <a class="btn btn--discord" href="/auth/discord/login?next=/leads/apply/">Sign in with Discord</a>
+        </div>
+
+        <div class="apply__closed" data-lead-closed hidden>
+          <h2>Applications open soon</h2>
+          <p>We’re still setting up online applications. In the meantime, email <a href="mailto:damian.villarreal@owasp.org">damian.villarreal@owasp.org</a> or say hi on <a href="https://discord.gg/aNey2x23Vs" target="_blank" rel="noopener">Discord</a>.</p>
+        </div>
+
+        <div class="apply__done" data-lead-done hidden>
+          <h2>Thanks for applying!</h2>
+          <p>We got your application<span class="apply__when"> on <span data-when></span></span>. You’re now in the leads channel on Discord, where the current leads will reach out.</p>
+          <a class="btn btn--dark btn--sm" data-channel href="https://discord.gg/aNey2x23Vs" target="_blank" rel="noopener">Open the leads channel ↗</a>
+        </div>
+
+        <form class="apply__form" data-lead-form action="/api/lead-application" method="post">
+          <div class="field">
+            <label for="f-name">Your name</label>
+            <input id="f-name" name="name" type="text" maxlength="80" autocomplete="name" required />
+          </div>
+
+          <fieldset class="field">
+            <legend>Are you based in McAllen?</legend>
+            <div class="choices">
+              <label><input type="radio" name="location" value="mcallen" required /> Yes, McAllen</label>
+              <label><input type="radio" name="location" value="rgv" /> Elsewhere in the Rio Grande Valley</label>
+              <label><input type="radio" name="location" value="texas" /> Elsewhere in Texas</label>
+              <label><input type="radio" name="location" value="elsewhere" /> Outside Texas</label>
+            </div>
+          </fieldset>
+
+          <div class="field">
+            <label for="f-city">City <span class="field__opt">(optional)</span></label>
+            <input id="f-city" name="city" type="text" maxlength="80" autocomplete="address-level2" />
+          </div>
+
+          <fieldset class="field">
+            <legend>How much time can you give the chapter?</legend>
+            <div class="choices">
+              <label><input type="radio" name="hours" value="lt2" required /> Less than 2 hours a month</label>
+              <label><input type="radio" name="hours" value="2-5" /> 2–5 hours a month</label>
+              <label><input type="radio" name="hours" value="5-10" /> 5–10 hours a month</label>
+              <label><input type="radio" name="hours" value="10plus" /> More than 10 hours a month</label>
+            </div>
+          </fieldset>
+
+          <fieldset class="field">
+            <legend>What best describes you?</legend>
+            <div class="choices">
+              <label><input type="radio" name="background" value="student" required /> Student</label>
+              <label><input type="radio" name="background" value="developer" /> Developer or engineer</label>
+              <label><input type="radio" name="background" value="security" /> Security professional</label>
+              <label><input type="radio" name="background" value="research" /> Researcher or policy</label>
+              <label><input type="radio" name="background" value="other" /> Other</label>
+            </div>
+          </fieldset>
+
+          <div class="field">
+            <label for="f-affiliation">School or employer <span class="field__opt">(optional)</span></label>
+            <input id="f-affiliation" name="affiliation" type="text" maxlength="120" autocomplete="organization" />
+          </div>
+
+          <fieldset class="field">
+            <legend>Are you an OWASP member?</legend>
+            <div class="choices choices--row">
+              <label><input type="radio" name="owasp_member" value="yes" required /> Yes</label>
+              <label><input type="radio" name="owasp_member" value="no" /> No</label>
+              <label><input type="radio" name="owasp_member" value="unsure" /> Not sure</label>
+            </div>
+            <p class="field__hint">Not yet? That’s fine. You can read about <a href="https://owasp.org/membership/" target="_blank" rel="noopener">OWASP membership</a>.</p>
+          </fieldset>
+
+          <div class="field">
+            <label for="f-motivation">Why do you want to help lead OWASP McAllen?</label>
+            <textarea id="f-motivation" name="motivation" rows="5" minlength="20" maxlength="1000" required></textarea>
+          </div>
+
+          <div class="field">
+            <label for="f-ideas">Any ideas for OWASP McAllen? <span class="field__opt">(optional)</span></label>
+            <p class="field__hint" id="h-ideas">Talks, workshops, projects, partners, events: anything you’d like to see.</p>
+            <textarea id="f-ideas" name="ideas" rows="5" maxlength="1000" aria-describedby="h-ideas"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="f-experience">Relevant experience <span class="field__opt">(optional)</span></label>
+            <p class="field__hint" id="h-experience">Events you’ve organized, communities you help run, security work or research.</p>
+            <textarea id="f-experience" name="experience" rows="4" maxlength="1000" aria-describedby="h-experience"></textarea>
+          </div>
+
+          <div class="field field--check">
+            <label><input type="checkbox" name="coc" required /> <span>I agree to follow the <a href="https://owasp.org/www-policy/operational/code-of-conduct" target="_blank" rel="noopener">OWASP Code of Conduct</a>.</span></label>
+          </div>
+
+          <p class="apply__privacy">Your answers are saved on this site and posted to the chapter leads on Discord. You can remove them any time from the <a href="/projects/#privacy">Projects page</a>.</p>
+
+          <button type="submit" class="btn btn--yellow apply__submit">Submit application</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <img src="/assets/img/owasp-mcallen-logo.png" alt="OWASP McAllen" />
+        <p>Serving the greater Rio Grande Valley</p>
+      </div>
+      <div class="footer__col footer__col--features">
+        <h4>Chapter</h4>
+        <ul>
+          <li><a href="/#about">About Us</a></li>
+          <li><a href="/projects/">Projects</a></li>
+          <li><a href="/#meetings">Meetings</a></li>
+          <li><a href="/#leaders">Leaders</a></li>
+          <li><a href="mailto:damian.villarreal@owasp.org">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer__col footer__col--company">
+        <h4>OWASP</h4>
+        <ul>
+          <li><a href="https://owasp.org/chapters/mcallen" target="_blank" rel="noopener">Chapter page on owasp.org</a></li>
+          <li><a href="https://owasp.org" target="_blank" rel="noopener">OWASP Foundation</a></li>
+          <li><a href="https://owasp.org/api/slack/invite" target="_blank" rel="noopener">OWASP Slack</a></li>
+          <li><a href="https://owasp.org/www-policy/operational/code-of-conduct" target="_blank" rel="noopener">Code of Conduct</a></li>
+        </ul>
+      </div>
+      <p class="footer__copy">© 2026 OWASP McAllen. OWASP® is a registered trademark of the OWASP Foundation.</p>
+      <ul class="footer__social">
+        <li><a href="https://join.slack.com/share/enQtMTIyNjI4MTY2OTA0MjAtOWU0ODIxNDBjZTRlOWE1MzkxYzJkZTA0N2JhNzlhNzFjM2MwODE5YjFiOTYzZmRhZjI5Zjk5YmU3NjlkYjRjMA" target="_blank" rel="noopener" aria-label="Slack"><img src="/assets/icons/slack.svg" alt="" /></a></li>
+        <li><a href="https://discord.gg/aNey2x23Vs" target="_blank" rel="noopener" aria-label="Discord"><img src="/assets/icons/discord.svg" alt="" /></a></li>
+        <li><a href="https://www.linkedin.com/company/owasp-mcallen" target="_blank" rel="noopener" aria-label="LinkedIn"><img src="/assets/icons/linkedin.svg" alt="" /></a></li>
+        <li><a href="https://github.com/OWASP-McAllen" target="_blank" rel="noopener" aria-label="GitHub"><img src="/assets/icons/github.svg" alt="" /></a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/lead-form.js"></script>
+</body>
+</html>

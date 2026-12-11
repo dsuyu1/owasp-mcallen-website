@@ -1,6 +1,6 @@
 # OWASP McAllen Website
 
-Website for the OWASP McAllen chapter, on Cloudflare Pages. The pages are plain HTML, CSS and JS with no build step. Discord sign-in for the Projects page runs on Pages Functions with a D1 database.
+Website for the OWASP McAllen chapter, on Cloudflare Pages. The pages are plain HTML, CSS and JS with no build step. Discord sign-in, project interest, volunteering and the chapter-lead application run on Pages Functions with a D1 database.
 
 ## Run locally
 
@@ -15,51 +15,85 @@ With sign-in, see [Local development with sign-in](#local-development-with-sign-
 ## Structure
 
 ```
-public/                    everything served to visitors (Pages build output)
-  index.html               home page
-  projects/index.html      Projects page with "I'm interested!" buttons
-  css/styles.css           all styles (desktop layout matches the 1440px Figma frame, plus tablet/mobile breakpoints)
-  js/main.js               mobile menu
-  js/auth.js               Discord sign-in state and the nav "Sign in" chip (every page)
-  js/projects.js           "I'm interested!" buttons (Projects page)
-  assets/                  images, icons and the Figma underline/curve vectors
-  _headers                 security headers (CSP, HSTS, ...)
-  _routes.json             only /api/* and /auth/* run Functions; everything else is static
-functions/                 Pages Functions (server code, not served as files)
-  _lib/projects.js         the list of followable projects
-  _lib/discord.js          Discord OAuth and bot API calls
-  _lib/http.js             sessions, cookies, request checks
-  auth/discord/login.js    GET  /auth/discord/login
-  auth/discord/callback.js GET  /auth/discord/callback
-  auth/logout.js           POST /auth/logout
-  api/me.js                GET/DELETE /api/me
-  api/projects.js          GET  /api/projects (follower counts)
-  api/interests/[project].js PUT/DELETE /api/interests/<slug>
-migrations/0001_init.sql   D1 schema
-tools/build-preview.py     builds offline preview files
+public/                       everything served to visitors (Pages build output)
+  index.html                  home page
+  projects/index.html         Projects page: "I'm interested!" buttons, volunteer band
+  leads/apply/index.html      chapter-lead application form
+  css/styles.css              all styles (desktop layout from the 1440px Figma frame, plus tablet/mobile breakpoints)
+  js/main.js                  mobile menu, nav shadow on scroll
+  js/auth.js                  sign-in state, nav chip, sign-in notices, "remove your data" (every page)
+  js/interest.js              "I'm interested!" buttons and avatars of interested members
+  js/involve.js               "Volunteer with us" buttons and "Apply to be a chapter lead" links
+  js/lead-form.js             the application form (draft saving, errors, submit)
+  assets/                     images, icons and the Figma underline/curve vectors
+  _headers                    security headers (CSP, HSTS, ...)
+  _routes.json                only /api/* and /auth/* run Functions; everything else is static
+functions/                    Pages Functions (server code, not served as files)
+  _lib/projects.js            the list of followable projects
+  _lib/groups.js              Discord groups: volunteers and leads
+  _lib/application.js         lead application fields, validation and the Discord message
+  _lib/discord.js             Discord OAuth and bot API calls (roles, channel access, messages)
+  _lib/follow.js              follow/unfollow a project, join/leave a group
+  _lib/guard.js               checks shared by the API routes
+  _lib/intent.js              what to do after sign-in (follow a project or join a group)
+  _lib/http.js                sessions, cookies, request checks
+  auth/discord/login.js       GET  /auth/discord/login
+  auth/discord/callback.js    GET  /auth/discord/callback
+  auth/logout.js              POST /auth/logout
+  api/me.js                   GET/DELETE /api/me
+  api/projects.js             GET  /api/projects (interest counts and avatars)
+  api/interests/[project].js  PUT/DELETE /api/interests/<slug>
+  api/groups/[group].js       PUT/DELETE /api/groups/volunteers
+  api/lead-application.js     POST /api/lead-application
+migrations/                   D1 schema (0001 users/sessions/interests, 0002 groups and applications)
+tools/build-preview.py        builds offline preview files
 ```
 
-## Projects and Discord sign-in
+## Discord features
 
-The Projects page lists chapter projects and OWASP projects. Each has an **I'm interested!** button:
+Everything below needs a Discord sign-in. A signed-out visitor who clicks a button goes to Discord to approve the `identify` and `guilds.join` scopes. The callback adds them to the OWASP McAllen server if they aren't in it yet, then finishes what they clicked.
 
-1. A signed-out visitor who clicks it goes to Discord to approve the `identify` and `guilds.join` scopes.
-2. The callback adds them to the OWASP McAllen Discord server (if they aren't in it) and gives them the project's role, named `Project: <name>`. The bot creates each role the first time someone follows that project.
-3. To ping followers, a leader @mentions the role in Discord, for example `@Project: Robot TARA`. Roles are mentionable.
+### "I'm interested!" on projects
 
-Clicking the button again unfollows and removes the role. "Remove your data" at the bottom of the page removes all their project roles and deletes their row. They stay in the Discord server.
+Every project on the Projects page has the button, including Robot TARA while it's in planning. The home page's Robot TARA card has one too. Clicking it gives the member the project's role, `Project: <name>`, and adds their avatar next to the button with "N users are interested in this project." The bot creates each role the first time someone follows that project.
 
-What is stored in D1: Discord user ID, username, display name, avatar hash, followed projects and session hashes. Discord access tokens are used only during sign-in and never stored. Sessions are random tokens in an `HttpOnly; Secure; SameSite=Lax` `__Host-` cookie, stored only as SHA-256, and expire after 30 days. State-changing requests must carry a same-origin `Origin` header, and the OAuth `state` is checked against a short-lived cookie.
+To ping followers, @mention the role in Discord, for example `@Project: Robot TARA`. Roles are mentionable. Clicking the button again unfollows and removes the role.
+
+### Volunteers
+
+"Volunteer with us" sits in the leaders section and the "Get involved" section of the home page, and at the bottom of the Projects page. It gives the member a `Volunteer` role that can see `#volunteers` (View Channel, Send Messages, Read Message History). The bot creates the role the first time and adds it to the channel's permissions. Ping everyone with `@Volunteer`. Clicking again leaves the group and removes the role.
+
+### Chapter-lead applications
+
+`/leads/apply/` asks for name, where they're based, hours per month, background, school or employer, OWASP membership, why they want to lead, ideas for the chapter, relevant experience, and agreement to the Code of Conduct. On submit the site:
+
+1. saves the application in D1 (one per person),
+2. gives them a `Lead Applicant` role that can see the leads channel,
+3. posts the application to Discord, in the leads channel or in `DISCORD_LEAD_APPLICATIONS_CHANNEL_ID` if you set it. The post doesn't ping anyone.
+
+**Anyone who submits the form gets into the leads channel.** That matches the request, but it means a stranger can read the leads' conversations after filling in a form. If that channel holds anything private, point `DISCORD_LEADS_CHANNEL_ID` at a separate "lead applicants" channel and keep the real leads channel private. Set `DISCORD_LEAD_APPLICATIONS_CHANNEL_ID` to a channel only leads can see, so you review applications there and promote people by hand.
+
+The form saves a draft in the browser tab while someone fills it in, so signing in midway doesn't lose their answers.
+
+### Privacy
+
+D1 stores the Discord user ID, username, display name, avatar hash, followed projects, groups joined, the lead application (if sent) and session hashes. Display names and avatars of interested members show publicly on the project cards. Discord access tokens are used only during sign-in and never stored. Sessions are random tokens in an `HttpOnly; Secure; SameSite=Lax` `__Host-` cookie, stored only as SHA-256, and expire after 30 days. State-changing requests must carry a same-origin `Origin` header, and the OAuth `state` is checked against a short-lived cookie.
+
+"Remove your data" (Projects page) removes every role the site gave, deletes the posted application message, and deletes the member's rows. They stay in the Discord server.
 
 ### One-time Discord setup
 
 1. Create an application at https://discord.com/developers/applications (name it "OWASP McAllen").
 2. **OAuth2 → Redirects**: add `https://claude-happy-dirac-se04bs.owasp-mcallen.pages.dev/auth/discord/callback`. At launch, also add `https://owaspmcallen.org/auth/discord/callback`. The redirect is built from whatever host the visitor is on, so every host needs its own entry.
-3. **Bot**: create the bot (keep "Public bot" off; no privileged intents are needed).
-4. Invite the bot to the server with the **Manage Roles** and **Create Invite** permissions (Create Invite is needed to add members via `guilds.join`):
-   `https://discord.com/oauth2/authorize?client_id=<CLIENT_ID>&scope=bot&permissions=268435457`
-5. In Discord **Server Settings → Roles**, keep the bot's role above the `Project: …` roles. New roles are created at the bottom, so this holds unless someone moves them.
-6. In Cloudflare **Workers & Pages → owasp-mcallen → Settings → Variables and Secrets**, add these for both Preview and Production, then redeploy:
+3. **Bot**: create the bot. Keep "Public bot" off. It needs no privileged intents.
+4. Invite the bot to the server:
+   `https://discord.com/oauth2/authorize?client_id=<CLIENT_ID>&scope=bot&permissions=268520449`
+   That grants Manage Roles, Create Invite (needed to add members through `guilds.join`), View Channels, Send Messages, Embed Links and Read Message History.
+5. `#volunteers` and the leads channel are private, so the bot can't see them yet. In each channel's **Edit Channel → Permissions**, add the bot's role with View Channel, Send Messages, Embed Links, Read Message History and Manage Permissions.
+6. In **Server Settings → Roles**, keep the bot's role above `Volunteer`, `Lead Applicant` and the `Project: …` roles. New roles are created at the bottom, so this holds unless someone moves them.
+7. If the server requires 2FA for moderation (**Server Settings → Safety Setup**), the account that owns the Discord application needs 2FA turned on, or role changes fail.
+8. Copy the channel IDs: turn on **User Settings → Advanced → Developer Mode**, then right-click a channel → **Copy Channel ID**.
+9. In Cloudflare **Workers & Pages → owasp-mcallen → Settings → Variables and Secrets**, add these for both Preview and Production, then redeploy:
 
 | Name | Type | Value |
 | --- | --- | --- |
@@ -67,17 +101,24 @@ What is stored in D1: Discord user ID, username, display name, avatar hash, foll
 | `DISCORD_CLIENT_SECRET` | Secret | OAuth2 → Client Secret |
 | `DISCORD_BOT_TOKEN` | Secret | Bot → Token |
 | `DISCORD_GUILD_ID` | Text | already set: `1564352185515511878` (OWASP McAllen server) |
+| `DISCORD_VOLUNTEERS_CHANNEL_ID` | Text | ID of `#volunteers` |
+| `DISCORD_LEADS_CHANNEL_ID` | Text | ID of the leads channel applicants join |
+| `DISCORD_LEAD_APPLICATIONS_CHANNEL_ID` | Text | optional: where applications are posted (defaults to the leads channel) |
+| `DISCORD_VOLUNTEER_ROLE_ID` | Text | optional: use an existing role instead of letting the bot create `Volunteer` |
+| `DISCORD_LEAD_APPLICANT_ROLE_ID` | Text | optional: same, for `Lead Applicant` |
 
-Until all four are set, buttons say sign-in isn't set up yet and nothing is stored.
+Until the first four are set, buttons say sign-in isn't set up yet and nothing is stored. Without a channel ID (or role ID), that group's button says sign-up opens soon.
 
-Already configured in Cloudflare: D1 database `owasp-mcallen` (`29de6568-2ddf-4ed4-967f-d731d0a7e7cc`) bound as `DB`, with the schema applied.
+If you give an existing role ID, the bot hands out that role and doesn't touch channel permissions; give the role access to the channel yourself.
+
+Already configured in Cloudflare: D1 database `owasp-mcallen` (`29de6568-2ddf-4ed4-967f-d731d0a7e7cc`) bound as `DB`, with migrations 0001 and 0002 applied.
 
 ### Adding a project
 
 1. Add it to `PROJECTS` in `functions/_lib/projects.js` with a new slug.
-2. Add a card in `public/projects/index.html` with `id="<slug>"`, a `data-project="<slug>"` button and a `data-count="<slug>"` span (copy an existing card).
+2. Copy a card in `public/projects/index.html` and give it `id="<slug>"`, a button with `data-project="<slug>"` and `data-name="<name>"`, and a `<div class="interest__who" data-who="<slug>">`.
 
-Renaming a project doesn't rename its existing Discord role; rename that in Discord. The OWASP project list (Top 10, Juice Shop, Cheat Sheet Series, GenAI Security Project, ASVS, WSTG) is a starting set; edit it to match what the chapter actually works on.
+Renaming a project doesn't rename its existing Discord role; rename that in Discord. The OWASP project list (Top 10, Juice Shop, Cheat Sheet Series, GenAI Security Project, ASVS, WSTG) is a starting set. Edit it to match what the chapter works on.
 
 ### Local development with sign-in
 
@@ -94,7 +135,7 @@ database_id = "29de6568-2ddf-4ed4-967f-d731d0a7e7cc"
 migrations_dir = "migrations"
 ```
 
-Put the four `DISCORD_*` values in `.dev.vars` (git-ignored), then:
+Put the `DISCORD_*` values in `.dev.vars` (git-ignored), then:
 
 ```bash
 npx wrangler d1 migrations apply owasp-mcallen --local
@@ -108,11 +149,25 @@ npx wrangler pages dev
 
 Page content comes from the chapter's page on owasp.org (https://owasp.org/chapters/mcallen): the About text, focus areas, Robot TARA project, leaders, meetings and social links. Meeting and project images were downloaded from that page into `public/assets/img/` (`chapter-banner.webp`, `robot-tara.webp`, `meeting-*.webp`). When owasp.org changes, for example a new meeting, update `public/index.html` to match.
 
+The hero shows the OWASP logo as inline SVG with a CSS animation. The paths come from https://owasp.org/images/logos/owasp-logo.svg. Visitors with "reduce motion" turned on see it static.
+
+OWASP project images in `public/assets/img/projects/` come from each project's official repository or site:
+
+| File | Source | License |
+| --- | --- | --- |
+| `top-10.webp` | github.com/OWASP/Top10 (`2025/docs/assets`) | CC BY-SA 4.0 (repo); the top10.owasp.org footer says CC BY 3.0 |
+| `juice-shop.svg` | github.com/juice-shop/juice-shop | MIT |
+| `cheat-sheets.webp` | github.com/OWASP/CheatSheetSeries (`assets`) | CC BY-SA 4.0 |
+| `genai-security.webp` | genai.owasp.org/branding | CC BY-SA 4.0 |
+| `asvs.webp` | github.com/OWASP/www-project-application-security-verification-standard (`brand/Logo`) | CC BY-SA 4.0 |
+| `wstg.webp` | github.com/OWASP/wstg (`website/assets/images/wstg-cover.png`, center crop) | CC BY-SA 4.0 |
+
+The OWASP name and logos are trademarks of the OWASP Foundation; chapter use follows https://owasp.org/policy/branding-guidelines.
+
 Still placeholder:
 
 | File / section | Notes |
 | --- | --- |
-| `public/assets/img/placeholder-hero-1…3.webp` | Hero collage stock portraits (transparent cut-outs work best, ~600px wide) |
 | Leader photos | `public/assets/img/placeholder-pfp-1.webp` (Damian), `placeholder-pfp-2.webp` (Viviana). Replace with square photos (240×240 or larger); the CSS crops them to circles |
 | Home "Our Projects" cards 2 and 3 | "Coming Soon" until the chapter starts another project |
 
@@ -123,15 +178,15 @@ Still placeholder:
 - Preview for this branch: https://claude-happy-dirac-se04bs.owasp-mcallen.pages.dev
 - To let co-leaders view it, add their emails to the Access app's "Site owner" policy (Zero Trust → Access → Applications).
 
-To preview without hosting, build a single self-contained HTML file (CSS, JS and images inlined) and open it in a browser:
+To preview without hosting, build self-contained HTML files (CSS, JS and images inlined) and open them in a browser:
 
 ```bash
 python3 tools/build-preview.py
 ```
 
-This writes `preview/owasp-mcallen-preview.html` and `preview/owasp-mcallen-projects-preview.html` (git-ignored). Sign-in doesn't work in these files.
+This writes the home page, Projects page and lead application to `preview/` (git-ignored). Sign-in and the buttons that need it don't work in these files.
 
-The Pages project builds with no build command and output directory `public`. When the site is ready to launch: set the production branch, add `owaspmcallen.org` and `www` as custom domains (with proxied CNAMEs to `owasp-mcallen.pages.dev`), add the production redirect URL in Discord, and decide whether the Access app should keep covering `pages.dev`. `public/_headers` sets security headers. If you add a third-party script, font or image host, add it to the CSP there.
+The Pages project builds with no build command and output directory `public`. New D1 migrations are applied by hand (`npx wrangler d1 migrations apply owasp-mcallen --remote`) before deploying code that needs them. When the site is ready to launch: set the production branch, add `owaspmcallen.org` and `www` as custom domains (with proxied CNAMEs to `owasp-mcallen.pages.dev`), add the production redirect URL in Discord, and decide whether the Access app should keep covering `pages.dev`. `public/_headers` sets security headers. The CSP allows no inline styles or scripts. If you add a third-party script, font or image host, add it to the CSP there.
 
 ## Past sponsors
 

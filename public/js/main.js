@@ -12,3 +12,8 @@ document.querySelectorAll(".nav__menu a").forEach((a) =>
     toggle?.setAttribute("aria-expanded", "false");
   })
 );
+
+// Shadow under the sticky nav once the page scrolls.
+const onScroll = () => nav?.classList.toggle("is-scrolled", window.scrollY > 4);
+window.addEventListener("scroll", onScroll, { passive: true });
+onScroll();

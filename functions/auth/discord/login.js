@@ -1,20 +1,23 @@
-// GET /auth/discord/login?project=<slug>&next=<path>
-// Starts Discord sign-in. If a project is given, the member follows it once signed in.
+// GET /auth/discord/login?intent=<intent>&next=<path>
+// Starts Discord sign-in. The optional intent runs once signed in:
+//   project:<slug>   follow a project
+//   group:volunteers join the volunteers
 import { authorizeUrl } from "../../_lib/discord.js";
 import { authConfigured, cookie, randomToken, safeNext } from "../../_lib/http.js";
-import { isProject } from "../../_lib/projects.js";
+import { parseIntent } from "../../_lib/intent.js";
 
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
   const next = safeNext(url.searchParams.get("next"));
-  const project = url.searchParams.get("project");
 
   if (!authConfigured(env)) {
-    return Response.redirect(new URL(next + (next.includes("?") ? "&" : "?") + "auth=unavailable", url.origin), 302);
+    const back = new URL(next, url.origin);
+    back.searchParams.set("auth", "unavailable");
+    return Response.redirect(back.toString(), 302);
   }
 
   const state = randomToken(24);
-  const pending = { state, next, project: isProject(project) ? project : null };
+  const pending = { state, next, intent: parseIntent(url.searchParams.get("intent")) };
   const redirectUri = `${url.origin}/auth/discord/callback`;
 
   return new Response(null, {

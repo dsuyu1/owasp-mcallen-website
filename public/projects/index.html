@@ -16,7 +16,7 @@
   <header class="nav">
     <div class="container nav__inner">
       <a href="/" class="nav__logo" aria-label="OWASP McAllen home">
-        <img src="/assets/img/owasp-mcallen-logo-dark.png" alt="OWASP McAllen" />
+        <img src="/assets/img/owasp-mcallen-logo.png" alt="OWASP McAllen" />
       </a>
       <button class="nav__toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav-menu">
         <span></span><span></span><span></span>
@@ -63,12 +63,12 @@
       <article class="pfeature" id="robot-tara">
         <div class="pfeature__img"><img src="/assets/img/robot-tara.webp" alt="A child shaking hands with a humanoid robot in a shopping street" /></div>
         <div class="pfeature__body">
-          <p class="ptag ptag--chapter">Chapter project · Started October 2026</p>
+          <p class="ptag ptag--chapter">Chapter project <span class="status status--planning">In planning</span></p>
           <h3>Robot TARA Project</h3>
-          <p class="pfeature__summary">A Threat Analysis and Risk Assessment framework for autonomous consumer robots, mapped to policy standards like the EU Cyber Resilience Act and Machinery Regulation.</p>
+          <p class="pfeature__summary">A Threat Analysis and Risk Assessment framework for autonomous consumer robots, mapped to policy standards like the EU Cyber Resilience Act and Machinery Regulation. We’re still planning it: show your interest and you’ll be pinged when work starts.</p>
           <div class="interest">
-            <button type="button" class="btn btn--yellow interest__btn" data-project="robot-tara">I’m interested!</button>
-            <span class="interest__count" data-count="robot-tara"></span>
+            <button type="button" class="btn btn--yellow interest__btn" data-project="robot-tara" data-name="Robot TARA Project">I’m interested!</button>
+            <div class="interest__who" data-who="robot-tara" aria-live="polite"></div>
           </div>
           <details class="pfeature__more">
             <summary>Read the project brief</summary>
@@ -103,77 +103,109 @@
 
       <div class="pgrid">
         <article class="pcard pcard--1" id="top-10">
-          <p class="ptag">Documentation</p>
-          <h3>OWASP Top 10</h3>
-          <p class="pcard__desc">The standard awareness document for web application security. It ranks the most critical security risks to web applications.</p>
-          <a class="pcard__link" href="https://owasp.org/Top10/" target="_blank" rel="noopener">Project site ↗</a>
-          <div class="interest">
-            <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="top-10">I’m interested!</button>
-            <span class="interest__count" data-count="top-10"></span>
+          <div class="pcard__img pcard__img--top-10"><img src="/assets/img/projects/top-10.webp" alt="OWASP Top 10 logo" loading="lazy" /></div>
+          <div class="pcard__body">
+            <p class="ptag">Documentation</p>
+            <h3>OWASP Top 10</h3>
+            <p class="pcard__desc">The standard awareness document for web application security. It ranks the most critical security risks to web applications.</p>
+            <a class="pcard__link" href="https://owasp.org/Top10/" target="_blank" rel="noopener">Project site ↗</a>
+            <div class="interest">
+              <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="top-10" data-name="OWASP Top 10">I’m interested!</button>
+              <div class="interest__who" data-who="top-10" aria-live="polite"></div>
+            </div>
           </div>
         </article>
 
         <article class="pcard pcard--2" id="juice-shop">
-          <p class="ptag">Tool</p>
-          <h3>OWASP Juice Shop</h3>
-          <p class="pcard__desc">An intentionally insecure web shop for training, demos and CTFs. Its hacking challenges cover the whole Top 10 and more.</p>
-          <a class="pcard__link" href="https://owasp.org/www-project-juice-shop/" target="_blank" rel="noopener">Project site ↗</a>
-          <div class="interest">
-            <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="juice-shop">I’m interested!</button>
-            <span class="interest__count" data-count="juice-shop"></span>
+          <div class="pcard__img pcard__img--juice-shop"><img src="/assets/img/projects/juice-shop.svg" alt="OWASP Juice Shop logo" loading="lazy" /></div>
+          <div class="pcard__body">
+            <p class="ptag">Tool</p>
+            <h3>OWASP Juice Shop</h3>
+            <p class="pcard__desc">An intentionally insecure web shop for training, demos and CTFs. Its hacking challenges cover the whole Top 10 and more.</p>
+            <a class="pcard__link" href="https://owasp.org/www-project-juice-shop/" target="_blank" rel="noopener">Project site ↗</a>
+            <div class="interest">
+              <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="juice-shop" data-name="OWASP Juice Shop">I’m interested!</button>
+              <div class="interest__who" data-who="juice-shop" aria-live="polite"></div>
+            </div>
           </div>
         </article>
 
         <article class="pcard pcard--3" id="cheat-sheets">
-          <p class="ptag">Documentation</p>
-          <h3>OWASP Cheat Sheet Series</h3>
-          <p class="pcard__desc">Short, practical guides for developers on specific security topics, from authentication to injection prevention.</p>
-          <a class="pcard__link" href="https://cheatsheetseries.owasp.org/" target="_blank" rel="noopener">Project site ↗</a>
-          <div class="interest">
-            <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="cheat-sheets">I’m interested!</button>
-            <span class="interest__count" data-count="cheat-sheets"></span>
+          <div class="pcard__img pcard__img--cheat-sheets"><img src="/assets/img/projects/cheat-sheets.webp" alt="OWASP Cheat Sheet Series logo" loading="lazy" /></div>
+          <div class="pcard__body">
+            <p class="ptag">Documentation</p>
+            <h3>OWASP Cheat Sheet Series</h3>
+            <p class="pcard__desc">Short, practical guides for developers on specific security topics, from authentication to injection prevention.</p>
+            <a class="pcard__link" href="https://cheatsheetseries.owasp.org/" target="_blank" rel="noopener">Project site ↗</a>
+            <div class="interest">
+              <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="cheat-sheets" data-name="OWASP Cheat Sheet Series">I’m interested!</button>
+              <div class="interest__who" data-who="cheat-sheets" aria-live="polite"></div>
+            </div>
           </div>
         </article>
 
         <article class="pcard pcard--3" id="genai-security">
-          <p class="ptag">Documentation</p>
-          <h3>OWASP GenAI Security Project</h3>
-          <p class="pcard__desc">Guidance for securing generative AI and LLM applications, including the OWASP Top 10 for LLM Applications.</p>
-          <a class="pcard__link" href="https://genai.owasp.org/" target="_blank" rel="noopener">Project site ↗</a>
-          <div class="interest">
-            <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="genai-security">I’m interested!</button>
-            <span class="interest__count" data-count="genai-security"></span>
+          <div class="pcard__img pcard__img--genai-security"><img src="/assets/img/projects/genai-security.webp" alt="OWASP GenAI Security Project logo" loading="lazy" /></div>
+          <div class="pcard__body">
+            <p class="ptag">Documentation</p>
+            <h3>OWASP GenAI Security Project</h3>
+            <p class="pcard__desc">Guidance for securing generative AI and LLM applications, including the OWASP Top 10 for LLM Applications.</p>
+            <a class="pcard__link" href="https://genai.owasp.org/" target="_blank" rel="noopener">Project site ↗</a>
+            <div class="interest">
+              <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="genai-security" data-name="OWASP GenAI Security Project">I’m interested!</button>
+              <div class="interest__who" data-who="genai-security" aria-live="polite"></div>
+            </div>
           </div>
         </article>
 
         <article class="pcard pcard--1" id="asvs">
-          <p class="ptag">Standard</p>
-          <h3>OWASP ASVS</h3>
-          <p class="pcard__desc">The Application Security Verification Standard: security requirements for designing, building, and testing web applications.</p>
-          <a class="pcard__link" href="https://owasp.org/www-project-application-security-verification-standard/" target="_blank" rel="noopener">Project site ↗</a>
-          <div class="interest">
-            <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="asvs">I’m interested!</button>
-            <span class="interest__count" data-count="asvs"></span>
+          <div class="pcard__img pcard__img--asvs"><img src="/assets/img/projects/asvs.webp" alt="OWASP ASVS logo" loading="lazy" /></div>
+          <div class="pcard__body">
+            <p class="ptag">Standard</p>
+            <h3>OWASP ASVS</h3>
+            <p class="pcard__desc">The Application Security Verification Standard: security requirements for designing, building, and testing web applications.</p>
+            <a class="pcard__link" href="https://owasp.org/www-project-application-security-verification-standard/" target="_blank" rel="noopener">Project site ↗</a>
+            <div class="interest">
+              <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="asvs" data-name="OWASP ASVS">I’m interested!</button>
+              <div class="interest__who" data-who="asvs" aria-live="polite"></div>
+            </div>
           </div>
         </article>
 
         <article class="pcard pcard--2" id="wstg">
-          <p class="ptag">Guide</p>
-          <h3>OWASP WSTG</h3>
-          <p class="pcard__desc">The Web Security Testing Guide: a complete method for testing the security of web applications and web services.</p>
-          <a class="pcard__link" href="https://owasp.org/www-project-web-security-testing-guide/" target="_blank" rel="noopener">Project site ↗</a>
-          <div class="interest">
-            <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="wstg">I’m interested!</button>
-            <span class="interest__count" data-count="wstg"></span>
+          <div class="pcard__img pcard__img--wstg"><img src="/assets/img/projects/wstg.webp" alt="OWASP Web Security Testing Guide banner" loading="lazy" /></div>
+          <div class="pcard__body">
+            <p class="ptag">Guide</p>
+            <h3>OWASP WSTG</h3>
+            <p class="pcard__desc">The Web Security Testing Guide: a complete method for testing the security of web applications and web services.</p>
+            <a class="pcard__link" href="https://owasp.org/www-project-web-security-testing-guide/" target="_blank" rel="noopener">Project site ↗</a>
+            <div class="interest">
+              <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="wstg" data-name="OWASP WSTG">I’m interested!</button>
+              <div class="interest__who" data-who="wstg" aria-live="polite"></div>
+            </div>
           </div>
         </article>
       </div>
 
-      <p class="pprivacy">
+      <p class="pprivacy" id="privacy">
         Signing in with Discord shares your Discord username and avatar with this site and lets our bot add you to the chapter server.
-        We store your Discord ID, name, avatar and the projects you follow, nothing else.
+        Your Discord name and avatar show next to projects you follow. We store your Discord ID, name, avatar, the projects and groups you join, and a lead application if you send one.
         <span data-delete-wrap hidden>You can <button type="button" class="linklike" data-delete-account>remove your data</button> at any time.</span>
       </p>
+    </section>
+    <!-- ============ HELP RUN THE CHAPTER ============ -->
+    <section class="helpband" aria-labelledby="help-run">
+      <div class="helpband__inner">
+        <div>
+          <h2 id="help-run">Want to help run the chapter?</h2>
+          <p>Volunteers help at meetings and events and get access to <strong>#volunteers</strong> on Discord. Chapter leads plan the chapter’s future.</p>
+        </div>
+        <div class="helpband__actions">
+          <button type="button" class="btn btn--yellow volunteer__btn" data-group="volunteers">Volunteer with us</button>
+          <a href="/leads/apply/" class="btn btn--outline-light" data-lead-cta>Apply to be a chapter lead</a>
+          <span class="helpband__status" data-group-status="volunteers"></span>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -215,6 +247,7 @@
 
   <script src="/js/main.js"></script>
   <script src="/js/auth.js"></script>
-  <script src="/js/projects.js"></script>
+  <script src="/js/interest.js"></script>
+  <script src="/js/involve.js"></script>
 </body>
 </html>
