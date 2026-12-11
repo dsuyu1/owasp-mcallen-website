@@ -31,7 +31,6 @@ Every placeholder file starts with `placeholder-`. Keep the file name when you s
 | `assets/img/placeholder-hero-2.webp` | Hero collage, bottom card (head pops out above the card) | ~600px wide |
 | `assets/img/placeholder-hero-3.webp` | Hero collage, top card | ~600px wide |
 | `assets/img/placeholder-video.webp` | "Welcome" video thumbnail (link it to a real video in `index.html`) | 1800×1200 |
-| `assets/img/placeholder-sponsor-1…6.svg` | Sponsor logo strip | ~130×40 |
 | `assets/img/placeholder-member-1…4.webp` | "Meet the leaders" cards (also change names, roles and cities) | portrait or landscape |
 | `assets/img/placeholder-trip.webp` | Workshop cards | 1100×733 |
 | `assets/img/placeholder-event-1.webp`, `placeholder-event-2.webp` | Event cards | ~650px tall |
@@ -41,7 +40,7 @@ Text that also needs real content:
 - Leader names, roles and cities (`.members__row`)
 - Workshop titles, dates and prices (`.trips__grid`)
 - Event names, venues and dates (`.events__grid`)
-- Second event card (the first card is the real Dec 12, 2026 kickoff; its calendar link assumes a 2-hour slot)
+- Second event card (the first card is the real Dec 12, 2026 kickoff, 8 AM – 12 PM CST)
 - Newsletter form: `js/main.js` only shows a thank-you message. Point the form `action` at your mailing-list provider (Mailchimp, Buttondown, Google Form, etc.).
 
 ## Deployment
@@ -57,3 +56,7 @@ python3 tools/build-preview.py
 This writes `preview/owasp-mcallen-preview.html` (git-ignored).
 
 When the site is ready to launch: create a Cloudflare Pages project from this repo (no build command, output directory = repo root), add `owaspmcallen.org` and `www` as custom domains, and add proxied CNAMEs to `<project>.pages.dev`. `_headers` sets security headers (CSP, HSTS, X-Frame-Options, etc.). If you add a third-party script, font or image host, add it to the CSP there.
+
+## Past sponsors
+
+Logos live in `assets/img/sponsors/` and show in grayscale until hovered. Sources: CrowdStrike, Check Point and Fortinet from Wikimedia Commons; South Texas College from southtexascollege.edu. Check Point is a trimmed WebP raster of the 2022 logo, because the Commons SVG embeds large bitmaps. To add a sponsor, drop the logo in that folder, add an `<li>` to `.logos` in `index.html`, and give it a height class so it matches the others visually.
