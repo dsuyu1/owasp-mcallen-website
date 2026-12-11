@@ -41,5 +41,5 @@ Text that also needs real content:
 - Leader names, roles and cities (`.members__row`)
 - Workshop titles, dates and prices (`.trips__grid`)
 - Event names, venues and dates (`.events__grid`)
-- Footer social links (`.footer__social`, currently `#`)
+- Second event card (the first card is the real Dec 12, 2026 kickoff; its calendar link assumes a 2-hour slot)
 - Newsletter form: `js/main.js` only shows a thank-you message. Point the form `action` at your mailing-list provider (Mailchimp, Buttondown, Google Form, etc.).
