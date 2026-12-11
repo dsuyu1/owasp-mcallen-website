@@ -402,26 +402,20 @@ h1, h2, h3, h4, p, dl, dd { margin: 0; }
 }
 .members__row::-webkit-scrollbar { display: none; }
 .profile {
-  flex: 0 0 285px;
-  height: 303px;
+  flex: 0 0 240px;
+  padding: 28px 20px 24px;
   background: var(--white);
   border-radius: 10px;
-  overflow: hidden;
 }
-.profile__photo { position: relative; height: 193px; overflow: hidden; }
 .members__row--center { justify-content: center; flex-wrap: wrap; overflow: visible; padding: 0 var(--gutter); }
-.profile__photo--initials {
-  display: grid;
-  place-items: center;
-  background: linear-gradient(135deg, var(--blue), var(--blue-2));
-}
-.profile__photo--initials span {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 72px;
-  line-height: 1;
-  color: var(--white);
-  letter-spacing: 2px;
+.profile__avatar {
+  display: block;
+  width: 96px;
+  height: 96px;
+  margin: 0 auto;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid var(--yellow);
 }
 .profile__links {
   margin-top: 16px;
@@ -433,13 +427,8 @@ h1, h2, h3, h4, p, dl, dd { margin: 0; }
 }
 .profile__links a { color: var(--blue); border-bottom: 1px solid currentColor; }
 .profile__links a:hover { color: var(--black); }
-.profile__photo img { position: absolute; max-width: none; object-fit: cover; }
-.profile__photo .p1 { left: -1px;   top: -79px;  width: 286px; height: 383px; }
-.profile__photo .p2 { left: -53px;  top: -136px; width: 399px; height: 611px; }
-.profile__photo .p3 { left: -161px; top: -5px;   width: 446px; height: 251px; }
-.profile__photo .p4 { left: -150px; top: -7px;   width: 435px; height: 290px; }
 .profile h3 {
-  margin-top: 18px;
+  margin-top: 16px;
   font-family: var(--font-alt);
   font-weight: 500;
   font-size: 18px;

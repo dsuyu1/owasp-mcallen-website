@@ -30,7 +30,7 @@ Still placeholder:
 | File / section | Notes |
 | --- | --- |
 | `assets/img/placeholder-hero-1…3.webp` | Hero collage stock portraits (transparent cut-outs work best, ~600px wide) |
-| Leader cards | Show initials. Add photos by replacing the `.profile__photo--initials` block with an `<img>` |
+| Leader photos | `assets/img/placeholder-pfp-1.webp` (Damian), `placeholder-pfp-2.webp` (Viviana). Replace with square photos (240×240 or larger); the CSS crops them to circles |
 | "Our Projects" cards 2 and 3 | "Coming Soon" until the chapter starts another project |
 
 ## Deployment
