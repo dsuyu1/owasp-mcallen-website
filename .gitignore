@@ -1,1 +1,5 @@
 preview/
+.wrangler/
+.dev.vars
+node_modules/
+wrangler.toml

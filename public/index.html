@@ -25,11 +25,14 @@
         <ul class="nav__items">
           <li><a href="#home">Home</a></li>
           <li><a href="#about">About us</a></li>
-          <li><a href="#projects">Projects</a></li>
+          <li><a href="/projects/">Projects</a></li>
           <li><a href="#meetings">Meetings</a></li>
           <li><a href="#leaders">Leaders</a></li>
         </ul>
-        <a href="https://owasp.org/chapters/mcallen#chapter-application-form" class="btn btn--outline nav__cta" target="_blank" rel="noopener">Join chapter</a>
+        <div class="nav__actions">
+          <div class="nav__auth" data-auth hidden></div>
+          <a href="https://owasp.org/chapters/mcallen#chapter-application-form" class="btn btn--outline nav__cta" target="_blank" rel="noopener">Join chapter</a>
+        </div>
       </nav>
     </div>
   </header>
@@ -193,7 +196,7 @@
           <p class="trip__desc">A Threat Analysis and Risk Assessment framework for autonomous consumer robots.</p>
           <p class="trip__date">Started October 2026</p>
           <p class="trip__price"><strong>Open</strong><span>to all members</span></p>
-          <a href="#tara" class="btn btn--dark btn--sm">See more <img src="assets/icons/arrow-right.svg" alt="" /></a>
+          <a href="/projects/#robot-tara" class="btn btn--dark btn--sm">See more <img src="assets/icons/arrow-right.svg" alt="" /></a>
         </article>
         <article class="trip trip--soon" aria-hidden="true">
           <div class="trip__img"><img src="assets/img/robot-tara.webp" alt="" /></div>
@@ -215,20 +218,9 @@
         </article>
       </div>
 
-      <article class="project" id="tara">
-        <h3 class="project__title">Robot TARA Project</h3>
-        <h4>Introduction</h4>
-        <p>As smart home robotics rapidly advances, evaluating security risks across hardware, cloud infrastructure, and AI models requires a structured approach. OWASP McAllen is working on a robot TARA project to build a comprehensive Threat Analysis and Risk Assessment (TARA) framework specifically tailored for autonomous consumer robots. Because these systems combine physical actuators, local sensors, over-the-air update mechanisms, and agentic AI integrations, they introduce unique attack vectors spanning privacy, connectivity, and physical safety. Our goal with this initiative is to map these technical vulnerabilities directly to emerging policy and governance standards like the EU Cyber Resilience Act and Machinery Regulation, providing security researchers, engineers, and policy teams with a concrete roadmap to systematically score, analyze, and mitigate risks in modern robotic platforms.</p>
-        <h4>Why is this an OWASP project?</h4>
-        <p>This project aligns with OWASP’s mission to improve software security through open research, practical tools, education, and community collaboration. A home humanoid is a connected software ecosystem: its embedded systems, applications, cloud APIs, AI components, and remote-access services create security risks that can affect household privacy and physical safety. The proposed work connects OWASP’s existing IoT and AI security guidance with a structured assessment of how attacks can propagate through that ecosystem.</p>
-        <p>As an OWASP McAllen chapter initiative, the project will turn that assessment into publicly reusable resources: a reference architecture, documented threat scenarios, risk-assessment tables, and a threat model maintained as code. Open participation, peer review, and a chapter presentation will give contributors practical experience while helping developers, researchers, and other chapters examine similar systems. The intended contribution is a transparent assessment that others can inspect, challenge, adapt, and improve.</p>
-        <h4>How to get involved</h4>
-        <p>To get access to the working document, join the OWASP McAllen chapter and get in touch with one of our chapter leads. You can also come talk to us about it at our next meeting.</p>
-        <div class="project__actions">
-          <a href="https://join.slack.com/share/enQtMTIyNjMzODM5MzM4OTEtZDFhMmE3YjZhNDRhNmUzYzg3OTIyYjlhZDc4YWE0MzY3MzBkOGIzMDk5NWNkOWZkYzZjMDY0ZDVhM2E4ZWU0YQ" class="btn btn--dark btn--sm" target="_blank" rel="noopener">Slack</a>
-          <a href="https://owasp.org/meetings/186dc889-a356-4650-a543-26ba589ca983" class="btn btn--outline btn--sm-outline" target="_blank" rel="noopener">Meeting RSVP</a>
-        </div>
-      </article>
+      <div class="trips__more">
+        <a href="/projects/" class="btn btn--dark btn--md">All projects &amp; how to join</a>
+      </div>
     </section>
 
     <!-- ============ MEETINGS ============ -->
@@ -293,7 +285,7 @@
         <h4>Chapter</h4>
         <ul>
           <li><a href="#about">About Us</a></li>
-          <li><a href="#projects">Projects (Robot TARA)</a></li>
+          <li><a href="/projects/">Projects</a></li>
           <li><a href="#meetings">Meetings</a></li>
           <li><a href="#leaders">Leaders</a></li>
           <li><a href="mailto:damian.villarreal@owasp.org">Contact</a></li>
@@ -319,5 +311,6 @@
   </footer>
 
   <script src="js/main.js"></script>
+  <script src="js/auth.js"></script>
 </body>
 </html>

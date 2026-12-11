@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Projects | OWASP McAllen</title>
+  <meta name="description" content="Chapter projects from OWASP McAllen, like the Robot TARA project, and the OWASP projects our members work on together. Follow a project with Discord to hear when it has news." />
+  <link rel="icon" type="image/png" href="/assets/img/owasp-mcallen-logo-dark.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Darker+Grotesque:wght@500;600;700&family=Inter:wght@300;400;500&family=Manrope:wght@200;300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="page-projects">
+  <!-- ============ NAV ============ -->
+  <header class="nav">
+    <div class="container nav__inner">
+      <a href="/" class="nav__logo" aria-label="OWASP McAllen home">
+        <img src="/assets/img/owasp-mcallen-logo-dark.png" alt="OWASP McAllen" />
+      </a>
+      <button class="nav__toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav-menu">
+        <span></span><span></span><span></span>
+      </button>
+      <nav id="nav-menu" class="nav__menu">
+        <ul class="nav__items">
+          <li><a href="/">Home</a></li>
+          <li><a href="/#about">About us</a></li>
+          <li><a href="/projects/" aria-current="page">Projects</a></li>
+          <li><a href="/#meetings">Meetings</a></li>
+          <li><a href="/#leaders">Leaders</a></li>
+        </ul>
+        <div class="nav__actions">
+          <div class="nav__auth" data-auth hidden></div>
+          <a href="https://owasp.org/chapters/mcallen#chapter-application-form" class="btn btn--outline nav__cta" target="_blank" rel="noopener">Join chapter</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ PAGE HEADER ============ -->
+    <section class="phead">
+      <h1 class="section-title section-title--accent">Our <span class="hl hl--trips">Projects</span></h1>
+      <p class="phead__lead">
+        Projects the chapter runs itself, and OWASP Foundation projects our members learn from and contribute to.
+        Click <strong>I’m interested!</strong> on any project to follow it.
+      </p>
+      <ol class="steps">
+        <li><span class="steps__n">1</span><p><strong>Click “I’m interested!”</strong> on a project you’d like to join.</p></li>
+        <li><span class="steps__n">2</span><p><strong>Sign in with Discord.</strong> We add you to the OWASP McAllen server if you aren’t in it yet.</p></li>
+        <li><span class="steps__n">3</span><p><strong>Get the project’s role.</strong> Leaders @mention it when the project has news, so you get pinged.</p></li>
+      </ol>
+      <div class="notice" data-notice role="status" hidden></div>
+    </section>
+
+    <!-- ============ CHAPTER PROJECTS ============ -->
+    <section class="pgroup" aria-labelledby="chapter-projects">
+      <div class="pgroup__head">
+        <h2 id="chapter-projects">Chapter projects</h2>
+        <p>Started and run by OWASP McAllen members.</p>
+      </div>
+
+      <article class="pfeature" id="robot-tara">
+        <div class="pfeature__img"><img src="/assets/img/robot-tara.webp" alt="A child shaking hands with a humanoid robot in a shopping street" /></div>
+        <div class="pfeature__body">
+          <p class="ptag ptag--chapter">Chapter project · Started October 2026</p>
+          <h3>Robot TARA Project</h3>
+          <p class="pfeature__summary">A Threat Analysis and Risk Assessment framework for autonomous consumer robots, mapped to policy standards like the EU Cyber Resilience Act and Machinery Regulation.</p>
+          <div class="interest">
+            <button type="button" class="btn btn--yellow interest__btn" data-project="robot-tara">I’m interested!</button>
+            <span class="interest__count" data-count="robot-tara"></span>
+          </div>
+          <details class="pfeature__more">
+            <summary>Read the project brief</summary>
+            <h4>Introduction</h4>
+            <p>As smart home robotics rapidly advances, evaluating security risks across hardware, cloud infrastructure, and AI models requires a structured approach. OWASP McAllen is working on a robot TARA project to build a comprehensive Threat Analysis and Risk Assessment (TARA) framework specifically tailored for autonomous consumer robots. Because these systems combine physical actuators, local sensors, over-the-air update mechanisms, and agentic AI integrations, they introduce unique attack vectors spanning privacy, connectivity, and physical safety. Our goal with this initiative is to map these technical vulnerabilities directly to emerging policy and governance standards like the EU Cyber Resilience Act and Machinery Regulation, providing security researchers, engineers, and policy teams with a concrete roadmap to systematically score, analyze, and mitigate risks in modern robotic platforms.</p>
+            <h4>Why is this an OWASP project?</h4>
+            <p>This project aligns with OWASP’s mission to improve software security through open research, practical tools, education, and community collaboration. A home humanoid is a connected software ecosystem: its embedded systems, applications, cloud APIs, AI components, and remote-access services create security risks that can affect household privacy and physical safety. The proposed work connects OWASP’s existing IoT and AI security guidance with a structured assessment of how attacks can propagate through that ecosystem.</p>
+            <p>As an OWASP McAllen chapter initiative, the project will turn that assessment into publicly reusable resources: a reference architecture, documented threat scenarios, risk-assessment tables, and a threat model maintained as code. Open participation, peer review, and a chapter presentation will give contributors practical experience while helping developers, researchers, and other chapters examine similar systems. The intended contribution is a transparent assessment that others can inspect, challenge, adapt, and improve.</p>
+            <h4>How to get involved</h4>
+            <p>To get access to the working document, join the OWASP McAllen chapter and get in touch with one of our chapter leads. You can also come talk to us about it at our next meeting.</p>
+            <div class="project__actions">
+              <a href="https://join.slack.com/share/enQtMTIyNjMzODM5MzM4OTEtZDFhMmE3YjZhNDRhNmUzYzg3OTIyYjlhZDc4YWE0MzY3MzBkOGIzMDk5NWNkOWZkYzZjMDY0ZDVhM2E4ZWU0YQ" class="btn btn--dark btn--sm" target="_blank" rel="noopener">Slack</a>
+              <a href="https://owasp.org/meetings/186dc889-a356-4650-a543-26ba589ca983" class="btn btn--outline btn--sm-outline" target="_blank" rel="noopener">Meeting RSVP</a>
+            </div>
+          </details>
+        </div>
+      </article>
+
+      <article class="pidea">
+        <h3>Have a project idea?</h3>
+        <p>Chapter projects start with one member and a question. Bring yours to a meeting or post it in Discord.</p>
+        <a href="https://discord.gg/aNey2x23Vs" class="btn btn--dark btn--sm" target="_blank" rel="noopener">Pitch it on Discord <img src="/assets/icons/arrow-right.svg" alt="" /></a>
+      </article>
+    </section>
+
+    <!-- ============ OWASP PROJECTS ============ -->
+    <section class="pgroup" aria-labelledby="owasp-projects">
+      <div class="pgroup__head">
+        <h2 id="owasp-projects">OWASP projects</h2>
+        <p>Open source projects from the OWASP Foundation, used and built by chapters worldwide. Follow one to hear when we hold a study session, CTF, or contribution sprint for it.</p>
+      </div>
+
+      <div class="pgrid">
+        <article class="pcard pcard--1" id="top-10">
+          <p class="ptag">Documentation</p>
+          <h3>OWASP Top 10</h3>
+          <p class="pcard__desc">The standard awareness document for web application security. It ranks the most critical security risks to web applications.</p>
+          <a class="pcard__link" href="https://owasp.org/Top10/" target="_blank" rel="noopener">Project site ↗</a>
+          <div class="interest">
+            <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="top-10">I’m interested!</button>
+            <span class="interest__count" data-count="top-10"></span>
+          </div>
+        </article>
+
+        <article class="pcard pcard--2" id="juice-shop">
+          <p class="ptag">Tool</p>
+          <h3>OWASP Juice Shop</h3>
+          <p class="pcard__desc">An intentionally insecure web shop for training, demos and CTFs. Its hacking challenges cover the whole Top 10 and more.</p>
+          <a class="pcard__link" href="https://owasp.org/www-project-juice-shop/" target="_blank" rel="noopener">Project site ↗</a>
+          <div class="interest">
+            <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="juice-shop">I’m interested!</button>
+            <span class="interest__count" data-count="juice-shop"></span>
+          </div>
+        </article>
+
+        <article class="pcard pcard--3" id="cheat-sheets">
+          <p class="ptag">Documentation</p>
+          <h3>OWASP Cheat Sheet Series</h3>
+          <p class="pcard__desc">Short, practical guides for developers on specific security topics, from authentication to injection prevention.</p>
+          <a class="pcard__link" href="https://cheatsheetseries.owasp.org/" target="_blank" rel="noopener">Project site ↗</a>
+          <div class="interest">
+            <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="cheat-sheets">I’m interested!</button>
+            <span class="interest__count" data-count="cheat-sheets"></span>
+          </div>
+        </article>
+
+        <article class="pcard pcard--3" id="genai-security">
+          <p class="ptag">Documentation</p>
+          <h3>OWASP GenAI Security Project</h3>
+          <p class="pcard__desc">Guidance for securing generative AI and LLM applications, including the OWASP Top 10 for LLM Applications.</p>
+          <a class="pcard__link" href="https://genai.owasp.org/" target="_blank" rel="noopener">Project site ↗</a>
+          <div class="interest">
+            <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="genai-security">I’m interested!</button>
+            <span class="interest__count" data-count="genai-security"></span>
+          </div>
+        </article>
+
+        <article class="pcard pcard--1" id="asvs">
+          <p class="ptag">Standard</p>
+          <h3>OWASP ASVS</h3>
+          <p class="pcard__desc">The Application Security Verification Standard: security requirements for designing, building, and testing web applications.</p>
+          <a class="pcard__link" href="https://owasp.org/www-project-application-security-verification-standard/" target="_blank" rel="noopener">Project site ↗</a>
+          <div class="interest">
+            <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="asvs">I’m interested!</button>
+            <span class="interest__count" data-count="asvs"></span>
+          </div>
+        </article>
+
+        <article class="pcard pcard--2" id="wstg">
+          <p class="ptag">Guide</p>
+          <h3>OWASP WSTG</h3>
+          <p class="pcard__desc">The Web Security Testing Guide: a complete method for testing the security of web applications and web services.</p>
+          <a class="pcard__link" href="https://owasp.org/www-project-web-security-testing-guide/" target="_blank" rel="noopener">Project site ↗</a>
+          <div class="interest">
+            <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="wstg">I’m interested!</button>
+            <span class="interest__count" data-count="wstg"></span>
+          </div>
+        </article>
+      </div>
+
+      <p class="pprivacy">
+        Signing in with Discord shares your Discord username and avatar with this site and lets our bot add you to the chapter server.
+        We store your Discord ID, name, avatar and the projects you follow, nothing else.
+        <span data-delete-wrap hidden>You can <button type="button" class="linklike" data-delete-account>remove your data</button> at any time.</span>
+      </p>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <img src="/assets/img/owasp-mcallen-logo.png" alt="OWASP McAllen" />
+        <p>Serving the greater Rio Grande Valley</p>
+      </div>
+      <div class="footer__col footer__col--features">
+        <h4>Chapter</h4>
+        <ul>
+          <li><a href="/#about">About Us</a></li>
+          <li><a href="/projects/">Projects</a></li>
+          <li><a href="/#meetings">Meetings</a></li>
+          <li><a href="/#leaders">Leaders</a></li>
+          <li><a href="mailto:damian.villarreal@owasp.org">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer__col footer__col--company">
+        <h4>OWASP</h4>
+        <ul>
+          <li><a href="https://owasp.org/chapters/mcallen" target="_blank" rel="noopener">Chapter page on owasp.org</a></li>
+          <li><a href="https://owasp.org" target="_blank" rel="noopener">OWASP Foundation</a></li>
+          <li><a href="https://owasp.org/api/slack/invite" target="_blank" rel="noopener">OWASP Slack</a></li>
+          <li><a href="https://owasp.org/www-policy/operational/code-of-conduct" target="_blank" rel="noopener">Code of Conduct</a></li>
+        </ul>
+      </div>
+      <p class="footer__copy">© 2026 OWASP McAllen. OWASP® is a registered trademark of the OWASP Foundation.</p>
+      <ul class="footer__social">
+        <li><a href="https://join.slack.com/share/enQtMTIyNjI4MTY2OTA0MjAtOWU0ODIxNDBjZTRlOWE1MzkxYzJkZTA0N2JhNzlhNzFjM2MwODE5YjFiOTYzZmRhZjI5Zjk5YmU3NjlkYjRjMA" target="_blank" rel="noopener" aria-label="Slack"><img src="/assets/icons/slack.svg" alt="" /></a></li>
+        <li><a href="https://discord.gg/aNey2x23Vs" target="_blank" rel="noopener" aria-label="Discord"><img src="/assets/icons/discord.svg" alt="" /></a></li>
+        <li><a href="https://www.linkedin.com/company/owasp-mcallen" target="_blank" rel="noopener" aria-label="LinkedIn"><img src="/assets/icons/linkedin.svg" alt="" /></a></li>
+        <li><a href="https://github.com/OWASP-McAllen" target="_blank" rel="noopener" aria-label="GitHub"><img src="/assets/icons/github.svg" alt="" /></a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/projects.js"></script>
+</body>
+</html>
