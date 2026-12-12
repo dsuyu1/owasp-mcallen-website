@@ -748,7 +748,6 @@ h1, h2, h3, h4, p, dl, dd { margin: 0; }
 .pgroup__head h2 { font-family: var(--font-display); font-weight: 600; font-size: 44px; line-height: 1.106; }
 .pgroup__head p { margin-top: 8px; max-width: 760px; font-weight: 300; font-size: 18px; line-height: 1.5; }
 
-.ptag { font-family: var(--font-alt); font-size: 12px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--blue); }
 
 .pfeature {
   display: grid; grid-template-columns: 460px 1fr; margin-top: 40px;
@@ -786,7 +785,6 @@ h1, h2, h3, h4, p, dl, dd { margin: 0; }
   font-family: var(--font-alt); font-size: 12px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--black);
 }
 .status--planning { background: var(--yellow); }
-.ptag .status { margin-left: 8px; vertical-align: 1px; }
 
 .pidea {
   display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 20px; padding: 28px 40px;
@@ -1058,7 +1056,6 @@ h1, h2, h3, h4, p, dl, dd { margin: 0; }
 /* =========================================================
    MISSION ZERO (/ctf/)
    ========================================================= */
-.mz-kicker { font-family: var(--font-alt); font-size: 13px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--blue); }
 .mz-h1 { font-family: var(--font-display); font-weight: 600; font-size: 56px; line-height: 1; }
 .mz-h2 { font-family: var(--font-display); font-weight: 600; font-size: 36px; line-height: 1.1; }
 .mz-h3 { font-family: var(--font-display); font-weight: 600; font-size: 28px; line-height: 1.1; }
@@ -1092,7 +1089,6 @@ h1, h2, h3, h4, p, dl, dd { margin: 0; }
 /* Score */
 .mz-dash { max-width: calc(var(--container) + 2 * var(--gutter)); margin: 48px auto 0; padding: 0 var(--gutter); }
 .mz-score { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px 40px; align-items: center; padding: 32px 40px; border-radius: 20px; background: var(--black); color: var(--white); }
-.mz-score .ptag { color: var(--yellow); }
 .mz-score__stats { display: flex; gap: 40px; }
 .mz-score__stats dt { font-family: var(--font-alt); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: #c9d1d8; }
 .mz-score__stats dd { margin-top: 4px; font-family: var(--font-display); font-weight: 700; font-size: 44px; line-height: 1; }
@@ -1200,7 +1196,6 @@ tr[data-top="3"] .mz-rank { color: #a0522d; }
 .signal p { font-size: 18px; line-height: 1.55; }
 .signal__hint { color: #4b5560; font-size: 15px !important; }
 .signal .btn { justify-self: center; }
-.signal .eyebrow { font-family: var(--font-alt); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--blue); }
 .btn--ghost { padding: 12px 24px; border: 1px solid var(--black); border-radius: 40px; }
 
 @media (max-width: 1100px) {
@@ -1242,29 +1237,22 @@ tr[data-top="3"] .mz-rank { color: #a0522d; }
    EVENT BANNER (top of every page, js/event.js)
    ========================================================= */
 .evbar {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: .35em; row-gap: 2px;
   min-height: 44px; padding: 10px max(16px, var(--safe-x));
   background: var(--yellow); color: var(--black);
-  font-family: var(--font-alt); font-size: 14px; line-height: 1.35; text-align: center;
+  font-family: var(--font-alt); font-size: 15px; line-height: 1.35; text-align: center;
 }
-.evbar__when {
-  display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 30px;
-  background: var(--black); color: var(--yellow);
-  font-size: 12px; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap;
-}
-.evbar[data-phase="during"] .evbar__when::before, .ag-now[data-phase="during"] .ag-now__label::before {
-  content: ""; width: 8px; height: 8px; border-radius: 50%; background: #ff5a4f; animation: live-dot 1.4s ease-in-out infinite;
-}
-.evbar__what { font-weight: 500; }
-.evbar__cta { font-weight: 600; border-bottom: 1.5px solid currentColor; white-space: nowrap; }
-.evbar:hover .evbar__cta { border-bottom-width: 3px; }
+.evbar__when { font-weight: 600; }
+.evbar__cta { margin-left: .8em; font-weight: 600; white-space: nowrap; }
+@media (hover: hover) { .evbar:hover .evbar__cta { text-decoration: underline; text-underline-offset: 3px; } }
 .evbar:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; }
-@keyframes live-dot { 50% { opacity: .35; } }
 @media (max-width: 600px) {
-  .evbar { display: grid; grid-template-columns: auto auto; justify-content: space-between; text-align: left; font-size: 13px; padding-top: 8px; padding-bottom: 8px; }
-  .evbar__when { justify-self: start; }
-  .evbar__what { grid-column: 1 / -1; grid-row: 2; }
+  .evbar { flex-wrap: nowrap; font-size: 14px; }
+  .evbar__when, .evbar__cta { flex: none; white-space: nowrap; }
+  .evbar__what { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .evbar__where, .evbar__more { display: none; }
 }
+
 
 /* =========================================================
    KICKOFF AGENDA (/agenda/)
@@ -1273,11 +1261,7 @@ tr[data-top="3"] .mz-rank { color: #a0522d; }
 .ag-title { margin-top: 10px; font-family: var(--font-display); font-weight: 700; font-size: clamp(46px, 9vw, 76px); line-height: .95; }
 .ag-place { margin-top: 14px; font-size: 17px; line-height: 1.5; }
 .ag-now { margin-top: 24px; padding: 20px 24px; border-radius: 18px; background: var(--black); color: var(--white); }
-.ag-now__label {
-  display: flex; align-items: center; gap: 8px;
-  font-family: var(--font-alt); font-size: 13px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--yellow);
-}
-.ag-now__title { margin-top: 6px; font-family: var(--font-display); font-weight: 600; font-size: 32px; line-height: 1.05; }
+.ag-now__title { font-family: var(--font-display); font-weight: 600; font-size: 32px; line-height: 1.05; }
 .ag-now__meta { margin-top: 8px; font-size: 15px; line-height: 1.5; color: rgba(255, 255, 255, .85); }
 .ag-actions, .ag-dir { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
 .ag-dir { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -1313,12 +1297,6 @@ tr[data-top="3"] .mz-rank { color: #a0522d; }
   content: ""; position: absolute; left: 0; bottom: 0; height: 4px;
   width: calc(var(--done, 0) * 100%); background: var(--yellow);
 }
-.ag-item.is-now .ag-item__time::before, .ag-item.is-next .ag-item__time::before {
-  display: inline-block; margin-bottom: 4px; padding: 2px 8px; border-radius: 20px;
-  font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
-}
-.ag-item.is-now .ag-item__time::before { content: "Now"; background: var(--yellow); color: var(--black); }
-.ag-item.is-next .ag-item__time::before { content: "Next"; background: var(--card-1); color: var(--black); }
 .ag-ctf { margin-top: 18px; font-size: 15px; line-height: 1.5; }
 .ag-ctf a, .cmap__credit a { color: var(--blue); border-bottom: 1px solid currentColor; }
 @media (max-width: 560px) {
@@ -1402,7 +1380,7 @@ html.cmap-lock .ag-dock { display: none; }
 .cmap__me-acc { fill: rgba(26, 115, 232, .15); stroke: rgba(26, 115, 232, .45); stroke-width: 1px; vector-effect: non-scaling-stroke; }
 .cmap__me-dot { fill: #1a73e8; stroke: var(--white); stroke-width: 3px; }
 @media (prefers-reduced-motion: reduce) {
-  .cmap__pulse, .evbar[data-phase="during"] .evbar__when::before, .ag-now[data-phase="during"] .ag-now__label::before { animation: none; }
+  .cmap__pulse { animation: none; }
 }
 
 /* ---- share ---- */

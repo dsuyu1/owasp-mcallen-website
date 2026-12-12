@@ -5,7 +5,6 @@
 
   // ---------------------------------------------------------------- schedule
   const items = [...document.querySelectorAll("[data-session]")];
-  const label = document.querySelector("[data-now-label]");
   const title = document.querySelector("[data-now-title]");
   const meta = document.querySelector("[data-now-meta]");
   const nowBox = document.querySelector("[data-now]");
@@ -36,20 +35,18 @@
     if (!nowBox) return;
     nowBox.dataset.phase = phase;
     if (phase === "before") {
-      label.textContent = today ? `Starts in ${inText(EV.START - now)}` : "Saturday, December 12";
       title.textContent = "Check-in opens at 8:00 AM in Room 1.202";
-      meta.textContent = "Breakfast tacos and coffee while you meet everyone.";
+      meta.textContent = today
+        ? `Starts in ${inText(EV.START - now)}. Breakfast tacos and coffee while you meet everyone.`
+        : "Saturday, December 12. Breakfast tacos and coffee while you meet everyone.";
     } else if (phase === "during" && current) {
-      label.textContent = `Now · until ${EV.clock(current.end)}`;
       title.textContent = current.title;
       const after = next ? `Next at ${EV.clock(next.start)}: ${next.title}${next.room ? ` (Room ${next.room})` : ""}` : "";
-      meta.textContent = [roomText(current), after].filter(Boolean).join(" · ");
+      meta.textContent = [`Now until ${EV.clock(current.end)}`, roomText(current), after].filter(Boolean).join(" · ");
     } else if (phase === "during" && next) {
-      label.textContent = `Next at ${EV.clock(next.start)} · in ${inText(next.from - now)}`;
       title.textContent = next.title;
-      meta.textContent = roomText(next);
+      meta.textContent = [`Next at ${EV.clock(next.start)}, in ${inText(next.from - now)}`, roomText(next)].filter(Boolean).join(" · ");
     } else {
-      label.textContent = "That’s a wrap";
       title.textContent = "Thanks for coming to the kickoff!";
       meta.textContent = "Follow a project or volunteer at owaspmcallen.org/projects.";
     }

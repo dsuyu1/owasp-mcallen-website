@@ -31,7 +31,6 @@ const page = (body, comment) => `<!DOCTYPE html>
 <body class="ctf-signal">
   <!-- ${comment} -->
   <main class="signal">
-    <p class="eyebrow">Mission 05 · Hidden in plain sight</p>
     ${body}
     <p><a class="btn btn--ghost" href="/ctf/#mission-signal">Back to Mission Zero</a></p>
   </main>

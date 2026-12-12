@@ -165,9 +165,8 @@
       const pts = list.reduce((s, m) => s + m.points, 0);
       const section = el("section", { class: "mz-phase-group", "aria-labelledby": `phase-${phase.id || "bonus"}` },
         el("header", { class: "mz-phase-group__head" },
-          el("p", { class: "ptag", text: phase.id ? `Phase ${phase.n} · ${pts} points` : `+${pts} points` }),
           el("h2", { id: `phase-${phase.id || "bonus"}`, class: "mz-h2", text: phase.title }),
-          el("p", { class: "mz-sub", text: phase.focus })));
+          el("p", { class: "mz-sub", text: phase.id ? `Phase ${phase.n} · ${pts} points · ${phase.focus}` : `${phase.focus} · +${pts} points` })));
       const grid = el("div", { class: "mz-grid" });
       for (const m of list) {
         const card = buildCard(m);
