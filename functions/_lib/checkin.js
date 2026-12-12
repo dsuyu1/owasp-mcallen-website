@@ -92,7 +92,8 @@ const announceAt = (env) => Number(env.CHECKIN_ANNOUNCE_AT) || ANNOUNCE_AT;
 
 export const ANNOUNCEMENT =
   "@everyone Check-in for the OWASP McAllen kickoff is open! Breakfast tacos and coffee are in Room 1.202, " +
-  "STEM Building (V), STC Pecan Campus. Check in with your name here: https://owaspmcallen.org/agenda/#check-in";
+  "STEM Building (V), STC Pecan Campus. Check in with your name here: https://owaspmcallen.org/agenda/#check-in\n\n" +
+  "Mission Zero, the kickoff CTF, is live now until noon: https://owaspmcallen.org/ctf/";
 
 export const announceDue = (env, t = now()) => t >= announceAt(env) && t < ANNOUNCE_UNTIL;
 

@@ -18,16 +18,37 @@ export const setSetting = (env, key, value) =>
 //                 full-completion list, not the event ranking
 //   closed        nothing more can be submitted
 export const EVENT_PHASES = ["registration", "live", "followup", "closed"];
+
+// The hunt also runs on a clock, so no one has to press a button: live at
+// 8:00 AM and closed at noon, McAllen time, on Dec 12. An organizer can still
+// move it along early (open early, close early), but the clock never moves it
+// back. Tests can move the times with CTF_LIVE_AT / CTF_CLOSE_AT (Unix seconds).
+export const LIVE_AT = Date.parse("2026-12-12T08:00:00-06:00") / 1000;
+export const CLOSE_AT = Date.parse("2026-12-12T12:00:00-06:00") / 1000;
+export const schedule = (env) => ({
+  liveAt: Number(env.CTF_LIVE_AT) || LIVE_AT,
+  closeAt: Number(env.CTF_CLOSE_AT) || CLOSE_AT,
+});
+export function scheduledPhase(env, t = nowSec()) {
+  const { liveAt, closeAt } = schedule(env);
+  return t >= closeAt ? "closed" : t >= liveAt ? "live" : "registration";
+}
+
 export async function eventState(env) {
   const [phase, disabled, liveSince] = await Promise.all([
     getSetting(env, "phase"), getSetting(env, "disabled"), getSetting(env, "live_since"),
   ]);
   let off = [];
   try { off = JSON.parse(disabled || "[]"); } catch { /* ignore */ }
+  const set = EVENT_PHASES.includes(phase) ? phase : "registration";
+  const clock = scheduledPhase(env);
+  const effective = EVENT_PHASES.indexOf(clock) > EVENT_PHASES.indexOf(set) ? clock : set;
+  const since = liveSince ? Number(liveSince) : null;
   return {
-    phase: EVENT_PHASES.includes(phase) ? phase : "registration",
+    phase: effective,
     disabled: off.filter((id) => MISSION[id]),
-    liveSince: liveSince ? Number(liveSince) : null,
+    liveSince: since ?? (effective !== "registration" && clock !== "registration" ? schedule(env).liveAt : null),
+    schedule: schedule(env),
   };
 }
 export const acceptsSubmissions = (event) => event.phase === "live" || event.phase === "followup";
