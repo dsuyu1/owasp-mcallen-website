@@ -7,11 +7,14 @@
 //   2. reviews up to CTF_AUTOPILOT_BATCH pending submissions (default 2, so a run
 //      stays under the Workers Free plan's 50 D1 queries; set 5 on Workers Paid),
 //      unless ctf_settings "autopilot" is "off" (functions/_lib/ctf/autopilot.js),
-//   3. after close, posts the final standings once (functions/_lib/ctf/results.js).
+//   3. during the breaks, posts the @everyone Mission Zero reminders once each
+//      (functions/_lib/ctf/reminders.js),
+//   4. after close, posts the final standings once (functions/_lib/ctf/results.js).
 // The answer is a small status: counts only, no participant data, no secrets.
 import { autopilotControls, reviewPending } from "../../_lib/ctf/autopilot.js";
 import { claudeConfigured } from "../../_lib/ctf/claude.js";
 import { ensureDiscordSetup } from "../../_lib/ctf/commands.js";
+import { postReminder } from "../../_lib/ctf/reminders.js";
 import { postResults } from "../../_lib/ctf/results.js";
 import { getSetting, schedule } from "../../_lib/ctf/store.js";
 import { json, now } from "../../_lib/http.js";
@@ -44,6 +47,9 @@ async function tick(env, waitUntil) {
   const out = { status: "ran", claude: claudeConfigured(env) ? "ok" : "missing" };
   try {
     out.setup = (await ensureDiscordSetup(env)).status;
+    // Break reminders first: they're time-sensitive, and their own failure
+    // mustn't stop the reviews.
+    try { out.reminder = (await postReminder(env)).status; } catch (e) { console.error("reminder step failed", e.message); out.reminder = "error"; }
     const controls = await autopilotControls(env);
     const max = Math.min(10, Math.max(1, Math.floor(Number(env.CTF_AUTOPILOT_BATCH)) || 2));
     if (controls.off) out.autopilot = "off";
