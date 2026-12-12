@@ -1,3 +1,7 @@
+// Smooth in-page scrolling from here on (see html.is-ready in styles.css).
+if (document.readyState === "complete") document.documentElement.classList.add("is-ready");
+else addEventListener("load", () => document.documentElement.classList.add("is-ready"), { once: true });
+
 // Mobile nav toggle
 const nav = document.querySelector(".nav");
 const toggle = document.querySelector(".nav__toggle");
