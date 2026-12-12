@@ -268,7 +268,7 @@ Still placeholder:
 
 | File / section | Notes |
 | --- | --- |
-| Leader photo | `public/assets/img/placeholder-pfp-1.webp` (Damian). Replace with a square photo, 288×288 or larger (the avatar is 96px, so that's sharp on 3x screens); the CSS crops it to a circle. Viviana's is `viviana-moro-ochoa.webp` |
+| Leader photo | Damian's card shows the grey `public/assets/img/avatar-blank.svg`. To add a photo, use a square image, 288×288 or larger (the avatar is 96px, so that's sharp on 3x screens); the CSS crops it to a circle. Viviana's is `viviana-moro-ochoa.webp` |
 
 ## Deployment
 
