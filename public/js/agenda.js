@@ -337,4 +337,42 @@
       }
     } else copyLink();
   });
+
+  // ---------------------------------------------------------------- phone tabs
+  // Highlight the tab for the section on screen. A tapped tab stays lit while the
+  // page scrolls to it, so the highlight doesn't flicker through the sections between.
+  const dock = document.querySelector(".ag-dock");
+  if (dock) {
+    const tabs = [...dock.querySelectorAll('a[href^="#"]')]
+      .map((a) => ({ a, section: document.getElementById(a.getAttribute("href").slice(1)) }))
+      .filter((t) => t.section);
+    let held = null;
+    let holdTimer = 0;
+    let queued = false;
+    const light = (on) => tabs.forEach((t) => (t === on ? t.a.setAttribute("aria-current", "location") : t.a.removeAttribute("aria-current")));
+    function spy() {
+      queued = false;
+      if (held) return;
+      const line = innerHeight * 0.4;
+      let on = null;
+      for (const t of tabs) if (t.section.getBoundingClientRect().top <= line) on = t;
+      // At the very bottom the last section may never reach the line.
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4 && tabs.length) on = tabs[tabs.length - 1];
+      light(on);
+    }
+    const queue = () => { if (!queued) { queued = true; requestAnimationFrame(spy); } };
+    const release = () => { held = null; clearTimeout(holdTimer); queue(); };
+    for (const t of tabs) {
+      t.a.addEventListener("click", () => {
+        held = t;
+        light(t);
+        clearTimeout(holdTimer);
+        holdTimer = setTimeout(release, 1200);
+      });
+    }
+    addEventListener("scroll", queue, { passive: true });
+    addEventListener("scrollend", () => { if (held) release(); });
+    addEventListener("resize", queue);
+    spy();
+  }
 })();

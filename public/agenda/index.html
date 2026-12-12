@@ -137,6 +137,16 @@
       </div>
       <p class="cmap__status" data-cmap-status role="status"></p>
 
+      <p class="cmap__credit">Campus map drawn from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>. Building letters follow the STC campus map.</p>
+    </section>
+
+    <!-- ============ DIRECTIONS ============ -->
+    <section class="ag-dirs" id="directions" aria-labelledby="dir-title">
+      <div class="ag-sec-head">
+        <h2 id="dir-title">Directions</h2>
+        <p>Turn-by-turn directions to Building V in your maps app.</p>
+      </div>
+
       <div class="ag-dir">
         <a class="btn btn--yellow ag-btn" href="https://www.google.com/maps/dir/?api=1&amp;destination=26.217863%2C-98.255782" target="_blank" rel="noopener">Google Maps</a>
         <a class="btn btn--dark ag-btn" href="https://maps.apple.com/?daddr=26.217863,-98.255782&amp;q=STEM%20Building%20(V)" target="_blank" rel="noopener">Apple Maps</a>
@@ -147,7 +157,6 @@
         <button type="button" class="btn btn--outline ag-btn ag-btn--light" data-gmap-load>Show the Google map here</button>
         <p class="gmap__note">Loads Google Maps on this page.</p>
       </div>
-      <p class="cmap__credit">Campus map drawn from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>. Building letters follow the STC campus map.</p>
     </section>
 
     <!-- ============ SHARE ============ -->
@@ -167,11 +176,11 @@
       </div>
     </section>
 
-    <!-- Phones: the three things people need most, always in reach -->
+    <!-- Phones: jump between sections; the tab for the section on screen is highlighted (js/agenda.js) -->
     <nav class="ag-dock" aria-label="Agenda shortcuts">
       <a href="#schedule">Schedule</a>
       <a href="#map">Map</a>
-      <a href="https://www.google.com/maps/dir/?api=1&amp;destination=26.217863%2C-98.255782" target="_blank" rel="noopener">Directions</a>
+      <a href="#directions">Directions</a>
       <a href="#share">Share</a>
     </nav>
   </main>
