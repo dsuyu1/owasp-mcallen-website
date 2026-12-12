@@ -12,7 +12,7 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && nav?.classList.contains("is-open")) { setMenuOpen(false); toggle?.focus(); }
 });
 
-// Shadow under the sticky nav once the page scrolls.
-const onScroll = () => nav?.classList.toggle("is-scrolled", window.scrollY > 4);
+// Shadow under the sticky nav once it is stuck to the top (not while the banner above it scrolls away).
+const onScroll = () => nav?.classList.toggle("is-scrolled", window.scrollY > 4 && nav.getBoundingClientRect().top <= 0);
 window.addEventListener("scroll", onScroll, { passive: true });
 onScroll();

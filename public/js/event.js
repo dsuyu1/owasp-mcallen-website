@@ -4,14 +4,14 @@
 window.OWASPEvent = (() => {
   const at = (hm, day = "2026-12-12") => new Date(`${day}T${hm}:00-06:00`); // CST
   const sessions = [
-    { start: "08:00", end: "09:00", title: "Check-in, breakfast tacos, coffee, and networking", short: "Check-in and breakfast", room: "1.202" },
-    { start: "09:00", end: "09:10", title: "Welcome, chapter introduction, and sponsor thanks", short: "Welcome and introductions", room: "1.202" },
+    { start: "08:00", end: "09:00", title: "Check-in, breakfast tacos, coffee, and networking", short: "Check-in & breakfast", room: "1.202" },
+    { start: "09:00", end: "09:10", title: "Welcome, chapter introduction, and sponsor thanks", short: "Welcome & intro", room: "1.202" },
     { start: "09:10", end: "09:55", title: "AI in Application Development", short: "AI in App Development", room: "1.108", talk: true },
     { start: "09:55", end: "10:05", title: "Break" },
-    { start: "10:05", end: "10:50", title: "I’m a Firefox Nightly tester IAmA", short: "Firefox Nightly tester IAmA", room: "1.108", talk: true },
+    { start: "10:05", end: "10:50", title: "I’m a Firefox Nightly tester IAmA", short: "Firefox Nightly IAmA", room: "1.108", talk: true },
     { start: "10:50", end: "11:00", title: "Break" },
     { start: "11:00", end: "11:30", title: "Demo time!", room: "1.108", talk: true },
-    { start: "11:40", end: "12:00", title: "Chapter next steps, group photo, and closing", short: "Next steps and group photo", room: "1.202" },
+    { start: "11:40", end: "12:00", title: "Chapter next steps, group photo, and closing", short: "Next steps & photo", room: "1.202" },
   ].map((s) => ({ ...s, from: at(s.start), to: at(s.end) }));
 
   const DAY_START = at("00:00");
@@ -48,22 +48,31 @@ window.OWASPEvent = (() => {
       parts[k].textContent = texts[k] || "";
       parts[k].hidden = !texts[k];
     }
+    // "· Room 1.108"; phones drop the word "Room" to keep it on one line.
+    if (texts.room) {
+      const word = document.createElement("span");
+      word.className = "evbar__room-word";
+      word.textContent = "Room ";
+      parts.where.replaceChildren("· ", word, texts.room);
+      parts.where.hidden = false;
+    }
   };
-  const room = (s) => (s.room ? `in Room ${s.room}` : "");
   const name = (s) => s.short || s.title;
+  const clock = window.OWASPEvent.clock;
 
+  // One short line: the time in bold, what's on, the room. Breaks show what's next.
+  // The banner goes away when the kickoff ends at noon.
   function render() {
     const { phase, today, current, next } = window.OWASPEvent.status();
     bar.dataset.phase = phase;
-    if (phase === "over") { bar.hidden = true; return; }
     if (phase === "before") {
-      set({ when: today ? "Today, 8 AM:" : "Sat, Dec 12:", what: "Chapter kickoff", where: "at STC Pecan Campus, Building V" });
-    } else if (phase === "during" && current) {
-      set({ when: "Now:", what: name(current), where: room(current) });
+      set({ when: today ? "Today, 8 AM:" : "Sat, Dec 12:", what: "Chapter kickoff" });
+    } else if (phase === "during" && current && current.room) {
+      set({ when: "Now:", what: name(current), room: current.room });
     } else if (phase === "during" && next) {
-      set({ when: `${window.OWASPEvent.clock(next.start)}:`, what: name(next), where: room(next) });
+      set({ when: `${clock(next.start)}:`, what: name(next), room: next.room });
     } else {
-      set({ when: "Thanks for coming to the kickoff!" });
+      bar.hidden = true;
     }
   }
   render();

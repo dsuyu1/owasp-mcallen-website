@@ -8,7 +8,7 @@
   <link rel="icon" type="image/png" href="assets/img/owasp-mcallen-logo-dark.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Darker+Grotesque:wght@500;600;700&family=Inter:wght@300;400;500&family=Manrope:wght@200;300;400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Darker+Grotesque:wght@500;600;700&family=Inter:wght@300;400;500;600&family=Manrope:wght@200;300;400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
@@ -16,9 +16,11 @@
   <a class="evbar" href="/agenda/" data-evbar>
     <strong class="evbar__when" data-evbar-when>Sat, Dec 12:</strong>
     <span class="evbar__what" data-evbar-what>Chapter kickoff</span>
-    <span class="evbar__where" data-evbar-where>at STC Pecan Campus, Building V</span>
-    <span class="evbar__cta">Agenda<span class="evbar__more"> &amp; map</span> <span aria-hidden="true">→</span></span>
+    <span class="evbar__where" data-evbar-where hidden></span>
+    <span class="evbar__cta">Agenda <span aria-hidden="true">→</span></span>
   </a>
+  <!-- Runs right away so the banner shows the right text (or hides) before first paint. -->
+  <script src="js/event.js"></script>
   <!-- ============ NAV ============ -->
   <header class="nav">
     <div class="container nav__inner">
@@ -246,8 +248,8 @@
         <article class="event">
           <div class="event__img"><img src="assets/img/meeting-kickoff.webp" alt="OWASP McAllen: Kickoff" /><span class="event__tag">Next meeting</span></div>
           <div class="event__body">
+            <h3 class="event__name">OWASP McAllen Kickoff</h3>
             <dl>
-              <div><dt>Event name</dt><dd class="event__name">OWASP McAllen Kickoff</dd></div>
               <div><dt>Venue</dt><dd>South Texas College, Pecan Campus<br />3201 Pecan Blvd, McAllen</dd></div>
               <div><dt>Date</dt><dd>Sat, Dec 12, 2026 · 8 AM – 12 PM CST</dd></div>
               <div><dt>What</dt><dd>Breakfast tacos, short talks, and an AppSec challenge</dd></div>
@@ -261,8 +263,8 @@
         <article class="event event--past">
           <div class="event__img"><img src="assets/img/meeting-first.webp" alt="Drinks at Sovereign Coffee" /><span class="event__tag">Past meeting</span></div>
           <div class="event__body">
+            <h3 class="event__name">OWASP McAllen First Meeting</h3>
             <dl>
-              <div><dt>Event name</dt><dd class="event__name">OWASP McAllen First Meeting</dd></div>
               <div><dt>Venue</dt><dd>Sovereign Coffee Trenton<br />2500 W Trenton Rd, Edinburg</dd></div>
               <div><dt>Date</dt><dd>Sat, Nov 7, 2026 · 8 AM – 12 PM CST</dd></div>
               <div><dt>What</dt><dd>Coffee and a chat about the Robot TARA project</dd></div>
@@ -335,7 +337,6 @@
     </div>
   </footer>
 
-  <script src="js/event.js"></script>
   <script src="js/main.js"></script>
   <script src="js/hero.js"></script>
   <script src="js/auth.js"></script>

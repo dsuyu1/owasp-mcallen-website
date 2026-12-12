@@ -624,7 +624,7 @@ h1, h2, h3, h4, p, dl, dd { margin: 0; }
 .event__body dl > div { display: flex; flex-direction: column; gap: 2px; }
 .event__body dt { font-weight: 300; font-size: 12px; line-height: 16px; }
 .event__body dd { font-weight: 400; font-size: 15px; line-height: 20px; }
-.event__body dd.event__name { font-weight: 500; font-size: 19px; line-height: 26px; }
+.event__name { margin-bottom: 18px; font-weight: 500; font-size: 19px; line-height: 26px; }
 .event__links { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 22px; }
 .event__cal {
   display: inline-flex;
@@ -1102,7 +1102,6 @@ h1, h2, h3, h4, p, dl, dd { margin: 0; }
 /* Missions */
 .mz-missions { max-width: calc(var(--container) + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter); }
 .mz-phase-group { margin-top: 72px; }
-.mz-phase-group__head .mz-h2 { margin-top: 4px; }
 .mz-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 24px; }
 .mz-mission { display: flex; flex-direction: column; gap: 14px; padding: 28px 32px; border: 2px solid transparent; border-radius: 20px; background: var(--white); scroll-margin-top: calc(var(--nav-h) + 16px); }
 .mz-mission__head { display: flex; align-items: baseline; gap: 12px; }
@@ -1237,28 +1236,24 @@ tr[data-top="3"] .mz-rank { color: #a0522d; }
    EVENT BANNER (top of every page, js/event.js)
    ========================================================= */
 .evbar {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: .35em; row-gap: 2px;
+  display: flex; align-items: center; justify-content: center; justify-content: safe center; column-gap: .35em;
   min-height: 44px; padding: 10px max(16px, var(--safe-x));
   background: var(--yellow); color: var(--black);
-  font-family: var(--font-alt); font-size: 15px; line-height: 1.35; text-align: center;
+  font-family: var(--font-alt); font-size: 15px; line-height: 1.35; white-space: nowrap;
 }
+.evbar__when, .evbar__where, .evbar__cta { flex: none; }
 .evbar__when { font-weight: 600; }
-.evbar__cta { margin-left: .8em; font-weight: 600; white-space: nowrap; }
+.evbar__what { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.evbar__cta { margin-left: .8em; font-weight: 500; }
 @media (hover: hover) { .evbar:hover .evbar__cta { text-decoration: underline; text-underline-offset: 3px; } }
 .evbar:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; }
-@media (max-width: 600px) {
-  .evbar { flex-wrap: nowrap; font-size: 14px; }
-  .evbar__when, .evbar__cta { flex: none; white-space: nowrap; }
-  .evbar__what { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .evbar__where, .evbar__more { display: none; }
-}
-
+@media (max-width: 600px) { .evbar { font-size: 14px; } .evbar__room-word { display: none; } }
 
 /* =========================================================
    KICKOFF AGENDA (/agenda/)
    ========================================================= */
 .ag-head { max-width: calc(880px + 2 * var(--gutter)); margin: 0 auto; padding: 56px var(--gutter) 0; }
-.ag-title { margin-top: 10px; font-family: var(--font-display); font-weight: 700; font-size: clamp(46px, 9vw, 76px); line-height: .95; }
+.ag-title { font-family: var(--font-display); font-weight: 700; font-size: clamp(46px, 9vw, 76px); line-height: .95; }
 .ag-place { margin-top: 14px; font-size: 17px; line-height: 1.5; }
 .ag-now { margin-top: 24px; padding: 20px 24px; border-radius: 18px; background: var(--black); color: var(--white); }
 .ag-now__title { font-family: var(--font-display); font-weight: 600; font-size: 32px; line-height: 1.05; }
