@@ -516,8 +516,8 @@ h1, h2, h3, h4, p, dl, dd { margin: 0; }
 .trips__dot.is-on { transform: none; }
 .trips__wasp { fill: var(--black); }
 .trips__wasp.is-off, .trips__trail.is-off, .trips__wasp.is-waiting, .trips__wasp.is-gone { display: none; }
-.trips.is-flying .trips__wasp-bob { animation: wasp-buzz .16s ease-in-out infinite alternate; }
-.trips.is-flown .trips__wasp-bob { animation: wasp-hover 2.4s ease-in-out infinite; }
+.has-flight.is-flying .trips__wasp-bob { animation: wasp-buzz .16s ease-in-out infinite alternate; }
+.has-flight.is-flown .trips__wasp-bob { animation: wasp-hover 2.4s ease-in-out infinite; }
 @keyframes wasp-buzz { from { transform: translateY(-1.2px); } to { transform: translateY(1.2px); } }
 @keyframes wasp-hover {
   0%, 100% { transform: translate(0, 0) rotate(0); }
@@ -754,7 +754,9 @@ h1, h2, h3, h4, p, dl, dd { margin: 0; }
 /* =========================================================
    PROJECTS PAGE
    ========================================================= */
-.phead { max-width: calc(var(--container) + 2 * var(--gutter)); margin: 0 auto; padding: 96px var(--gutter) 0; text-align: center; }
+.phead { position: relative; max-width: calc(var(--container) + 2 * var(--gutter)); margin: 0 auto; padding: 96px var(--gutter) 0; text-align: center; }
+/* The wasps' flight line (js/wasps.js) runs behind the heading, the text and the steps. */
+.phead > .section-title, .phead > .phead__lead, .phead > .steps, .phead > .notice { position: relative; }
 .phead__lead { max-width: 760px; margin: 40px auto 0; font-weight: 300; font-size: 20px; line-height: 1.5; }
 .phead__lead strong { font-weight: 600; }
 .steps {
