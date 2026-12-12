@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Projects | OWASP McAllen</title>
-  <meta name="description" content="Chapter projects from OWASP McAllen, like the Robot TARA project, and the OWASP projects our members work on together. Follow a project with Discord to hear when it has news." />
+  <meta name="description" content="Chapter projects from OWASP McAllen, like Robot TARA, and the OWASP projects our members learn from and contribute to, from AI and agent security to training labs. Follow a project with Discord to hear when it has news." />
   <link rel="icon" type="image/png" href="/assets/img/owasp-mcallen-logo-dark.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -108,53 +108,29 @@
         <h2 id="owasp-projects">OWASP projects</h2>
         <p>Open source projects from the OWASP Foundation, used and built by chapters worldwide. Follow one to hear when we hold a study session, CTF, or contribution sprint for it.</p>
       </div>
+      <nav class="pjump" aria-label="Project categories">
+        <ul>
+          <li><a href="#ai-security">AI and agent security <span class="pjump__n">8</span></a></li>
+          <li><a href="#standards">Standards and guides <span class="pjump__n">8</span></a></li>
+          <li><a href="#tools">Tools and open source <span class="pjump__n">7</span></a></li>
+          <li><a href="#training">Training <span class="pjump__n">5</span></a></li>
+          <li><a href="#more-projects">Find more</a></li>
+        </ul>
+      </nav>
 
-      <div class="pgrid">
-        <article class="pcard pcard--1" id="top-10">
-          <div class="pcard__img pcard__img--top-10"><img src="/assets/img/projects/top-10.webp" alt="OWASP Top 10 logo" loading="lazy" /></div>
-          <div class="pcard__body">
-            <h3>OWASP Top 10</h3>
-            <p class="pcard__desc">The standard awareness document for web application security. It ranks the most critical security risks to web applications.</p>
-            <a class="pcard__link" href="https://owasp.org/Top10/" target="_blank" rel="noopener">Project site ↗</a>
-            <div class="interest">
-              <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="top-10" data-name="OWASP Top 10">I’m interested!</button>
-              <div class="interest__who" data-who="top-10"></div>
-            </div>
-          </div>
-        </article>
-
-        <article class="pcard pcard--2" id="juice-shop">
-          <div class="pcard__img pcard__img--juice-shop"><img src="/assets/img/projects/juice-shop.svg" alt="OWASP Juice Shop logo" loading="lazy" /></div>
-          <div class="pcard__body">
-            <h3>OWASP Juice Shop</h3>
-            <p class="pcard__desc">An intentionally insecure web shop for training, demos and CTFs. Its hacking challenges cover the whole Top 10 and more.</p>
-            <a class="pcard__link" href="https://owasp.org/www-project-juice-shop/" target="_blank" rel="noopener">Project site ↗</a>
-            <div class="interest">
-              <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="juice-shop" data-name="OWASP Juice Shop">I’m interested!</button>
-              <div class="interest__who" data-who="juice-shop"></div>
-            </div>
-          </div>
-        </article>
-
-        <article class="pcard pcard--3" id="cheat-sheets">
-          <div class="pcard__img pcard__img--cheat-sheets"><img src="/assets/img/projects/cheat-sheets.webp" alt="OWASP Cheat Sheet Series logo" loading="lazy" /></div>
-          <div class="pcard__body">
-            <h3>OWASP Cheat Sheet Series</h3>
-            <p class="pcard__desc">Short, practical guides for developers on specific security topics, from authentication to injection prevention.</p>
-            <a class="pcard__link" href="https://cheatsheetseries.owasp.org/" target="_blank" rel="noopener">Project site ↗</a>
-            <div class="interest">
-              <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="cheat-sheets" data-name="OWASP Cheat Sheet Series">I’m interested!</button>
-              <div class="interest__who" data-who="cheat-sheets"></div>
-            </div>
-          </div>
-        </article>
-
-        <article class="pcard pcard--3" id="genai-security">
+      <section class="psub" id="ai-security" aria-labelledby="ai-security-title">
+        <h3 class="psub__title" id="ai-security-title">AI and agent security</h3>
+        <div class="pgrid">
+        <article class="pcard pcard--1" id="genai-security">
           <div class="pcard__img pcard__img--genai-security"><img src="/assets/img/projects/genai-security.webp" alt="OWASP GenAI Security Project logo" loading="lazy" /></div>
           <div class="pcard__body">
-            <h3>OWASP GenAI Security Project</h3>
+            <h4>OWASP GenAI Security Project</h4>
             <p class="pcard__desc">Guidance for securing generative AI and LLM applications, including the OWASP Top 10 for LLM Applications.</p>
-            <a class="pcard__link" href="https://genai.owasp.org/" target="_blank" rel="noopener">Project site ↗</a>
+            <ul class="pcard__links">
+              <li><a href="https://genai.owasp.org/" target="_blank" rel="noopener" aria-label="OWASP GenAI Security Project Site (opens in a new tab)">Site <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://github.com/GenAI-Security-Project" target="_blank" rel="noopener" aria-label="OWASP GenAI Security Project GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://owasp.slack.com/archives/C05956H7R8R" target="_blank" rel="noopener" aria-label="Slack channel #project-genai (opens in a new tab)">Slack <span aria-hidden="true">↗</span></a></li>
+            </ul>
             <div class="interest">
               <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="genai-security" data-name="OWASP GenAI Security Project">I’m interested!</button>
               <div class="interest__who" data-who="genai-security"></div>
@@ -162,12 +138,153 @@
           </div>
         </article>
 
-        <article class="pcard pcard--1" id="asvs">
+        <article class="pcard pcard--2" id="aisvs">
+          <div class="pcard__img pcard__img--aisvs pcard__img--white"><img src="/assets/img/projects/aisvs.webp" alt="OWASP AISVS logo" loading="lazy" /></div>
+          <div class="pcard__body">
+            <h4>OWASP AISVS</h4>
+            <p class="pcard__desc">The Artificial Intelligence Security Verification Standard: testable security requirements for AI systems, from training data to agents, MCP and monitoring. Contributors review requirements and propose missing controls in GitHub issues.</p>
+            <ul class="pcard__links">
+              <li><a href="https://owasp.org/projects/artificial-intelligence-security-verification-standard-aisvs-docs" target="_blank" rel="noopener" aria-label="OWASP AISVS Site (opens in a new tab)">Site <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://github.com/OWASP/AISVS" target="_blank" rel="noopener" aria-label="OWASP AISVS GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://owasp.slack.com/archives/C08NKTCJT5E" target="_blank" rel="noopener" aria-label="Slack channel #project-aisvs (opens in a new tab)">Slack <span aria-hidden="true">↗</span></a></li>
+            </ul>
+            <div class="interest">
+              <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="aisvs" data-name="OWASP AISVS">I’m interested!</button>
+              <div class="interest__who" data-who="aisvs"></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="pcard pcard--3" id="mcp-top-10">
+          <div class="pcard__img pcard__img--text" aria-hidden="true"><span>MCP Top 10</span></div>
+          <div class="pcard__body">
+            <h4>OWASP MCP Top 10</h4>
+            <p class="pcard__desc">The top 10 security risks for Model Context Protocol (MCP) servers and AI agents, from tool poisoning to token exposure. Contributors can add attack research, test results and mitigations.</p>
+            <ul class="pcard__links">
+              <li><a href="https://owasp.org/projects/mcp-top-10" target="_blank" rel="noopener" aria-label="OWASP MCP Top 10 Site (opens in a new tab)">Site <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://github.com/OWASP/www-project-mcp-top-10" target="_blank" rel="noopener" aria-label="OWASP MCP Top 10 GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://owasp.org/projects/mcp-taxonomy" target="_blank" rel="noopener" aria-label="MCP Taxonomy, a related OWASP project (opens in a new tab)">MCP Taxonomy <span aria-hidden="true">↗</span></a></li>
+            </ul>
+            <div class="interest">
+              <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="mcp-top-10" data-name="OWASP MCP Top 10">I’m interested!</button>
+              <div class="interest__who" data-who="mcp-top-10"></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="pcard pcard--1" id="agent-control-standard">
+          <div class="pcard__img pcard__img--agent-control-standard"><img src="/assets/img/projects/agent-control-standard.webp" alt="OWASP Agent Control Standard logo" loading="lazy" /></div>
+          <div class="pcard__body">
+            <h4>OWASP Agent Control Standard</h4>
+            <p class="pcard__desc">An open standard for runtime control of AI agents. Before acting, an agent asks a separate Guardian, which can allow, deny, modify, defer or send the step to a human. Contributors run the reference Guardians and file conformance reports.</p>
+            <ul class="pcard__links">
+              <li><a href="https://owasp-genai-acs.org/" target="_blank" rel="noopener" aria-label="OWASP Agent Control Standard Site (opens in a new tab)">Site <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://github.com/GenAI-Security-Project/agent-control-standard" target="_blank" rel="noopener" aria-label="OWASP Agent Control Standard GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://owasp.slack.com/archives/C0BPK8VBCGJ" target="_blank" rel="noopener" aria-label="Slack channel #team-genai-asi-acs-general (opens in a new tab)">Slack <span aria-hidden="true">↗</span></a></li>
+            </ul>
+            <div class="interest">
+              <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="agent-control-standard" data-name="OWASP Agent Control Standard">I’m interested!</button>
+              <div class="interest__who" data-who="agent-control-standard"></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="pcard pcard--2" id="aibom">
+          <div class="pcard__img pcard__img--aibom"><img src="/assets/img/projects/aibom.webp" alt="OWASP AIBOM Initiative artwork" loading="lazy" /></div>
+          <div class="pcard__body">
+            <h4>OWASP AIBOM Initiative</h4>
+            <p class="pcard__desc">AI Bills of Materials for a transparent AI supply chain. Its AIBOM Generator turns a Hugging Face model into a CycloneDX AIBOM with a completeness score, and open issues cover metadata mapping and scoring.</p>
+            <ul class="pcard__links">
+              <li><a href="https://genai.owasp.org/initiatives/ai-sbom-initiative/" target="_blank" rel="noopener" aria-label="OWASP AIBOM Initiative Site (opens in a new tab)">Site <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://github.com/GenAI-Security-Project/aibom-generator" target="_blank" rel="noopener" aria-label="OWASP AIBOM Initiative GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://owasp-genai-aibom.org" target="_blank" rel="noopener" aria-label="OWASP AIBOM Initiative Try the generator (opens in a new tab)">Try the generator <span aria-hidden="true">↗</span></a></li>
+            </ul>
+            <div class="interest">
+              <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="aibom" data-name="OWASP AIBOM Initiative">I’m interested!</button>
+              <div class="interest__who" data-who="aibom"></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="pcard pcard--3" id="agentic-threat-auditor">
+          <div class="pcard__img pcard__img--text" aria-hidden="true"><span>Agentic Threat Auditor</span></div>
+          <div class="pcard__body">
+            <h4>OWASP Agentic Threat Auditor</h4>
+            <p class="pcard__desc">A red-teaming toolkit that tests AI agents for excessive agency by sending mutated payloads to their live tool-calling interfaces, with SARIF output for GitHub code scanning. LangChain and CrewAI adapters and parameter fuzzing are in progress.</p>
+            <ul class="pcard__links">
+              <li><a href="https://owasp.org/projects/agentic-threat-auditor" target="_blank" rel="noopener" aria-label="OWASP Agentic Threat Auditor Site (opens in a new tab)">Site <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://github.com/OWASP/Agentic-Threat-Auditor" target="_blank" rel="noopener" aria-label="OWASP Agentic Threat Auditor GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></li>
+            </ul>
+            <div class="interest">
+              <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="agentic-threat-auditor" data-name="OWASP Agentic Threat Auditor">I’m interested!</button>
+              <div class="interest__who" data-who="agentic-threat-auditor"></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="pcard pcard--1" id="agentic-evidence">
+          <div class="pcard__img pcard__img--text" aria-hidden="true"><span>Agentic Evidence</span></div>
+          <div class="pcard__body">
+            <h4>OWASP Agentic Evidence</h4>
+            <p class="pcard__desc">Research and a planned reference tool for collecting, correlating and checking security evidence of what AI agents did and why. It is early: contributors can help with the evidence schema, test scenarios and research questions.</p>
+            <ul class="pcard__links">
+              <li><a href="https://owasp.org/projects/agentic-evidence" target="_blank" rel="noopener" aria-label="OWASP Agentic Evidence Site (opens in a new tab)">Site <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://github.com/OWASP/Agentic-Evidence" target="_blank" rel="noopener" aria-label="OWASP Agentic Evidence GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://owasp.slack.com/archives/C0CBV145CKB" target="_blank" rel="noopener" aria-label="Slack channel #project-agentic-evidence (opens in a new tab)">Slack <span aria-hidden="true">↗</span></a></li>
+            </ul>
+            <div class="interest">
+              <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="agentic-evidence" data-name="OWASP Agentic Evidence">I’m interested!</button>
+              <div class="interest__who" data-who="agentic-evidence"></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="pcard pcard--2" id="agent-identity">
+          <div class="pcard__img pcard__img--text" aria-hidden="true"><span>AIT</span></div>
+          <div class="pcard__body">
+            <h4>Agent Identity &amp; Trust (AIT)</h4>
+            <p class="pcard__desc">A new workstream in the GenAI Security Project’s Agentic Security Initiative. It is writing the Agentic Identity Maturity Model (AIMM), which sets the identity and authorization controls an organization needs before it lets autonomous agents act. It has no public page yet, so follow it on Slack.</p>
+            <ul class="pcard__links">
+              <li><a href="https://genai.owasp.org/initiatives/agentic-security-initiative/" target="_blank" rel="noopener" aria-label="OWASP Agentic Security Initiative (opens in a new tab)">Initiative <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://owasp.slack.com/archives/C0BTYA33TQ9" target="_blank" rel="noopener" aria-label="Slack channel #team-genai-asi-proof-of-agency-through-agent-identity-and-trust (opens in a new tab)">Slack <span aria-hidden="true">↗</span></a></li>
+            </ul>
+            <div class="interest">
+              <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="agent-identity" data-name="Agent Identity &amp; Trust (AIT)">I’m interested!</button>
+              <div class="interest__who" data-who="agent-identity"></div>
+            </div>
+          </div>
+        </article>
+        </div>
+      </section>
+
+      <section class="psub" id="standards" aria-labelledby="standards-title">
+        <h3 class="psub__title" id="standards-title">Standards and guides</h3>
+        <div class="pgrid">
+        <article class="pcard pcard--1" id="top-10">
+          <div class="pcard__img pcard__img--top-10"><img src="/assets/img/projects/top-10.webp" alt="OWASP Top 10 logo" loading="lazy" /></div>
+          <div class="pcard__body">
+            <h4>OWASP Top 10</h4>
+            <p class="pcard__desc">A standard awareness document for developers on web application security. It ranks the most critical security risks to web applications.</p>
+            <ul class="pcard__links">
+              <li><a href="https://top10.owasp.org/" target="_blank" rel="noopener" aria-label="OWASP Top 10 Site (opens in a new tab)">Site <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://github.com/OWASP/Top10" target="_blank" rel="noopener" aria-label="OWASP Top 10 GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></li>
+            </ul>
+            <div class="interest">
+              <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="top-10" data-name="OWASP Top 10">I’m interested!</button>
+              <div class="interest__who" data-who="top-10"></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="pcard pcard--2" id="asvs">
           <div class="pcard__img pcard__img--asvs"><img src="/assets/img/projects/asvs.webp" alt="OWASP ASVS logo" loading="lazy" /></div>
           <div class="pcard__body">
-            <h3>OWASP ASVS</h3>
+            <h4>OWASP ASVS</h4>
             <p class="pcard__desc">The Application Security Verification Standard: security requirements for designing, building, and testing web applications.</p>
-            <a class="pcard__link" href="https://owasp.org/www-project-application-security-verification-standard/" target="_blank" rel="noopener">Project site ↗</a>
+            <ul class="pcard__links">
+              <li><a href="https://asvs.owasp.org/" target="_blank" rel="noopener" aria-label="OWASP ASVS Site (opens in a new tab)">Site <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://github.com/OWASP/ASVS" target="_blank" rel="noopener" aria-label="OWASP ASVS GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></li>
+            </ul>
             <div class="interest">
               <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="asvs" data-name="OWASP ASVS">I’m interested!</button>
               <div class="interest__who" data-who="asvs"></div>
@@ -175,19 +292,331 @@
           </div>
         </article>
 
-        <article class="pcard pcard--2" id="wstg">
+        <article class="pcard pcard--3" id="wstg">
           <div class="pcard__img pcard__img--wstg"><img src="/assets/img/projects/wstg.webp" alt="OWASP Web Security Testing Guide banner" loading="lazy" /></div>
           <div class="pcard__body">
-            <h3>OWASP WSTG</h3>
-            <p class="pcard__desc">The Web Security Testing Guide: a complete method for testing the security of web applications and web services.</p>
-            <a class="pcard__link" href="https://owasp.org/www-project-web-security-testing-guide/" target="_blank" rel="noopener">Project site ↗</a>
+            <h4>OWASP WSTG</h4>
+            <p class="pcard__desc">The Web Security Testing Guide: a guide and framework for testing the security of web applications and web services.</p>
+            <ul class="pcard__links">
+              <li><a href="https://owasp.org/projects/web-security-testing-guide" target="_blank" rel="noopener" aria-label="OWASP WSTG Site (opens in a new tab)">Site <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://github.com/OWASP/wstg" target="_blank" rel="noopener" aria-label="OWASP WSTG GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://owasp.slack.com/archives/CJ2QDHLRJ" target="_blank" rel="noopener" aria-label="Slack channel #testing-guide (opens in a new tab)">Slack <span aria-hidden="true">↗</span></a></li>
+            </ul>
             <div class="interest">
               <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="wstg" data-name="OWASP WSTG">I’m interested!</button>
               <div class="interest__who" data-who="wstg"></div>
             </div>
           </div>
         </article>
-      </div>
+
+        <article class="pcard pcard--1" id="cheat-sheets">
+          <div class="pcard__img pcard__img--cheat-sheets"><img src="/assets/img/projects/cheat-sheets.webp" alt="OWASP Cheat Sheet Series logo" loading="lazy" /></div>
+          <div class="pcard__body">
+            <h4>OWASP Cheat Sheet Series</h4>
+            <p class="pcard__desc">Short, practical guides for developers on specific security topics, from authentication to injection prevention.</p>
+            <ul class="pcard__links">
+              <li><a href="https://cheatsheetseries.owasp.org/" target="_blank" rel="noopener" aria-label="OWASP Cheat Sheet Series Site (opens in a new tab)">Site <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://github.com/OWASP/CheatSheetSeries" target="_blank" rel="noopener" aria-label="OWASP Cheat Sheet Series GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://owasp.slack.com/archives/C073YNUQG" target="_blank" rel="noopener" aria-label="Slack channel #cheatsheets (opens in a new tab)">Slack <span aria-hidden="true">↗</span></a></li>
+            </ul>
+            <div class="interest">
+              <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="cheat-sheets" data-name="OWASP Cheat Sheet Series">I’m interested!</button>
+              <div class="interest__who" data-who="cheat-sheets"></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="pcard pcard--2" id="developer-guide">
+          <div class="pcard__img pcard__img--developer-guide"><img src="/assets/img/projects/developer-guide.webp" alt="OWASP Developer Guide logo" loading="lazy" /></div>
+          <div class="pcard__body">
+            <h4>OWASP Developer Guide</h4>
+            <p class="pcard__desc">An introduction to security for application developers, organized by stage from requirements and design to verification and operations, with short primers on OWASP tools. Contributors can claim a GitHub issue for a section or help with translations.</p>
+            <ul class="pcard__links">
+              <li><a href="https://devguide.owasp.org/" target="_blank" rel="noopener" aria-label="OWASP Developer Guide Site (opens in a new tab)">Site <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://github.com/OWASP/DevGuide" target="_blank" rel="noopener" aria-label="OWASP Developer Guide GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://owasp.slack.com/archives/C04QN6CMNAC" target="_blank" rel="noopener" aria-label="Slack channel #project-developer-guide (opens in a new tab)">Slack <span aria-hidden="true">↗</span></a></li>
+            </ul>
+            <div class="interest">
+              <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="developer-guide" data-name="OWASP Developer Guide">I’m interested!</button>
+              <div class="interest__who" data-who="developer-guide"></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="pcard pcard--3" id="samm">
+          <div class="pcard__img pcard__img--samm pcard__img--dark"><img src="/assets/img/projects/samm.webp" alt="OWASP SAMM logo" loading="lazy" /></div>
+          <div class="pcard__body">
+            <h4>OWASP SAMM</h4>
+            <p class="pcard__desc">The Software Assurance Maturity Model: a framework for measuring and improving an organization’s software security across governance, design, implementation, verification and operations.</p>
+            <ul class="pcard__links">
+              <li><a href="https://owaspsamm.org/" target="_blank" rel="noopener" aria-label="OWASP SAMM Site (opens in a new tab)">Site <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://github.com/owaspsamm" target="_blank" rel="noopener" aria-label="OWASP SAMM GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://owasp.slack.com/archives/C0VF1EJGH" target="_blank" rel="noopener" aria-label="Slack channel #project-samm (opens in a new tab)">Slack <span aria-hidden="true">↗</span></a></li>
+            </ul>
+            <div class="interest">
+              <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="samm" data-name="OWASP SAMM">I’m interested!</button>
+              <div class="interest__who" data-who="samm"></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="pcard pcard--1" id="browser-security">
+          <div class="pcard__img pcard__img--browser-security"><img src="/assets/img/projects/browser-security.webp" alt="OWASP Browser Security Project logo" loading="lazy" /></div>
+          <div class="pcard__body">
+            <h4>OWASP Browser Security Project</h4>
+            <p class="pcard__desc">Research and guidance on securing web browsers. Its draft Browser Security Verification Standard (BSVS) sets testable requirements for company browser fleets in eight chapters, including extension management and AI browsing. Contributors can review them for gaps.</p>
+            <ul class="pcard__links">
+              <li><a href="https://owasp.org/projects/browser-security-project" target="_blank" rel="noopener" aria-label="OWASP Browser Security Project Site (opens in a new tab)">Site <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://github.com/OWASP/browser-security-project" target="_blank" rel="noopener" aria-label="OWASP Browser Security Project GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://owasp.slack.com/archives/C0AUDBV8U4X" target="_blank" rel="noopener" aria-label="Slack channel #project-browser-security (opens in a new tab)">Slack <span aria-hidden="true">↗</span></a></li>
+            </ul>
+            <div class="interest">
+              <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="browser-security" data-name="OWASP Browser Security Project">I’m interested!</button>
+              <div class="interest__who" data-who="browser-security"></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="pcard pcard--2" id="opencre">
+          <div class="pcard__img pcard__img--opencre pcard__img--dark"><img src="/assets/img/projects/opencre.webp" alt="OpenCRE logo" loading="lazy" /></div>
+          <div class="pcard__body">
+            <h4>OWASP OpenCRE</h4>
+            <p class="pcard__desc">Links security standards and guidelines from OWASP, NIST, ISO, CWE and others through a shared catalog of common requirements. Its AI chat answers questions from the mapped content, and AI-assisted mapping of new sources is in development.</p>
+            <ul class="pcard__links">
+              <li><a href="https://opencre.org/" target="_blank" rel="noopener" aria-label="OWASP OpenCRE Site (opens in a new tab)">Site <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://github.com/OWASP/OpenCRE" target="_blank" rel="noopener" aria-label="OWASP OpenCRE GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://owasp.slack.com/archives/C02EAS3MY84" target="_blank" rel="noopener" aria-label="Slack channel #project-cre (opens in a new tab)">Slack <span aria-hidden="true">↗</span></a></li>
+            </ul>
+            <div class="interest">
+              <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="opencre" data-name="OWASP OpenCRE">I’m interested!</button>
+              <div class="interest__who" data-who="opencre"></div>
+            </div>
+          </div>
+        </article>
+        </div>
+      </section>
+
+      <section class="psub" id="tools" aria-labelledby="tools-title">
+        <h3 class="psub__title" id="tools-title">Tools and open source</h3>
+        <div class="pgrid">
+        <article class="pcard pcard--1" id="xpsd">
+          <div class="pcard__img pcard__img--xpsd pcard__img--white"><img src="/assets/img/projects/xpsd.webp" alt="OWASP Xpsd logo" loading="lazy" /></div>
+          <div class="pcard__body">
+            <h4>OWASP Xpsd</h4>
+            <p class="pcard__desc">An AI agent that reads your source code to decide whether a reported CVE or scanner finding is actually reachable. It cites file and line evidence and writes Markdown reports and SARIF for GitHub code scanning.</p>
+            <ul class="pcard__links">
+              <li><a href="https://owasp.org/projects/xpsd" target="_blank" rel="noopener" aria-label="OWASP Xpsd Site (opens in a new tab)">Site <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://github.com/OWASP/Xpsd" target="_blank" rel="noopener" aria-label="OWASP Xpsd GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://owasp.slack.com/archives/C0CDYLD6S2Y" target="_blank" rel="noopener" aria-label="Slack channel #project-xpsd (opens in a new tab)">Slack <span aria-hidden="true">↗</span></a></li>
+            </ul>
+            <div class="interest">
+              <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="xpsd" data-name="OWASP Xpsd">I’m interested!</button>
+              <div class="interest__who" data-who="xpsd"></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="pcard pcard--2" id="cve-lite-cli">
+          <div class="pcard__img pcard__img--cve-lite-cli"><img src="/assets/img/projects/cve-lite-cli.webp" alt="CVE Lite CLI logo" loading="lazy" /></div>
+          <div class="pcard__body">
+            <h4>OWASP CVE Lite CLI</h4>
+            <p class="pcard__desc">A command-line scanner that checks JavaScript lockfiles (npm, pnpm, Yarn, Bun) and, with a flag, pinned Python requirements for known vulnerabilities, then prints the commands to fix them. Newcomers can claim issues labeled good first issue.</p>
+            <ul class="pcard__links">
+              <li><a href="https://owasp.org/projects/cve-lite-cli" target="_blank" rel="noopener" aria-label="OWASP CVE Lite CLI Site (opens in a new tab)">Site <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://github.com/OWASP/cve-lite-cli" target="_blank" rel="noopener" aria-label="OWASP CVE Lite CLI GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></li>
+            </ul>
+            <div class="interest">
+              <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="cve-lite-cli" data-name="OWASP CVE Lite CLI">I’m interested!</button>
+              <div class="interest__who" data-who="cve-lite-cli"></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="pcard pcard--3" id="java-encoder">
+          <div class="pcard__img pcard__img--text" aria-hidden="true"><span>Java Encoder</span></div>
+          <div class="pcard__body">
+            <h4>OWASP Java Encoder</h4>
+            <p class="pcard__desc">A Java library that helps prevent XSS by encoding untrusted text for its output context, such as HTML, JavaScript, CSS or URL components. Contributors can help with bug reports, tests and docs.</p>
+            <ul class="pcard__links">
+              <li><a href="https://owasp.org/projects/java-encoder" target="_blank" rel="noopener" aria-label="OWASP Java Encoder Site (opens in a new tab)">Site <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://github.com/OWASP/owasp-java-encoder" target="_blank" rel="noopener" aria-label="OWASP Java Encoder GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></li>
+            </ul>
+            <div class="interest">
+              <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="java-encoder" data-name="OWASP Java Encoder">I’m interested!</button>
+              <div class="interest__who" data-who="java-encoder"></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="pcard pcard--1" id="java-html-sanitizer">
+          <div class="pcard__img pcard__img--text" aria-hidden="true"><span>Java HTML Sanitizer</span></div>
+          <div class="pcard__body">
+            <h4>OWASP Java HTML Sanitizer</h4>
+            <p class="pcard__desc">A Java library that cleans untrusted HTML from third parties so web apps can embed it while protecting against XSS. Contributors can report issues or send pull requests with positive and negative tests.</p>
+            <ul class="pcard__links">
+              <li><a href="https://owasp.org/projects/java-html-sanitizer" target="_blank" rel="noopener" aria-label="OWASP Java HTML Sanitizer Site (opens in a new tab)">Site <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://github.com/OWASP/java-html-sanitizer" target="_blank" rel="noopener" aria-label="OWASP Java HTML Sanitizer GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></li>
+            </ul>
+            <div class="interest">
+              <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="java-html-sanitizer" data-name="OWASP Java HTML Sanitizer">I’m interested!</button>
+              <div class="interest__who" data-who="java-html-sanitizer"></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="pcard pcard--2" id="blt">
+          <div class="pcard__img pcard__img--blt"><img src="/assets/img/projects/blt.webp" alt="OWASP BLT logo" loading="lazy" /></div>
+          <div class="pcard__body">
+            <h4>OWASP BLT</h4>
+            <p class="pcard__desc">A family of open source tools for reporting bugs and vulnerabilities on any site, app or repository, and rewarding the people who find them. It welcomes code, testing, writing, design and translation help.</p>
+            <ul class="pcard__links">
+              <li><a href="https://owaspblt.org/" target="_blank" rel="noopener" aria-label="OWASP BLT Site (opens in a new tab)">Site <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://git.owaspblt.org/BLT" target="_blank" rel="noopener" aria-label="BLT code on its own Git server (opens in a new tab)">Code <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://owasp.slack.com/messages/project-blt" target="_blank" rel="noopener" aria-label="Slack channel #project-blt (opens in a new tab)">Slack <span aria-hidden="true">↗</span></a></li>
+            </ul>
+            <div class="interest">
+              <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="blt" data-name="OWASP BLT">I’m interested!</button>
+              <div class="interest__who" data-who="blt"></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="pcard pcard--3" id="honeypot">
+          <div class="pcard__img pcard__img--text" aria-hidden="true"><span>Honeypot</span></div>
+          <div class="pcard__body">
+            <h4>OWASP Honeypot</h4>
+            <p class="pcard__desc">Proof-of-concept web application honeypots that capture attack data and share threat intelligence, built on ModSecurity, ELK and MISP. Open issues need Python and Docker help with log pipelines, WAF setup and honeypot personas.</p>
+            <ul class="pcard__links">
+              <li><a href="https://owasp.org/projects/honeypot" target="_blank" rel="noopener" aria-label="OWASP Honeypot Site (opens in a new tab)">Site <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://github.com/OWASP/Honeypot-Project" target="_blank" rel="noopener" aria-label="OWASP Honeypot GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://owasp.slack.com/archives/CBBN8EVFF" target="_blank" rel="noopener" aria-label="Slack channel #honeypot-project (opens in a new tab)">Slack <span aria-hidden="true">↗</span></a></li>
+            </ul>
+            <div class="interest">
+              <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="honeypot" data-name="OWASP Honeypot">I’m interested!</button>
+              <div class="interest__who" data-who="honeypot"></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="pcard pcard--1" id="oasis">
+          <div class="pcard__img pcard__img--oasis"><img src="/assets/img/projects/oasis.webp" alt="OWASP OASIS logo" loading="lazy" /></div>
+          <div class="pcard__body">
+            <h4>OWASP OASIS</h4>
+            <p class="pcard__desc">A community program where AppSec volunteers validate fixes that automated tools propose for widely used open source projects, and the credible ones go upstream. It needs validators, repo scouts, maintainer liaisons and mentors to run office hours.</p>
+            <ul class="pcard__links">
+              <li><a href="https://www.owasp-oasis.org/" target="_blank" rel="noopener" aria-label="OWASP OASIS Site (opens in a new tab)">Site <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://github.com/OWASP/oasis" target="_blank" rel="noopener" aria-label="OWASP OASIS GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://owasp.slack.com/archives/C0BJACRTT0T" target="_blank" rel="noopener" aria-label="Slack channel #project-oasis (opens in a new tab)">Slack <span aria-hidden="true">↗</span></a></li>
+            </ul>
+            <div class="interest">
+              <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="oasis" data-name="OWASP OASIS">I’m interested!</button>
+              <div class="interest__who" data-who="oasis"></div>
+            </div>
+          </div>
+        </article>
+        </div>
+      </section>
+
+      <section class="psub" id="training" aria-labelledby="training-title">
+        <h3 class="psub__title" id="training-title">Training</h3>
+        <div class="pgrid">
+        <article class="pcard pcard--1" id="juice-shop">
+          <div class="pcard__img pcard__img--juice-shop"><img src="/assets/img/projects/juice-shop.svg" alt="OWASP Juice Shop logo" loading="lazy" /></div>
+          <div class="pcard__body">
+            <h4>OWASP Juice Shop</h4>
+            <p class="pcard__desc">An intentionally insecure web shop for training, demos and CTFs. Its hacking challenges cover the whole Top 10 and more.</p>
+            <ul class="pcard__links">
+              <li><a href="https://owasp.org/projects/juice-shop" target="_blank" rel="noopener" aria-label="OWASP Juice Shop Site (opens in a new tab)">Site <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://github.com/juice-shop/juice-shop" target="_blank" rel="noopener" aria-label="OWASP Juice Shop GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://owasp.slack.com/archives/C255XSY04" target="_blank" rel="noopener" aria-label="Slack channel #project-juiceshop (opens in a new tab)">Slack <span aria-hidden="true">↗</span></a></li>
+            </ul>
+            <div class="interest">
+              <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="juice-shop" data-name="OWASP Juice Shop">I’m interested!</button>
+              <div class="interest__who" data-who="juice-shop"></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="pcard pcard--2" id="wrongsecrets">
+          <div class="pcard__img pcard__img--wrongsecrets"><img src="/assets/img/projects/wrongsecrets.webp" alt="OWASP WrongSecrets logo" loading="lazy" /></div>
+          <div class="pcard__body">
+            <h4>OWASP WrongSecrets</h4>
+            <p class="pcard__desc">An intentionally vulnerable app for learning secrets management, with more than 50 challenges about secrets hidden in code, containers and cloud setups. Native speakers can help review its new German, Spanish, French, Dutch and Ukrainian translations.</p>
+            <ul class="pcard__links">
+              <li><a href="https://owasp.org/projects/wrongsecrets" target="_blank" rel="noopener" aria-label="OWASP WrongSecrets Site (opens in a new tab)">Site <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://github.com/OWASP/wrongsecrets" target="_blank" rel="noopener" aria-label="OWASP WrongSecrets GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://owasp.slack.com/archives/C02KQ7D9XHR" target="_blank" rel="noopener" aria-label="Slack channel #project-wrongsecrets (opens in a new tab)">Slack <span aria-hidden="true">↗</span></a></li>
+            </ul>
+            <div class="interest">
+              <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="wrongsecrets" data-name="OWASP WrongSecrets">I’m interested!</button>
+              <div class="interest__who" data-who="wrongsecrets"></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="pcard pcard--3" id="eks-goat">
+          <div class="pcard__img pcard__img--eks-goat"><img src="/assets/img/projects/eks-goat.webp" alt="OWASP EKS Goat logo" loading="lazy" /></div>
+          <div class="pcard__body">
+            <h4>OWASP EKS Goat</h4>
+            <p class="pcard__desc">A hands-on lab built on an intentionally vulnerable AWS EKS cluster. You attack it through IAM, container image and RBAC mistakes, then lock it down with Kubernetes and AWS defenses. Running it creates AWS resources that cost money.</p>
+            <ul class="pcard__links">
+              <li><a href="https://owasp.org/projects/eks-goat" target="_blank" rel="noopener" aria-label="OWASP EKS Goat Site (opens in a new tab)">Site <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://github.com/OWASP/www-project-eks-goat" target="_blank" rel="noopener" aria-label="OWASP EKS Goat GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://ekssecurity.netlify.app/" target="_blank" rel="noopener" aria-label="OWASP EKS Goat Lab guide (opens in a new tab)">Lab guide <span aria-hidden="true">↗</span></a></li>
+            </ul>
+            <div class="interest">
+              <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="eks-goat" data-name="OWASP EKS Goat">I’m interested!</button>
+              <div class="interest__who" data-who="eks-goat"></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="pcard pcard--1" id="cornucopia">
+          <div class="pcard__img pcard__img--cornucopia"><img src="/assets/img/projects/cornucopia.webp" alt="OWASP Cornucopia logo" loading="lazy" /></div>
+          <div class="pcard__body">
+            <h4>OWASP Cornucopia</h4>
+            <p class="pcard__desc">A card game that helps development teams find security requirements and threats in web and mobile apps. Teams play with printed decks or online through the Copi game engine.</p>
+            <ul class="pcard__links">
+              <li><a href="https://cornucopia.owasp.org/" target="_blank" rel="noopener" aria-label="OWASP Cornucopia Site (opens in a new tab)">Site <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://github.com/OWASP/cornucopia" target="_blank" rel="noopener" aria-label="OWASP Cornucopia GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://copi.owasp.org/" target="_blank" rel="noopener" aria-label="Play online with Copi, the Cornucopia game engine (opens in a new tab)">Play online <span aria-hidden="true">↗</span></a></li>
+            </ul>
+            <div class="interest">
+              <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="cornucopia" data-name="OWASP Cornucopia">I’m interested!</button>
+              <div class="interest__who" data-who="cornucopia"></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="pcard pcard--2" id="ocsd">
+          <div class="pcard__img pcard__img--text" aria-hidden="true"><span>OCSD</span></div>
+          <div class="pcard__body">
+            <h4>OWASP Certified Secure Developer</h4>
+            <p class="pcard__desc">A proposed foundation-level certification for web developers, with a 16-module curriculum covering threat modeling, authorization, supply chain and AI security. Contributors can improve modules, add references and examples, and review sample questions.</p>
+            <ul class="pcard__links">
+              <li><a href="https://owasp.org/projects/certified-secure-developer" target="_blank" rel="noopener" aria-label="OWASP Certified Secure Developer Site (opens in a new tab)">Site <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://github.com/OWASP/OCSD" target="_blank" rel="noopener" aria-label="OWASP Certified Secure Developer GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://owasp.slack.com/archives/C08UA7KTLSF" target="_blank" rel="noopener" aria-label="Slack channel #project-owasp-certified-secure-software-developer (opens in a new tab)">Slack <span aria-hidden="true">↗</span></a></li>
+            </ul>
+            <div class="interest">
+              <button type="button" class="btn btn--dark btn--sm interest__btn" data-project="ocsd" data-name="OWASP Certified Secure Developer">I’m interested!</button>
+              <div class="interest__who" data-who="ocsd"></div>
+            </div>
+          </div>
+        </article>
+        </div>
+      </section>
+
+      <section class="pmore" id="more-projects" aria-labelledby="more-projects-title">
+        <h3 id="more-projects-title">Find more OWASP projects</h3>
+        <p>OWASP has hundreds of projects. These lists help you find one that needs a hand.</p>
+        <ul class="pmore__list">
+          <li><a href="https://nest.owasp.org/contribute" target="_blank" rel="noopener">OWASP Nest <span aria-hidden="true">↗</span></a><span>Open issues across OWASP projects that you can pick up.</span></li>
+          <li><a href="https://owasp.org/projects/" target="_blank" rel="noopener">All OWASP projects <span aria-hidden="true">↗</span></a><span>The Foundation’s full list, filterable by level and type.</span></li>
+          <li><a href="https://owasp.org/slack/invite" target="_blank" rel="noopener">OWASP Slack <span aria-hidden="true">↗</span></a><span>Most project channels live here. The Slack links above need an account.</span></li>
+          <li><a href="https://owasporg.atlassian.net/servicedesk/customer/portal/43" target="_blank" rel="noopener">Start an OWASP project <span aria-hidden="true">↗</span></a><span>The Foundation’s project proposal desk. It asks you to sign in with an Atlassian account.</span></li>
+        </ul>
+      </section>
 
       <p class="pprivacy" id="privacy">
         Signing in with Discord shares your Discord username and avatar with this site and lets our bot add you to the chapter server.

@@ -228,6 +228,22 @@ OWASP project images in `public/assets/img/projects/` come from each project's o
 | `genai-security.webp` | genai.owasp.org/branding | CC BY-SA 4.0 |
 | `asvs.webp` | github.com/OWASP/www-project-application-security-verification-standard (`brand/Logo`) | CC BY-SA 4.0 |
 | `wstg.webp` | github.com/OWASP/wstg (`website/assets/images/wstg-cover.png`, center crop) | CC BY-SA 4.0 |
+| `aisvs.webp` | github.com/OWASP/AISVS (`images/aisvs-logo-light.png`) | CC BY-SA 4.0 |
+| `agent-control-standard.webp` | github.com/GenAI-Security-Project/agent-control-standard (`docs/assets/logo.png`) | CC BY-SA 4.0 (`docs/**` in its LICENSING.md) |
+| `aibom.webp` | genai.owasp.org/initiatives/ai-sbom-initiative (`AI-BOM-Initiative.png`) | CC BY-SA 4.0 (genai.owasp.org footer) |
+| `developer-guide.webp` | github.com/OWASP/DevGuide (`docs/assets/images/dg_logo.png`) | CC BY-SA 4.0 |
+| `samm.webp` | owaspsamm.org (`img/logo.svg`, rendered to PNG) | CC BY-SA 4.0 |
+| `browser-security.webp` | github.com/OWASP/browser-security-project (`images/logo.png`) | CC BY-SA 4.0 |
+| `opencre.webp` | github.com/OWASP/OpenCRE (`application/frontend/www/logo.svg`, rendered to PNG) | CC0 1.0 |
+| `oasis.webp` | github.com/OWASP/oasis (`logo/png/oasis-wordmark.png`) | GPL-2.0 (repo) |
+| `xpsd.webp` | github.com/OWASP/Xpsd (`docs/logo.png`) | Apache-2.0 |
+| `cve-lite-cli.webp` | github.com/OWASP/cve-lite-cli (`assets/logo-with-title-transparent.png`) | MIT |
+| `blt.webp` | owaspblt.org (`_home/blt-logo.svg`, rendered to PNG) | AGPL-3.0 |
+| `wrongsecrets.webp` | github.com/OWASP/www-project-wrongsecrets (`assets/images/icon.png`) | AGPL-3.0 |
+| `eks-goat.webp` | github.com/OWASP/www-project-eks-goat (`external-images/logo-1.png`) | GPL-3.0 |
+| `cornucopia.webp` | github.com/OWASP/cornucopia (`resources/logos/cornucopia_logo.svg`, rendered to PNG) | CC BY-SA 4.0 |
+
+Projects without a published logo (MCP Top 10, Agentic Threat Auditor, Agentic Evidence, Agent Identity & Trust, Java Encoder, Java HTML Sanitizer, Honeypot, OCSD) show their name in a text tile instead. To add a project, add its slug to `functions/_lib/projects.js` and a card to `public/projects/index.html`.
 
 The OWASP name and logos are trademarks of the OWASP Foundation; chapter use follows https://owasp.org/policy/branding-guidelines.
 
