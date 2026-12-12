@@ -142,9 +142,11 @@ Already configured in Cloudflare: D1 database `owasp-mcallen` (`29de6568-2ddf-4e
 ### Adding a project
 
 1. Add it to `PROJECTS` in `functions/_lib/projects.js` with a new slug.
-2. Copy a card in `public/projects/index.html` and give it `id="<slug>"`, a button with `data-project="<slug>"` and `data-name="<name>"`, and a `<div class="interest__who" data-who="<slug>">`.
+2. In `public/projects/index.html`, either copy a card under "Most popular" (`<article class="pcard" id="<slug>">`) or copy a logo bubble in one of the clouds under "More to explore" (`<li class="pcloud__item"><details class="pbub …" id="<slug>">`). Either way it needs `id="<slug>"`, a button with `data-project="<slug>"` and `data-name="<name>"`, and a `<div class="interest__who" data-who="<slug>">`.
 
-Renaming a project doesn't rename its existing Discord role; rename that in Discord. The OWASP project list (Top 10, Juice Shop, Cheat Sheet Series, GenAI Security Project, ASVS, WSTG) is a starting set. Edit it to match what the chapter works on.
+Bubbles come in three sizes (`pbub--sm`, `pbub--md`, `pbub--lg`; bigger for Flagship and Production projects and for projects with many GitHub stars) and three shapes (`pbub--round` for square logos, `pbub--oval` for logos up to about 2.5 times wider than tall, `pbub--pill` for long wordmarks). A logo that needs a dark background gets `pbub__btn--dark`; a project without a logo gets `pbub__btn--text` and its name in `<span class="pbub__text">`. The `<summary>` keeps the project name in a `sr-only` span for screen readers. `js/pcloud.js` opens a bubble when you point at it, keeps one open at a time, keeps it on screen, and opens `/projects/#<slug>` links.
+
+Renaming a project doesn't rename its existing Discord role; rename that in Discord. "Most popular" is the six most-starred OWASP Flagship projects on the page (Cheat Sheet Series, Juice Shop, WSTG, Top 10, ASVS, GenAI Security Project, as of December 2026). Edit it to match what the chapter works on.
 
 ### Local development with sign-in
 
@@ -243,7 +245,7 @@ OWASP project images in `public/assets/img/projects/` come from each project's o
 | `eks-goat.webp` | github.com/OWASP/www-project-eks-goat (`external-images/logo-1.png`) | GPL-3.0 |
 | `cornucopia.webp` | github.com/OWASP/cornucopia (`resources/logos/cornucopia_logo.svg`, rendered to PNG) | CC BY-SA 4.0 |
 
-Projects without a published logo (MCP Top 10, Agentic Threat Auditor, Agentic Evidence, Agent Identity & Trust, Java Encoder, Java HTML Sanitizer, Honeypot, OCSD) show their name in a text tile instead. To add a project, add its slug to `functions/_lib/projects.js` and a card to `public/projects/index.html`.
+Projects without a published logo (MCP Top 10, Agentic Threat Auditor, Agentic Evidence, Agent Identity & Trust, Java Encoder, Java HTML Sanitizer, Honeypot, OCSD) show their name in a yellow text bubble instead. To add a project, see "Adding a project" above.
 
 The OWASP name and logos are trademarks of the OWASP Foundation; chapter use follows https://owasp.org/policy/branding-guidelines.
 

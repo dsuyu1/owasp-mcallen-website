@@ -824,22 +824,90 @@ h1, h2, h3, h4, p, dl, dd { margin: 0; }
 .pidea h3 { font-family: var(--font-display); font-weight: 600; font-size: 28px; }
 .pidea p { flex: 1 1 320px; font-weight: 300; font-size: 15px; }
 
-.pjump { margin-top: 32px; }
-.pjump ul { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
-.pjump a {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 18px;
-  border: 1px solid rgba(29, 37, 43, .2); border-radius: 40px; background: var(--white);
-  font-family: var(--font-alt); font-weight: 500; font-size: 14px; color: var(--black); white-space: nowrap;
-}
-.pjump a:hover { border-color: var(--blue); color: var(--blue); }
-.pjump__n {
-  display: grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px;
-  background: var(--card-1); font-size: 12px; color: var(--black);
-}
-
-.psub { margin-top: 64px; }
+.psub { margin-top: 56px; }
 .psub__title { font-family: var(--font-display); font-weight: 600; font-size: 32px; line-height: 1.15; }
+.psub__lead { margin-top: 6px; font-weight: 300; font-size: 16px; line-height: 1.5; }
 .psub .pgrid { margin-top: 20px; }
+
+/* ---- Logo clouds: the other OWASP projects (js/pcloud.js) ----
+   Each logo is a <details>: its <summary> is the bubble and the rest is the
+   pop-up with the name, links and the interest button. Without the script a
+   click or tap still opens it. */
+.pclouds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 24px; }
+.pcloud {
+  position: relative; padding: 28px 24px 36px; border-radius: 48px;
+  background: radial-gradient(120% 90% at 50% 40%, var(--white) 0%, rgba(255, 255, 255, .55) 70%, rgba(255, 255, 255, .3) 100%);
+}
+.pcloud__title { font-family: var(--font-display); font-weight: 600; font-size: 26px; line-height: 1.15; text-align: center; }
+.pcloud__items {
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px 18px;
+  margin: 20px 0 0; padding: 0; list-style: none;
+}
+.pcloud__item:nth-child(even) { margin-top: 30px; }
+.pcloud__item:nth-child(3n) { margin-top: -12px; }
+
+.pbub { position: relative; }
+.pbub[open] { z-index: 30; }
+.pbub__btn {
+  --size: 96px;
+  display: grid; place-items: center; width: var(--size); height: var(--size); padding: 16px;
+  border-radius: 50%; background: var(--white); cursor: pointer; list-style: none;
+  box-shadow: 0 6px 18px rgba(0, 53, 149, .12), 0 0 0 1px rgba(29, 37, 43, .06);
+  transition: scale .2s ease, box-shadow .2s ease;
+  animation: pbub-float 6s ease-in-out infinite;
+}
+.pbub__btn::-webkit-details-marker { display: none; }
+.pbub__btn::marker { content: ""; }
+.pbub--md .pbub__btn { --size: 108px; }
+.pbub--lg .pbub__btn { --size: 122px; }
+.pbub--pill .pbub__btn { width: auto; height: calc(var(--size) * .66); padding: 0 24px; border-radius: 999px; }
+.pbub--oval .pbub__btn { width: calc(var(--size) * 1.42); padding: 14px 20px; }
+.pbub__btn img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+.pbub--pill .pbub__btn img { max-width: 200px; height: 34%; max-height: none; }
+.pbub--pill.pbub--lg .pbub__btn img { height: 30%; }
+.pbub__btn--dark { background: var(--black); }
+.pbub__btn--text { background: var(--card-2); }
+.pbub__text {
+  font-family: var(--font-display); font-weight: 700; font-size: 18px; line-height: 1; text-align: center;
+  color: var(--blue); text-wrap: balance;
+}
+.pbub--lg .pbub__text { font-size: 21px; }
+.pcloud__item:nth-child(2n) .pbub__btn { animation-duration: 7s; animation-delay: -2s; }
+.pcloud__item:nth-child(3n) .pbub__btn { animation-duration: 8s; animation-delay: -4s; }
+@keyframes pbub-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -7px; } }
+.pbub__btn:hover, .pbub[open] > .pbub__btn { scale: 1.07; box-shadow: 0 10px 26px rgba(0, 53, 149, .2), 0 0 0 2px var(--blue); }
+.pbub[open] > .pbub__btn { animation-play-state: paused; }
+.pbub__btn:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+
+.pbub__pop {
+  --shift: 0px;
+  position: absolute; top: calc(100% + 14px); left: 50%; translate: calc(-50% + var(--shift)) 0;
+  width: min(340px, calc(100vw - 32px)); padding: 20px 22px 22px;
+  border-radius: 18px; background: var(--white); text-align: left;
+  box-shadow: 0 18px 44px rgba(29, 37, 43, .22), 0 0 0 1px rgba(29, 37, 43, .08);
+}
+/* The arrow, and a strip that keeps the pop-up open while the pointer crosses the gap. */
+.pbub__pop::before {
+  content: ""; position: absolute; top: -7px; left: calc(50% - var(--shift) - 7px); width: 14px; height: 14px;
+  background: var(--white); rotate: 45deg; box-shadow: -1px -1px 0 rgba(29, 37, 43, .08);
+}
+.pbub__pop::after { content: ""; position: absolute; left: 0; right: 0; top: -16px; height: 16px; }
+.pbub--up .pbub__pop { top: auto; bottom: calc(100% + 14px); }
+.pbub--up .pbub__pop::before { top: auto; bottom: -7px; box-shadow: 1px 1px 0 rgba(29, 37, 43, .08); }
+.pbub--up .pbub__pop::after { top: auto; bottom: -16px; }
+.pbub__name { font-family: var(--font-display); font-weight: 600; font-size: 24px; line-height: 1.1; }
+.pbub__desc { margin-top: 8px; font-weight: 300; font-size: 14px; line-height: 1.5; }
+.pbub__links { display: flex; flex-wrap: wrap; gap: 0 16px; margin: 10px 0 0; padding: 0; list-style: none; }
+.pbub__links a {
+  display: inline-flex; align-items: center; min-height: 32px; font-family: var(--font-alt); font-weight: 500;
+  font-size: 14px; color: var(--blue); text-decoration: underline; text-underline-offset: 3px;
+}
+.pbub__links a:hover { text-decoration-thickness: 2px; }
+.pbub .interest { margin-top: 12px; gap: 8px 12px; }
+.pbub .interest__btn { font-weight: 500; font-size: 13px; }
+@media (prefers-reduced-motion: reduce) {
+  .pbub__btn { animation: none; transition: none; }
+}
 
 .pgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 40px; }
 .pcard {
@@ -1104,9 +1172,21 @@ h1, h2, h3, h4, p, dl, dd { margin: 0; }
   .pcard__img--wstg { padding: 0; }
   .pcard__img--wstg img { max-height: none; }
   .pcard__img--text span { font-size: 32px; }
-  .pjump ul { gap: 8px; }
   .psub { margin-top: 48px; }
   .psub__title, .pmore h3 { font-size: 28px; }
+  .pclouds { grid-template-columns: 1fr; gap: 16px; }
+  .pcloud { padding: 22px 12px 30px; border-radius: 36px; }
+  .pcloud__title { font-size: 24px; }
+  .pcloud__items { gap: 10px 12px; }
+  .pcloud__item:nth-child(even) { margin-top: 22px; }
+  .pbub__btn { --size: 84px; padding: 13px; }
+  .pbub--md .pbub__btn { --size: 94px; }
+  .pbub--lg .pbub__btn { --size: 104px; }
+  .pbub--pill .pbub__btn { padding: 0 18px; }
+  .pbub--oval .pbub__btn { padding: 12px 16px; }
+  .pbub--pill .pbub__btn img { max-width: 150px; }
+  .pbub__text { font-size: 16px; }
+  .pbub--lg .pbub__text { font-size: 18px; }
   .pmore { margin-top: 48px; padding: 24px; }
   .pmore__list { grid-template-columns: 1fr; }
   .helpband { margin-top: 80px; }
