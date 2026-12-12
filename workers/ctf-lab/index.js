@@ -109,7 +109,7 @@ function page(title, body, s, status = 200) {
     ? `<p class="mode mode--practice">Practice mode: flags found here don't score. ${s.expired ? "Your lab link expired. " : ""}Open the lab from your <a href="${escapeHtml(PORTAL)}">Mission Zero dashboard</a> to score.</p>`
     : s ? `<p class="mode">Signed in as <strong>${escapeHtml(s.name)}</strong></p>` : "";
   return respond(`<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${escapeHtml(title)} · Pixel Vault</title><link rel="stylesheet" href="/style.css"></head>
 <body>
 <p class="banner">Training lab with synthetic data. Only test this lab at this address. Don't test owaspmcallen.org, OWASP or South Texas College systems.</p>
@@ -189,14 +189,14 @@ const APP_JS = `// Loads one photo from the API and shows it.
 const STYLE_CSS = `*{box-sizing:border-box}
 body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1d252b;background:#f3f5f9}
 a{color:#003595}
-.banner{margin:0;padding:10px 16px;background:#ffd200;color:#1d252b;font-size:14px;font-weight:600;text-align:center}
-.top{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;padding:16px 24px;background:#003595;color:#fff}
+.banner{margin:0;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));background:#ffd200;color:#1d252b;font-size:14px;font-weight:600;text-align:center}
+.top{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;padding:16px max(24px,env(safe-area-inset-right,0px)) 16px max(24px,env(safe-area-inset-left,0px));background:#003595;color:#fff}
 .top a{color:#fff}
 .brand{font-weight:800;font-size:22px;text-decoration:none}
 .mode{margin:0;font-size:14px}
 .mode--practice{background:#fff3c4;color:#1d252b;padding:6px 10px;border-radius:8px}
 .mode--practice a{color:#003595}
-main{max-width:1040px;margin:0 auto;padding:24px}
+main{max-width:1040px;margin:0 auto;padding:24px max(24px,env(safe-area-inset-right,0px)) 24px max(24px,env(safe-area-inset-left,0px))}
 h1{margin:8px 0}
 .lead{margin:0 0 16px;color:#4a5561}
 .grid{list-style:none;padding:0;margin:0 0 32px;display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
@@ -209,7 +209,7 @@ h1{margin:8px 0}
 .hints{margin-top:24px;max-width:560px}
 .hints summary{cursor:pointer;font-weight:600}
 .error{color:#b71c1c}
-.foot{max-width:1040px;margin:0 auto;padding:24px;font-size:13px;color:#5b6670}
+.foot{max-width:1040px;margin:0 auto;padding:24px max(24px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(24px,env(safe-area-inset-left,0px));font-size:13px;color:#5b6670}
 `;
 
 // A generated picture per photo, so nothing loads from elsewhere.

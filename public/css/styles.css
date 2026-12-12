@@ -23,7 +23,11 @@
 
   --container: 1200px;
   --nav-h: 72px;
-  --gutter: 120px;
+  /* On a phone held sideways the camera notch takes up to ~60px of one side.
+     The pages draw edge to edge (viewport-fit=cover), so side padding never
+     drops below the notch's safe area. */
+  --safe-x: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --gutter: max(120px, var(--safe-x));
 }
 
 *,
@@ -669,6 +673,7 @@ h1, h2, h3, h4, p, dl, dd { margin: 0; }
    ========================================================= */
 .footer {
   margin-top: 168px;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
   background: var(--black);
   color: var(--white);
 }
@@ -855,8 +860,8 @@ h1, h2, h3, h4, p, dl, dd { margin: 0; }
   overflow: hidden; clip-path: inset(50%); white-space: nowrap;
 }
 .toast {
-  position: fixed; left: 50%; bottom: 24px; z-index: 100; transform: translateX(-50%);
-  display: flex; align-items: center; gap: 12px; width: max-content; max-width: calc(100vw - 32px);
+  position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); z-index: 100; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 12px; width: max-content; max-width: calc(100vw - 32px - 2 * var(--safe-x));
   padding: 14px 16px 14px 20px; border-radius: 12px; background: var(--black); color: var(--white);
   border-left: 6px solid var(--blue); box-shadow: 0 10px 30px rgba(0, 0, 0, .25); font-size: 15px; line-height: 1.4;
 }
@@ -908,7 +913,7 @@ h1, h2, h3, h4, p, dl, dd { margin: 0; }
    RESPONSIVE
    ========================================================= */
 @media (max-width: 1380px) {
-  :root { --gutter: 60px; }
+  :root { --gutter: max(60px, var(--safe-x)); }
   .nav__menu { margin-left: 80px; }
   .features__grid { grid-template-columns: repeat(3, minmax(0, 350px)); column-gap: 40px; }
   .trips__grid { grid-template-columns: repeat(3, minmax(0, 391px)); }
@@ -943,7 +948,7 @@ h1, h2, h3, h4, p, dl, dd { margin: 0; }
 }
 
 @media (max-width: 860px) {
-  :root { --gutter: 24px; }
+  :root { --gutter: max(24px, var(--safe-x)); }
   .nav__toggle {
     display: flex; flex-direction: column; justify-content: center; gap: 5px;
     width: 44px; height: 44px; padding: 10px; border: 1px solid rgba(255, 255, 255, .7); border-radius: 50%;
