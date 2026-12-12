@@ -7,7 +7,7 @@
   if (!buttons.length) return;
   const { ready, signInUrl, notify, avatar } = window.OWASPAuth;
   const SHOW = 5; // avatars drawn per project
-  const data = {}; // slug -> { count, people: [{ name, avatar }] }
+  const data = {}; // slug -> { count, people: [{ name, avatar, self? }] }
   let me = null;
 
   const nameOf = (slug) => buttons.find((b) => b.dataset.project === slug)?.dataset.name || "this project";
@@ -55,11 +55,10 @@
   // Updates the local copy after a change so the page reflects it at once.
   function applyLocal(slug, following) {
     const d = (data[slug] ||= { count: 0, people: [] });
-    const self = me?.user && { id: me.user.id, name: me.user.name, avatar: me.user.avatar };
     d.count = Math.max(0, d.count + (following ? 1 : -1));
-    if (self) {
-      d.people = d.people.filter((p) => p.id !== self.id);
-      if (following) d.people.unshift(self);
+    if (me?.user) {
+      d.people = d.people.filter((p) => !p.self);
+      if (following) d.people.unshift({ name: me.user.name, avatar: me.user.avatar, self: true });
     }
     renderWho(slug);
   }

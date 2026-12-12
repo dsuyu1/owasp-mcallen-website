@@ -1,0 +1,22 @@
+// Deploy from this folder: npx wrangler deploy
+// The site's Pages project binds this Worker as MAILER (Settings > Bindings).
+{
+  "name": "owaspmcallen-mailer",
+  "main": "index.js",
+  "compatibility_date": "2026-12-01",
+  // Reachable only through the service binding: no public URL.
+  "workers_dev": false,
+  "preview_urls": false,
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "allowed_sender_addresses": ["applications@owaspmcallen.org"],
+      "allowed_destination_addresses": ["damian.villarreal@owasp.org"]
+    }
+  ],
+  "vars": {
+    "MAIL_FROM": "applications@owaspmcallen.org",
+    "MAIL_FROM_NAME": "OWASP McAllen",
+    "MAIL_TO": "damian.villarreal@owasp.org"
+  }
+}

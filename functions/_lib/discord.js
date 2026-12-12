@@ -19,6 +19,10 @@ export const UNKNOWN_MESSAGE = 10008;
 export const UNKNOWN_MEMBER = 10007;
 export const UNKNOWN_ROLE = 10011;
 
+// Rate limits, Discord outages and network errors pass; a retry can succeed.
+// Other errors (missing access, unknown role...) stay until someone fixes Discord.
+export const isTransient = (e) => !(e instanceof DiscordError) || e.status === 429 || e.status >= 500;
+
 // Permission bits.
 const VIEW_CHANNEL = 1n << 10n;
 const SEND_MESSAGES = 1n << 11n;
@@ -72,8 +76,8 @@ export const joinGuild = (env, userId, accessToken) =>
 
 function roleSpec(env, key) {
   const [kind, name] = key.split(":");
-  if (kind === "project") return { name: roleName(name) };
-  const group = GROUPS[name];
+  const group = kind === "group" && GROUPS[name];
+  if (!group) return { name: roleName(name) };
   return { name: group.roleName, fixedId: env[group.roleEnv], channelId: env[group.channelEnv] };
 }
 
@@ -98,11 +102,14 @@ async function ensureRole(env, key) {
   return storedRole(env, key);
 }
 
-// Lets a group's role see its channel. Safe to repeat, so it runs on every join:
-// that also repairs the overwrite if someone removed it in Discord.
+// Lets a group's role see its channel. Runs on every join, but only adds the
+// overwrite when the role has none on that channel, so changes moderators make
+// to it in Discord (say, making applicants read-only) stay as they are.
 async function grantChannel(env, key, roleId) {
   const { fixedId, channelId } = roleSpec(env, key);
   if (fixedId || !channelId) return; // an existing role's channel access is managed in Discord
+  const channel = await call(env, `/channels/${channelId}`);
+  if (channel?.permission_overwrites?.some((o) => o.id === roleId)) return;
   await call(env, `/channels/${channelId}/permissions/${roleId}`, {
     method: "PUT",
     body: { type: 0, allow: CHANNEL_ACCESS, deny: "0" },
@@ -110,21 +117,20 @@ async function grantChannel(env, key, roleId) {
   });
 }
 
-async function setRole(env, userId, key, add) {
+export async function addRole(env, userId, key) {
   for (let attempt = 0; attempt < 2; attempt++) {
     const roleId = await ensureRole(env, key);
     try {
-      if (add && key.startsWith("group:")) await grantChannel(env, key, roleId);
+      if (key.startsWith("group:")) await grantChannel(env, key, roleId);
       await call(env, `/guilds/${env.DISCORD_GUILD_ID}/members/${userId}/roles/${roleId}`, {
-        method: add ? "PUT" : "DELETE",
-        reason: `${add ? "Joined" : "Left"} ${roleSpec(env, key).name} on owaspmcallen.org`,
+        method: "PUT",
+        reason: `Joined ${roleSpec(env, key).name} on owaspmcallen.org`,
       });
       return;
     } catch (e) {
       // Someone deleted a role the bot made: forget it and make a new one.
       if (e.code === UNKNOWN_ROLE && attempt === 0 && !roleSpec(env, key).fixedId) {
         await env.DB.prepare("DELETE FROM discord_roles WHERE key = ? AND role_id = ?").bind(key, roleId).run();
-        if (!add) return;
         continue;
       }
       throw e;
@@ -132,15 +138,23 @@ async function setRole(env, userId, key, add) {
   }
 }
 
-export const addRole = (env, userId, key) => setRole(env, userId, key, true);
-
-// Removing never creates a role, and a member who left the server has nothing to remove.
+// Removing never creates a role. It takes away both the configured role and the
+// one the bot made, in case the configured role was set after members joined.
+// A member who left the server, or a role someone deleted, has nothing to remove.
 export async function removeRole(env, userId, key) {
-  if (!roleSpec(env, key).fixedId && !(await storedRole(env, key))) return;
-  try {
-    await setRole(env, userId, key, false);
-  } catch (e) {
-    if (e.code !== UNKNOWN_MEMBER) throw e;
+  const stored = await storedRole(env, key);
+  const ids = new Set([roleSpec(env, key).fixedId, stored].filter(Boolean));
+  for (const roleId of ids) {
+    try {
+      await call(env, `/guilds/${env.DISCORD_GUILD_ID}/members/${userId}/roles/${roleId}`, {
+        method: "DELETE",
+        reason: `Left ${roleSpec(env, key).name} on owaspmcallen.org`,
+      });
+    } catch (e) {
+      if (e.code === UNKNOWN_MEMBER) return;
+      if (e.code !== UNKNOWN_ROLE) throw e;
+      if (roleId === stored) await env.DB.prepare("DELETE FROM discord_roles WHERE key = ? AND role_id = ?").bind(key, roleId).run();
+    }
   }
 }
 

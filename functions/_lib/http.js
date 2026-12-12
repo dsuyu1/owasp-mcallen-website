@@ -50,10 +50,34 @@ export function sameOrigin(request) {
   return origin !== null && origin === new URL(request.url).origin;
 }
 
-// Only allow redirects back to a path on this site.
+// Only allow redirects back to a path on this site. URL parsers drop tabs and
+// newlines and treat "\\" like "/", so "/\t/evil.example" would leave the site:
+// reject those characters, then make sure the parsed URL stays on this origin.
 export function safeNext(value, fallback = "/projects/") {
-  if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return fallback;
-  return value;
+  if (typeof value !== "string" || !value.startsWith("/") || /[\u0000-\u001f\u007f\\]/.test(value)) return fallback;
+  const base = "https://site.invalid";
+  let url;
+  try { url = new URL(value, base); } catch { return fallback; }
+  const path = url.pathname + url.search + url.hash;
+  // "/a/..//evil.example" normalizes to "//evil.example", which is protocol-relative.
+  return url.origin === base && !path.startsWith("//") ? path : fallback;
+}
+
+// Where a top-level navigation (a GET with no Origin header) came from:
+// "site" for a link on one of this site's pages, "typed" for the address bar
+// or a bookmark, and "other" for another site. Browsers without Sec-Fetch-Site
+// fall back to the Referer, which this site's pages always send to themselves.
+export function navigationSource(request) {
+  const site = request.headers.get("Sec-Fetch-Site");
+  if (site === "same-origin") return "site";
+  if (site === "none") return "typed";
+  if (site) return "other";
+  const referer = request.headers.get("Referer");
+  try {
+    return referer && new URL(referer).origin === new URL(request.url).origin ? "site" : "other";
+  } catch {
+    return "other";
+  }
 }
 
 export const now = () => Math.floor(Date.now() / 1000);

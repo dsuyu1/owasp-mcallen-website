@@ -886,7 +886,8 @@ h1, h2, h3, h4, p, dl, dd { margin: 0; }
 .apply__gate p { flex: 1 1 320px; font-size: 15px; line-height: 1.5; }
 .apply__done h2, .apply__closed h2 { font-family: var(--font-display); font-weight: 600; font-size: 36px; }
 .apply__done p, .apply__closed p { margin: 12px 0 24px; font-size: 17px; line-height: 1.6; font-weight: 300; }
-.apply__closed a { color: var(--blue); border-bottom: 1px solid currentColor; }
+.apply__closed a, .apply__noscript a { color: var(--blue); border-bottom: 1px solid currentColor; }
+.apply__noscript { margin-bottom: 24px; padding: 16px 20px; border-radius: 12px; background: #fff6d6; font-size: 15px; line-height: 1.5; }
 .apply__form { display: grid; gap: 28px; }
 .apply__form[hidden], .apply__gate[hidden], .apply__done[hidden], .apply__closed[hidden] { display: none; }
 .field { position: relative; display: grid; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }

@@ -123,7 +123,8 @@
     signed_out: "Sign in with Discord first, then submit the form.",
     unavailable: "Lead applications open soon.",
     invalid: "Some answers were missing or too long. Please check the form.",
-    error: "Discord didn’t accept the change. Try again in a minute.",
+    already: "You already applied. Thanks!",
+    error: "Your application didn’t go through. Try again in a minute.",
   };
   if (result && resultMessages[result]) notify(resultMessages[result], "warn");
 

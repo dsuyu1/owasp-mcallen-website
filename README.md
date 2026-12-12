@@ -1,6 +1,6 @@
 # OWASP McAllen Website
 
-Website for the OWASP McAllen chapter, on Cloudflare Pages. The pages are plain HTML, CSS and JS with no build step. Discord sign-in, project interest, volunteering and the chapter-lead application run on Pages Functions with a D1 database.
+Website for the OWASP McAllen chapter, on Cloudflare Pages. The pages are plain HTML, CSS and JS with no build step. Discord sign-in, project interest, volunteering and the chapter-lead application run on Pages Functions with a D1 database. A small private Worker emails lead applications to the chapter leads.
 
 ## Run locally
 
@@ -31,7 +31,8 @@ public/                       everything served to visitors (Pages build output)
 functions/                    Pages Functions (server code, not served as files)
   _lib/projects.js            the list of followable projects
   _lib/groups.js              Discord groups: volunteers and leads
-  _lib/application.js         lead application fields, validation and the Discord message
+  _lib/application.js         lead application fields, validation, the email and the Discord message
+  _lib/mail.js                sends email through the mailer Worker
   _lib/discord.js             Discord OAuth and bot API calls (roles, channel access, messages)
   _lib/follow.js              follow/unfollow a project, join/leave a group
   _lib/guard.js               checks shared by the API routes
@@ -46,12 +47,13 @@ functions/                    Pages Functions (server code, not served as files)
   api/groups/[group].js       PUT/DELETE /api/groups/volunteers
   api/lead-application.js     POST /api/lead-application
 migrations/                   D1 schema (0001 users/sessions/interests, 0002 groups and applications)
+workers/mailer/               owaspmcallen-mailer, the Worker that sends application emails
 tools/build-preview.py        builds offline preview files
 ```
 
 ## Discord features
 
-Everything below needs a Discord sign-in. A signed-out visitor who clicks a button goes to Discord to approve the `identify` and `guilds.join` scopes. The callback adds them to the OWASP McAllen server if they aren't in it yet, then finishes what they clicked.
+Everything below needs a Discord sign-in. A signed-out visitor who clicks a button goes to Discord to approve the `identify` and `guilds.join` scopes. The callback adds them to the OWASP McAllen server if they aren't in it yet, then finishes what they clicked. Only the site's own pages can start a sign-in: a link to `/auth/discord/login` from another site is sent back without signing in, because Discord skips its consent screen for people who approved the app before.
 
 ### "I'm interested!" on projects
 
@@ -69,9 +71,12 @@ To ping followers, @mention the role in Discord, for example `@Project: Robot TA
 
 1. saves the application in D1 (one per person),
 2. gives them a `Lead Applicant` role that can see the leads channel,
-3. posts the application to Discord, in the leads channel or in `DISCORD_LEAD_APPLICATIONS_CHANNEL_ID` if you set it. The post doesn't ping anyone.
+3. emails it to damian.villarreal@owasp.org from applications@owaspmcallen.org, with the applicant's Discord name and profile link,
+4. posts it in `DISCORD_LEAD_APPLICATIONS_CHANNEL_ID` too, if you set one. The post doesn't ping anyone. The site never posts applications in the leads channel itself, where every applicant could read everyone else's answers.
 
-**Anyone who submits the form gets into the leads channel.** That matches the request, but it means a stranger can read the leads' conversations after filling in a form. If that channel holds anything private, point `DISCORD_LEADS_CHANNEL_ID` at a separate "lead applicants" channel and keep the real leads channel private. Set `DISCORD_LEAD_APPLICATIONS_CHANNEL_ID` to a channel only leads can see, so you review applications there and promote people by hand.
+If neither the email nor the post goes through, the site says so and the member can send it again.
+
+**Anyone who submits the form gets into the leads channel.** That matches the request, but it means a stranger can read the leads' conversations after filling in a form. If that channel holds anything private, point `DISCORD_LEADS_CHANNEL_ID` at a separate "lead applicants" channel and keep the real leads channel private.
 
 The form saves a draft in the browser tab while someone fills it in, so signing in midway doesn't lose their answers.
 
@@ -79,7 +84,9 @@ The form saves a draft in the browser tab while someone fills it in, so signing 
 
 D1 stores the Discord user ID, username, display name, avatar hash, followed projects, groups joined, the lead application (if sent) and session hashes. Display names and avatars of interested members show publicly on the project cards. Discord access tokens are used only during sign-in and never stored. Sessions are random tokens in an `HttpOnly; Secure; SameSite=Lax` `__Host-` cookie, stored only as SHA-256, and expire after 30 days. State-changing requests must carry a same-origin `Origin` header, and the OAuth `state` is checked against a short-lived cookie.
 
-"Remove your data" (Projects page) removes every role the site gave, deletes the posted application message, and deletes the member's rows. They stay in the Discord server.
+"Remove your data" (Projects page) removes every role the site gave, deletes the posted application message, and deletes the member's rows. They stay in the Discord server. It can't unsend an application email; the form says so. If Discord is down, nothing is deleted and the member can try again; if a cleanup step fails for good (the bot lost access to a channel, say), the data is deleted anyway and the failure is logged.
+
+The public interest lists show names and avatars only, never Discord user IDs.
 
 ### One-time Discord setup
 
@@ -103,13 +110,23 @@ D1 stores the Discord user ID, username, display name, avatar hash, followed pro
 | `DISCORD_GUILD_ID` | Text | already set: `1564352185515511878` (OWASP McAllen server) |
 | `DISCORD_VOLUNTEERS_CHANNEL_ID` | Text | ID of `#volunteers` |
 | `DISCORD_LEADS_CHANNEL_ID` | Text | ID of the leads channel applicants join |
-| `DISCORD_LEAD_APPLICATIONS_CHANNEL_ID` | Text | optional: where applications are posted (defaults to the leads channel) |
+| `DISCORD_LEAD_APPLICATIONS_CHANNEL_ID` | Text | optional: a channel only leads can see, where applications are also posted. Ignored if it's the leads channel |
 | `DISCORD_VOLUNTEER_ROLE_ID` | Text | optional: use an existing role instead of letting the bot create `Volunteer` |
 | `DISCORD_LEAD_APPLICANT_ROLE_ID` | Text | optional: same, for `Lead Applicant` |
 
-Until the first four are set, buttons say sign-in isn't set up yet and nothing is stored. Without a channel ID (or role ID), that group's button says sign-up opens soon.
+Until the first four are set, buttons say sign-in isn't set up yet and nothing is stored. Without a channel ID (or role ID), that group's button says sign-up opens soon. Lead applications also need somewhere to go: the `MAILER` binding below, a review channel, or both.
 
 If you give an existing role ID, the bot hands out that role and doesn't touch channel permissions; give the role access to the channel yourself.
+
+### Application emails
+
+Pages Functions can't send email, so `workers/mailer` is a separate Worker, `owaspmcallen-mailer`, with a `send_email` binding. The Pages project calls it through a service binding named `MAILER` (**Settings → Bindings → Service binding**, both Preview and Production). The Worker has no workers.dev URL and no routes, so only the site can reach it. Its binding only allows sender `applications@owaspmcallen.org` and recipient `damian.villarreal@owasp.org`, so it can't email anyone else.
+
+- Sending uses Cloudflare Email Service on `owaspmcallen.org`. It adds DNS records on `cf-bounce.owaspmcallen.org` (MX, SPF, DKIM) and a `_dmarc` record. It doesn't touch the domain's own MX, so it doesn't affect any other email or put the site online.
+- The account can send to any address (up to 1,000 emails a day), so the recipient needs no verification step.
+- To change the recipient, edit `allowed_destination_addresses` and `MAIL_TO` in `workers/mailer/wrangler.jsonc` and run `npx wrangler deploy` in `workers/mailer`.
+- **Email preview** is off for the sending domain, so the Email Service activity log keeps delivery status but not the application text.
+- If the mailer fails, the Function logs the error code. `E_EMAIL_SENDING_NOT_READY` means the DNS records above are missing or not yet verified.
 
 Already configured in Cloudflare: D1 database `owasp-mcallen` (`29de6568-2ddf-4ed4-967f-d731d0a7e7cc`) bound as `DB`, with migrations 0001 and 0002 applied.
 

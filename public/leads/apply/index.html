@@ -49,6 +49,9 @@
 
     <section class="apply">
       <div class="apply__card">
+        <noscript>
+          <p class="apply__noscript">This form needs JavaScript to sign in with Discord. Turn it on and reload, or email <a href="mailto:damian.villarreal@owasp.org">damian.villarreal@owasp.org</a> to apply.</p>
+        </noscript>
         <div class="apply__gate" data-lead-gate hidden>
           <p><strong>Sign in with Discord to apply.</strong> We use your Discord account to add you to the leads channel. Your answers are saved while you sign in.</p>
           <a class="btn btn--discord" href="/auth/discord/login?next=/leads/apply/">Sign in with Discord</a>
@@ -143,7 +146,7 @@
             <label><input type="checkbox" name="coc" required /> <span>I agree to follow the <a href="https://owasp.org/www-policy/operational/code-of-conduct" target="_blank" rel="noopener">OWASP Code of Conduct</a>.</span></label>
           </div>
 
-          <p class="apply__privacy">Your answers are saved on this site and posted to the chapter leads on Discord. You can remove them any time from the <a href="/projects/#privacy">Projects page</a>.</p>
+          <p class="apply__privacy">Your answers are saved on this site and emailed to the chapter leads. Removing your data on the <a href="/projects/#privacy">Projects page</a> deletes them from this site, but can’t unsend the email.</p>
 
           <button type="submit" class="btn btn--yellow apply__submit">Submit application</button>
         </form>

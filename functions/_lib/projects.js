@@ -14,4 +14,5 @@ export const PROJECTS = {
 export const isProject = (slug) => typeof slug === "string" && Object.hasOwn(PROJECTS, slug);
 
 // Name of the Discord role members get when they follow a project.
-export const roleName = (slug) => `Project: ${PROJECTS[slug].name}`;
+// Slugs removed from PROJECTS still have roles to clean up, so fall back to the slug.
+export const roleName = (slug) => `Project: ${PROJECTS[slug]?.name ?? slug}`;

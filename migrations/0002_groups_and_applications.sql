@@ -1,11 +1,11 @@
 -- Discord roles the bot manages, keyed "project:<slug>" or "group:<name>".
--- Replaces project_roles.
+-- Replaces project_roles. That table is copied, not dropped, so deployments made
+-- before this migration keep working; a later migration can drop it.
 CREATE TABLE IF NOT EXISTS discord_roles (
   key     TEXT PRIMARY KEY,
   role_id TEXT NOT NULL
 );
 INSERT OR IGNORE INTO discord_roles (key, role_id) SELECT 'project:' || project, role_id FROM project_roles;
-DROP TABLE IF EXISTS project_roles;
 
 -- Discord groups (volunteers, lead applicants) each member is in.
 CREATE TABLE IF NOT EXISTS group_members (
