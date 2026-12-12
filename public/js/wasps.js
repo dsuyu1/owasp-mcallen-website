@@ -16,7 +16,7 @@
   // on the projects page, where the heading sits right under the navigation bar.
   const PLACES = [
     { section: ".trips", cards: ".trips__grid", word: ".hl--trips", sy: 1, rise: [92, 70] },
-    { section: ".phead", cards: ".steps", word: ".hl--trips", sy: 0.6, rise: [56, 30] },
+    { section: ".phead", cards: ".steps", word: ".hl--trips", sy: 0.6, rise: [38, 12] },
   ];
   if (!window.requestAnimationFrame) return;
   for (const place of PLACES) {
@@ -188,7 +188,12 @@
       for (const [f, pts] of [[main, mainPts], [perch, perchPts]]) {
         f.line.classList.toggle("is-off", !f.on);
         f.wasp.classList.toggle("is-off", !f.on);
-        if (!f.on) continue;
+        if (!f.on) {
+          // Its dots go too, or they'd float on with no line (after a resize below 1100px).
+          f.dots.forEach((c) => c.remove());
+          f.dots = [];
+          continue;
+        }
         f.wasp.firstChild.firstChild.setAttribute("transform",
           `scale(${narrow.matches ? 1.2 : 1.5}) translate(${-WASP_CENTER[0]} ${-WASP_CENTER[1]})`);
         const d = smooth(pts);
@@ -201,12 +206,20 @@
         f.length = f.line.getTotalLength();
         f.reveal.setAttribute("stroke-dasharray", `${f.length} ${f.length + 20}`);
         // Dots sit on the line where it passes nearest the designed spots.
+        // The line is sampled once for all the dots: getPointAtLength is slow.
         f.dots.forEach((c) => c.remove());
+        let samples = null;
         f.dots = (f.dotsAt || []).map(([x, y]) => {
+          if (!samples) {
+            samples = [];
+            for (let s = 0; s <= f.length; s += 4) {
+              const p = f.line.getPointAtLength(s);
+              samples.push([s, p.x, p.y]);
+            }
+          }
           let best = 0, bestD = Infinity;
-          for (let s = 0; s <= f.length; s += 4) {
-            const p = f.line.getPointAtLength(s);
-            const dd = (p.x - x) ** 2 + (p.y - y) ** 2;
+          for (const [s, px, py] of samples) {
+            const dd = (px - x) ** 2 + (py - y) ** 2;
             if (dd < bestD) { bestD = dd; best = s; }
           }
           const p = f.line.getPointAtLength(best);
@@ -285,12 +298,35 @@
     layout();
     for (const f of flights) { f.progress = 0; draw(f); }
 
-    if ("IntersectionObserver" in window) {
-      const io = new IntersectionObserver((entries) => {
-        if (entries.some((e) => e.isIntersecting)) { io.disconnect(); fly(); }
-      }, { rootMargin: "0px 0px -30% 0px" });
-      io.observe(section);
-    } else fly();
+    const watch = () => {
+      if ("IntersectionObserver" in window) {
+        const io = new IntersectionObserver((entries) => {
+          if (entries.some((e) => e.isIntersecting)) { io.disconnect(); fly(); }
+        }, { rootMargin: "0px 0px -30% 0px" });
+        io.observe(section);
+      } else fly();
+    };
+    // A link to a spot further down (/projects/#more-owasp), a reload or Back
+    // scrolls the page around the time it finishes loading, sometimes after it
+    // and sometimes smoothly, over many frames. Until it gets there the top of the
+    // page looks visible, and the wasps would fly out of sight. So once the page
+    // has loaded, wait until it has stopped scrolling for a moment.
+    const nav = performance.getEntriesByType?.("navigation")?.[0]?.type;
+    if (location.hash || nav === "reload" || nav === "back_forward") {
+      let loaded = document.readyState === "complete";
+      let timer = 0;
+      const settled = () => {
+        removeEventListener("scroll", wait);
+        requestAnimationFrame(watch);
+      };
+      const wait = () => {
+        clearTimeout(timer);
+        if (loaded) timer = setTimeout(settled, 300);
+      };
+      addEventListener("scroll", wait, { passive: true });
+      if (loaded) wait();
+      else addEventListener("load", () => { loaded = true; wait(); }, { once: true });
+    } else watch();
 
     let pending = 0;
     const relayout = () => {
