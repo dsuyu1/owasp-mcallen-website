@@ -15,25 +15,54 @@
     .then((r) => (r.ok ? r.json() : null))
     .catch(() => null);
 
+  // Drafts the pages keep in sessionStorage (the lead application, say) belong to
+  // whoever is signed in, so they go when that person signs out or leaves.
+  function forgetDrafts() {
+    try {
+      for (const key of Object.keys(sessionStorage)) if (key.startsWith("owasp-mcallen-")) sessionStorage.removeItem(key);
+    } catch { /* storage blocked */ }
+  }
+
   async function signOut() {
+    forgetDrafts();
     await fetch("/auth/logout", { method: "POST", credentials: "same-origin" });
     location.reload();
   }
 
-  // ---- Notices: the page's [data-notice] area, or a toast ---------------------
+  // ---- Messages ----------------------------------------------------------------
+  // Results of something the visitor just did go in a toast at the bottom of the
+  // screen, so the page doesn't move. Results shown when a page loads (a sign-in
+  // round trip, a plain form post) go in the page's [data-notice] box if it has
+  // one. Both are live regions that exist before any text is put in them, so
+  // screen readers announce each message.
+  const toast = document.createElement("div");
+  toast.className = "toast";
+  toast.setAttribute("role", "status");
+  toast.setAttribute("aria-live", "polite");
+  document.body.append(toast);
+
   let toastTimer;
-  function notify(text, tone = "info", link) {
-    let box = document.querySelector("[data-notice]");
-    const isToast = !box;
-    if (isToast) {
-      box = document.querySelector(".toast");
-      if (!box) {
-        box = document.createElement("div");
-        box.className = "toast";
-        box.setAttribute("role", "status");
-        document.body.append(box);
-      }
-    }
+  let returnFocus = null;
+  const TOAST_MS = 10000;
+  function clearToast() {
+    clearTimeout(toastTimer);
+    const hadFocus = toast.contains(document.activeElement);
+    toast.replaceChildren();
+    delete toast.dataset.tone;
+    if (hadFocus) (returnFocus?.isConnected ? returnFocus : document.querySelector("main") || document.body).focus?.();
+  }
+  // A toast with a link stays until it is dismissed; others go after a while,
+  // but not while the pointer or keyboard focus is on them.
+  const startTimer = () => {
+    clearTimeout(toastTimer);
+    if (toast.childElementCount && !toast.querySelector("a")) toastTimer = setTimeout(clearToast, TOAST_MS);
+  };
+  toast.addEventListener("mouseenter", () => clearTimeout(toastTimer));
+  toast.addEventListener("focusin", () => clearTimeout(toastTimer));
+  toast.addEventListener("mouseleave", startTimer);
+  toast.addEventListener("focusout", (e) => { if (!toast.contains(e.relatedTarget)) startTimer(); });
+
+  function messageParts(text, link) {
     const msg = document.createElement("span");
     msg.textContent = text;
     const parts = [msg];
@@ -45,22 +74,33 @@
       a.rel = "noopener";
       parts.push(" ", a);
     }
-    if (isToast) {
-      const close = document.createElement("button");
-      close.type = "button";
-      close.className = "toast__close";
-      close.setAttribute("aria-label", "Dismiss");
-      close.textContent = "×";
-      close.addEventListener("click", () => { box.hidden = true; });
-      parts.push(close);
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { box.hidden = true; }, 10000);
-    }
-    box.replaceChildren(...parts);
-    box.dataset.tone = tone;
-    box.hidden = false;
-    if (!isToast) box.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    return parts;
   }
+
+  // notify(text, tone, link?, { page: true }?)
+  function notify(text, tone = "info", link, { page = false } = {}) {
+    const box = page && document.querySelector("[data-notice]");
+    if (box) {
+      box.replaceChildren(...messageParts(text, link));
+      box.dataset.tone = tone;
+      return;
+    }
+    if (document.activeElement && document.activeElement !== document.body && !toast.contains(document.activeElement)) {
+      returnFocus = document.activeElement;
+    }
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "toast__close";
+    close.setAttribute("aria-label", "Dismiss");
+    close.textContent = "×";
+    close.addEventListener("click", clearToast);
+    toast.replaceChildren(...messageParts(text, link), close);
+    toast.dataset.tone = tone;
+    startTimer();
+  }
+  // Text written while a page is still loading is often not announced, so
+  // page-load messages wait a moment.
+  const notifyLater = (...args) => setTimeout(() => notify(...args), 400);
 
   const projectName = (slug) =>
     document.querySelector(`[data-project="${CSS.escape(slug)}"]`)?.dataset.name || "this project";
@@ -80,6 +120,9 @@
       else if (joined === "volunteers") message = "Welcome, volunteer! You now have access to #volunteers on Discord.";
       else if (params.get("unavailable") === "volunteers") { message = "You’re signed in. Volunteer sign-up isn’t set up yet, so check back soon."; tone = "warn"; }
       else if (params.get("intent_failed")) { message = "You’re signed in, but Discord didn’t accept the change. Please press the button again."; tone = "warn"; }
+      else if (params.get("guild") === "banned") { message = "You’re signed in, but Discord won’t let this account join the OWASP McAllen server, so we couldn’t make that change."; tone = "warn"; }
+      else if (params.get("guild") === "limit") { message = "You’re signed in, but you’re already in 100 Discord servers, the most Discord allows. Leave one and try again."; tone = "warn"; }
+      else if (params.get("guild") === "failed") { message = "You’re signed in, but we couldn’t add you to the Discord server. Please try again."; tone = "warn"; }
       else message = "Signed in with Discord.";
     } else {
       message = {
@@ -94,13 +137,12 @@
     if (joined === "volunteers") {
       ready.then((me) => {
         const url = me?.groups?.volunteers?.channelUrl;
-        if (url) notify(message, tone, { href: url, label: "Open #volunteers ↗" });
+        if (url) notifyLater(message, tone, { href: url, label: "Open #volunteers ↗" }, { page: true });
       });
     }
-    const show = () => message && notify(message, tone, link);
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", show); else show();
+    if (message) notifyLater(message, tone, link, { page: true });
 
-    for (const k of ["auth", "followed", "joined", "unavailable", "intent_failed"]) params.delete(k);
+    for (const k of ["auth", "followed", "joined", "unavailable", "intent_failed", "guild"]) params.delete(k);
     const query = params.toString();
     history.replaceState(null, "", location.pathname + (query ? `?${query}` : "") + (followed ? `#${followed}` : location.hash));
     if (followed) document.getElementById(followed)?.scrollIntoView({ block: "center" });
@@ -160,7 +202,7 @@
       btn.disabled = true;
       try {
         const res = await fetch("/api/me", { method: "DELETE", credentials: "same-origin" });
-        if (res.ok) { location.replace(`${location.pathname}?auth=removed`); return; }
+        if (res.ok) { forgetDrafts(); location.replace(`${location.pathname}?auth=removed`); return; }
         const body = await res.json().catch(() => ({}));
         notify(body.message || "We couldn’t remove your data. Please try again.", "warn");
       } catch {
@@ -171,5 +213,5 @@
     });
   }
 
-  window.OWASPAuth = { ready, signInUrl, signOut, notify, discordIcon, avatar };
+  window.OWASPAuth = { ready, signInUrl, signOut, notify, notifyLater, discordIcon, avatar };
 })();

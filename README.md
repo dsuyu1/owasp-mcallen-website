@@ -53,7 +53,7 @@ tools/build-preview.py        builds offline preview files
 
 ## Discord features
 
-Everything below needs a Discord sign-in. A signed-out visitor who clicks a button goes to Discord to approve the `identify` and `guilds.join` scopes. The callback adds them to the OWASP McAllen server if they aren't in it yet, then finishes what they clicked. Only the site's own pages can start a sign-in: a link to `/auth/discord/login` from another site is sent back without signing in, because Discord skips its consent screen for people who approved the app before.
+Everything below needs a Discord sign-in. A signed-out visitor who clicks a button goes to Discord to approve the `identify` and `guilds.join` scopes. The callback adds them to the OWASP McAllen server if they aren't in it yet, then finishes what they clicked. Signing in from the nav chip only signs in: it never adds anyone to the server, so someone who left can still sign in and remove their data. A member who left and comes back through the site gets back the roles the site has on record for them. A banned account can still sign in, but can't follow projects or join groups. Only the site's own pages can start a sign-in: a link to `/auth/discord/login` from another site is sent back without signing in, because Discord skips its consent screen for people who approved the app before.
 
 ### "I'm interested!" on projects
 
@@ -186,11 +186,10 @@ Still placeholder:
 | File / section | Notes |
 | --- | --- |
 | Leader photos | `public/assets/img/placeholder-pfp-1.webp` (Damian), `placeholder-pfp-2.webp` (Viviana). Replace with square photos (240×240 or larger); the CSS crops them to circles |
-| Home "Our Projects" cards 2 and 3 | "Coming Soon" until the chapter starts another project |
 
 ## Deployment
 
-**Private preview only.** Cloudflare Pages project `owasp-mcallen` builds every pushed branch as a *preview*. The production branch is set to `main`, which doesn't exist yet, and production deploys are off. Every `*.owasp-mcallen.pages.dev` address is behind the Cloudflare Access app "OWASP McAllen site preview" (one-time PIN by email; only allowlisted emails get in). `owaspmcallen.org` has no DNS records and serves nothing.
+**Private preview only.** Cloudflare Pages project `owasp-mcallen` builds every pushed branch as a *preview*. The production branch is set to `main`, which doesn't exist yet, and production deploys are off. Every `*.owasp-mcallen.pages.dev` address is behind the Cloudflare Access app "OWASP McAllen site preview" (one-time PIN by email; only allowlisted emails get in). `owaspmcallen.org` serves nothing: its only DNS records are the ones Email Service uses to send application emails.
 
 - Preview for this branch: https://claude-happy-dirac-se04bs.owasp-mcallen.pages.dev
 - To let co-leaders view it, add their emails to the Access app's "Site owner" policy (Zero Trust → Access → Applications).
@@ -207,4 +206,4 @@ The Pages project builds with no build command and output directory `public`. Ne
 
 ## Past sponsors
 
-Logos live in `public/assets/img/sponsors/` and show in grayscale until hovered. Sources: CrowdStrike, Check Point and Fortinet from Wikimedia Commons; South Texas College from southtexascollege.edu. Check Point is a trimmed WebP raster of the 2022 logo, because the Commons SVG embeds large bitmaps. To add a sponsor, drop the logo in that folder, add an `<li>` to `.logos` in `public/index.html`, and give it a height class so it matches the others visually.
+Logos live in `public/assets/img/sponsors/` and show in grayscale until hovered. Sources: CrowdStrike and Check Point from Wikimedia Commons; South Texas College from southtexascollege.edu. Check Point is a trimmed WebP raster of the 2022 logo, because the Commons SVG embeds large bitmaps. To add a sponsor, drop the logo in that folder, add an `<li>` to `.logos` in `public/index.html`, and give it a height class so it matches the others visually.

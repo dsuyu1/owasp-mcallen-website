@@ -1,9 +1,11 @@
 // Discord API calls: the OAuth code exchange, and bot calls that add members to
 // the chapter server, give them roles and post lead applications.
 import { GROUPS } from "./groups.js";
-import { roleName } from "./projects.js";
+import { isProject, roleName } from "./projects.js";
 
 const api = (env) => env.DISCORD_API_BASE || "https://discord.com/api/v10";
+// Discord asks every HTTP API client to identify itself this way.
+const USER_AGENT = "DiscordBot (https://owaspmcallen.org, 1.0)";
 
 export class DiscordError extends Error {
   constructor(status, body) {
@@ -30,7 +32,7 @@ const READ_MESSAGE_HISTORY = 1n << 16n;
 const CHANNEL_ACCESS = String(VIEW_CHANNEL | SEND_MESSAGES | READ_MESSAGE_HISTORY);
 
 async function call(env, path, { method = "GET", token, bot = true, body, reason } = {}) {
-  const headers = { Authorization: bot ? `Bot ${env.DISCORD_BOT_TOKEN}` : `Bearer ${token}` };
+  const headers = { Authorization: bot ? `Bot ${env.DISCORD_BOT_TOKEN}` : `Bearer ${token}`, "User-Agent": USER_AGENT };
   if (reason) headers["X-Audit-Log-Reason"] = encodeURIComponent(reason);
   let payload;
   if (body !== undefined) { payload = JSON.stringify(body); headers["Content-Type"] = "application/json"; }
@@ -54,7 +56,7 @@ export const authorizeUrl = (env, redirectUri, state) => {
 };
 
 export async function exchangeCode(env, code, redirectUri) {
-  const headers = { Authorization: "Basic " + btoa(`${env.DISCORD_CLIENT_ID}:${env.DISCORD_CLIENT_SECRET}`) };
+  const headers = { Authorization: "Basic " + btoa(`${env.DISCORD_CLIENT_ID}:${env.DISCORD_CLIENT_SECRET}`), "User-Agent": USER_AGENT };
   const res = await fetch(api(env) + "/oauth2/token", {
     method: "POST",
     headers,
@@ -70,6 +72,16 @@ export const currentUser = (env, accessToken) => call(env, "/users/@me", { bot: 
 // Adds the user to the chapter server (no-op if they are already in it).
 export const joinGuild = (env, userId, accessToken) =>
   call(env, `/guilds/${env.DISCORD_GUILD_ID}/members/${userId}`, { method: "PUT", body: { access_token: accessToken } });
+
+// The member's server profile, or null if they aren't in the server.
+export async function guildMember(env, userId) {
+  try {
+    return await call(env, `/guilds/${env.DISCORD_GUILD_ID}/members/${userId}`);
+  } catch (e) {
+    if (e.code === UNKNOWN_MEMBER) return null;
+    throw e;
+  }
+}
 
 // ---------------------------------------------------------------------------
 // Roles. Each managed role has a key: "project:<slug>" or "group:<name>".
@@ -155,6 +167,30 @@ export async function removeRole(env, userId, key) {
       if (e.code !== UNKNOWN_ROLE) throw e;
       if (roleId === stored) await env.DB.prepare("DELETE FROM discord_roles WHERE key = ? AND role_id = ?").bind(key, roleId).run();
     }
+  }
+}
+
+// Gives a member back the roles the site has on record for them that they don't
+// have on Discord: Discord drops every role when someone leaves the server, and
+// a moderator may have deleted a role the bot made. Does nothing for someone
+// who isn't in the server.
+export async function restoreRoles(env, userId) {
+  const [interests, groups] = await env.DB.batch([
+    env.DB.prepare("SELECT project FROM interests WHERE user_id = ?").bind(userId),
+    env.DB.prepare("SELECT grp FROM group_members WHERE user_id = ?").bind(userId),
+  ]);
+  const keys = [
+    ...interests.results.filter(({ project }) => isProject(project)).map(({ project }) => `project:${project}`),
+    ...groups.results.filter(({ grp }) => GROUPS[grp]).map(({ grp }) => `group:${grp}`),
+  ];
+  if (!keys.length) return;
+  const member = await guildMember(env, userId);
+  if (!member) return;
+  const has = new Set(member.roles || []);
+  for (const key of keys) {
+    const roleId = roleSpec(env, key).fixedId || (await storedRole(env, key));
+    if (roleId && has.has(roleId)) continue;
+    await addRole(env, userId, key);
   }
 }
 

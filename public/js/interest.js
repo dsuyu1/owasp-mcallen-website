@@ -65,6 +65,7 @@
 
   async function toggle(btn) {
     const slug = btn.dataset.project;
+    me = await ready; // a click can come before the page has finished loading
     if (!me) return notify("Project sign-up isn’t available in this preview.", "warn");
     if (!me.configured) return notify("Discord sign-in isn’t set up yet. Check back soon!", "warn");
     if (!me.user) { location.href = signInUrl(`project:${slug}`); return; }

@@ -70,7 +70,7 @@ export async function onRequestPost({ request, env }) {
   if (!applicationsOpen(env)) return reply(error(503, "group_unavailable", "Lead applications open soon."));
 
   const existing = await env.DB.prepare("SELECT created_at FROM lead_applications WHERE user_id = ?").bind(user.id).first();
-  if (existing) return reply(error(409, "already_applied", "You already applied."), "already");
+  if (existing) return reply(json({ error: "already_applied", message: "You already applied.", submittedAt: existing.created_at }, 409), "already");
 
   const { data, errors } = validate(input);
   if (errors) return reply(json({ error: "invalid", message: "Check the highlighted fields.", fields: errors }, 422), "invalid");

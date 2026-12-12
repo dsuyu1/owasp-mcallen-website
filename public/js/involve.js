@@ -38,6 +38,7 @@
   }
 
   async function toggle(btn) {
+    me = await ready; // a click can come before the page has finished loading
     const g = me?.groups?.volunteers;
     if (!me) return notify("Volunteer sign-up isn’t available in this preview.", "warn");
     if (!me.configured || !g?.available) return notify("Volunteer sign-up opens soon. Until then, say hi to a chapter lead on Discord!", "warn");
