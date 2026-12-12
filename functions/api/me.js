@@ -62,7 +62,11 @@ export async function onRequestDelete({ request, env }) {
   }
 
   const clear = await destroySession(request, env);
-  // Cascades to sessions, interests, group memberships and the application.
-  await env.DB.prepare("DELETE FROM users WHERE id = ?").bind(user.id).run();
+  // Cascades to sessions, interests, group memberships, the application and
+  // Mission Zero data. The organizer log keeps what happened, not who to.
+  await env.DB.batch([
+    env.DB.prepare("UPDATE ctf_audit SET target = 'deleted' || substr(target, instr(target, ':')), detail = NULL WHERE target LIKE ? || ':%'").bind(user.id),
+    env.DB.prepare("DELETE FROM users WHERE id = ?").bind(user.id),
+  ]);
   return new Response(null, { status: 204, headers: { "Set-Cookie": clear, "Cache-Control": "no-store" } });
 }

@@ -209,8 +209,14 @@ export function gradeStc({ degree, clinic, certs }) {
 }
 
 // Mission 06 explanations that clearly describe a server-side check score at
-// once; anything else goes to a volunteer.
+// once: a sentence that says the server (or backend) should or must do
+// something, in an answer about who owns the photo or may see it. Anything
+// else, including a description of the attack alone, goes to a volunteer.
+const SERVER = /\b(server|backend|back end)\b/;
+const SHOULD = /\b(should|must|needs? to|has to|have to|ought to|is supposed to|was supposed to)\b/;
+const WHAT = /\b(owner|owners|owns|ownership|belong|belongs|authori[sz]\w*|permission|permissions|access control|allowed to see|allowed to view|has access|have access)\b/;
 export function explainsServerSideAuthz(text) {
   const t = norm(text);
-  return /\bserver/.test(t) && /(owner|own |belong|authori[sz]|permission|access control|allowed|check)/.test(t);
+  if (!WHAT.test(t)) return false;
+  return t.split(/[.!?;]+/).some((sentence) => SERVER.test(sentence) && SHOULD.test(sentence));
 }

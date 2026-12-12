@@ -78,7 +78,13 @@ check("unknown path: 404 with headers", r.status === 404 && r.headers.get("X-Rob
 r = await get("/", cookie, "POST");
 check("POST: 405", r.status === 405);
 r = await get("/img/1004.svg", cookie);
-check("svg image", r.status === 200 && r.headers.get("Content-Type") === "image/svg+xml" && (await r.text()).startsWith("<svg"));
+let body = await r.text();
+check("svg image", r.status === 200 && r.headers.get("Content-Type") === "image/svg+xml" && body.startsWith("<svg"));
+check("someone else's private picture is blank", body.includes("Private photo") && !body.includes("Vault inventory"));
+r = await get("/img/1001.svg", cookie);
+check("public picture shows its title", (await r.text()).includes("Welcome to Pixel Vault"));
+r = await get("/img/1009.svg", cookie);
+check("your own private picture shows its title", (await r.text()).includes("My first upload"));
 check("escapeHtml", escapeHtml(`<a href="x">'&`) === "&lt;a href=&quot;x&quot;&gt;&#39;&amp;");
 
 console.log(failed ? `\n${failed} FAILED` : "\nALL PASSED");

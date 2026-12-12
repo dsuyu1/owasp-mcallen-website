@@ -47,13 +47,18 @@
     updated.textContent = `Updated ${new Date(data.updatedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" })}`;
   }
 
+  let seq = 0; // only the newest request draws, so a slow answer for the other tab is dropped
   async function tick() {
     clearTimeout(timer);
+    const mine = ++seq;
     try {
       const res = await fetch(`/api/ctf/leaderboard?scope=${scope}`, { credentials: "same-origin" });
-      if (res.ok) render(await res.json());
+      const data = res.ok ? await res.json() : null;
+      if (mine !== seq) return;
+      if (data) render(data);
       else updated.textContent = "Couldn’t update the standings. Retrying…";
     } catch {
+      if (mine !== seq) return;
       updated.textContent = "Offline. Retrying…";
     }
     if (document.visibilityState === "visible") timer = setTimeout(tick, 12000);

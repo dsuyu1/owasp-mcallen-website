@@ -26,19 +26,30 @@
   };
 
   async function api(path, { method = "GET", body } = {}) {
-    const res = await fetch(path, {
-      method,
-      credentials: "same-origin",
-      headers: body ? { "Content-Type": "application/json" } : {},
-      body: body ? JSON.stringify(body) : undefined,
-    });
+    let res;
+    try {
+      res = await fetch(path, {
+        method,
+        credentials: "same-origin",
+        headers: body ? { "Content-Type": "application/json" } : {},
+        body: body ? JSON.stringify(body) : undefined,
+      });
+    } catch {
+      return { ok: false, status: 0, body: { message: "Couldn’t reach the server. Check your connection and try again." } };
+    }
     const out = await res.json().catch(() => ({}));
     return { ok: res.ok, status: res.status, body: out };
   }
 
   // ---- Loading -----------------------------------------------------------------
   async function load() {
-    const { ok, status, body } = await api("/api/ctf/admin/overview").catch(() => ({ ok: false, status: 0, body: {} }));
+    const { ok, status, body } = await api("/api/ctf/admin/overview");
+    // Offline or a server error for a moment: keep showing the last data (and any
+    // note being typed). Only "sign in" and "not an organizer" hide the desk.
+    if (!ok && data && status !== 401 && status !== 403) {
+      $("[data-mz-counts]").textContent = "Couldn’t refresh just now. Showing the last data; retrying…";
+      return;
+    }
     if (!ok) {
       main.hidden = true;
       gate.hidden = false;
@@ -60,11 +71,39 @@
   }
 
   // ---- Event settings ------------------------------------------------------------
-  let eventDirty = false; // unsaved changes in the event form survive refreshes
-  $("[data-mz-event-form]").addEventListener("input", () => { eventDirty = true; });
+  // The settings the form was filled from, so saving sends only what changed.
+  // While the form differs from them (unsaved edits), refreshes leave it alone.
+  let shownEvent = null;
+  let eventDirty = false;
+  const MINUTE = (t) => (t ? Math.floor(t / 60) : null);
+  function readEventForm(form) {
+    return {
+      phase: form.querySelector("input[name=phase]:checked")?.value,
+      disabled: [...form.querySelectorAll("input[name=disabled]:checked")].map((i) => i.value).sort(),
+      prSince: form.prSince.value ? Math.floor(new Date(form.prSince.value).getTime() / 1000) : null,
+    };
+  }
+  function eventChanges(form) {
+    const now = readEventForm(form), was = shownEvent || { disabled: [] };
+    const change = {};
+    if (now.phase && now.phase !== was.phase) change.phase = now.phase;
+    // Only this organizer's ticks go to the server, which applies them to the
+    // stored list, so another organizer's pauses stay.
+    const pause = now.disabled.filter((x) => !was.disabled.includes(x));
+    const resume = was.disabled.filter((x) => !now.disabled.includes(x));
+    if (pause.length) change.pause = pause;
+    if (resume.length) change.resume = resume;
+    if (MINUTE(now.prSince) !== MINUTE(was.prSince)) change.prSince = now.prSince;
+    return change;
+  }
+  $("[data-mz-event-form]").addEventListener("input", (e) => {
+    eventDirty = Object.keys(eventChanges(e.currentTarget)).length > 0;
+  });
   function renderEvent() {
     const form = $("[data-mz-event-form]");
+    renderConfig();
     if (eventDirty || form.contains(document.activeElement)) return;
+    shownEvent = { phase: data.event.phase, disabled: [...data.event.disabled].sort(), prSince: data.event.prSince ?? null };
     for (const r of form.querySelectorAll("input[name=phase]")) r.checked = r.value === data.event.phase;
     $("[data-mz-disabled]").replaceChildren(...data.missions.map((m) =>
       el("label", {}, el("input", { type: "checkbox", name: "disabled", value: m.id, checked: data.event.disabled.includes(m.id) }), ` ${m.n} ${m.title}`)));
@@ -73,6 +112,8 @@
       const d = new Date(data.event.prSince * 1000);
       pr.value = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
     } else pr.value = "";
+  }
+  function renderConfig() {
     const cfg = data.config;
     const item = (ok, label) => `${ok ? "✓" : "✗"} ${label}`;
     $("[data-mz-config]").textContent = [
@@ -87,14 +128,19 @@
   $("[data-mz-event-form]").addEventListener("submit", async (e) => {
     e.preventDefault();
     const form = e.currentTarget;
-    const phase = form.querySelector("input[name=phase]:checked")?.value;
-    const disabled = [...form.querySelectorAll("input[name=disabled]:checked")].map((i) => i.value);
-    const prSince = form.prSince.value ? Math.floor(new Date(form.prSince.value).getTime() / 1000) : null;
-    if (phase !== data.event.phase && !confirm(`Switch Mission Zero to “${phase}”?`)) return;
-    const { ok, body } = await api("/api/ctf/admin/event", { method: "PUT", body: { phase, disabled, prSince } });
+    // Send only what changed here, so another organizer's change isn't undone.
+    const change = eventChanges(form);
+    if (!Object.keys(change).length) { notify("Nothing changed.", "ok"); eventDirty = false; document.activeElement?.blur(); load(); return; }
+    if (change.phase && !confirm(`Switch Mission Zero to “${change.phase}”?`)) return;
+    const { ok, body } = await api("/api/ctf/admin/event", { method: "PUT", body: change });
     notify(ok ? "Event settings saved." : body.message || "Couldn’t save.", ok ? "ok" : "warn");
-    if (ok) eventDirty = false;
     document.activeElement?.blur();
+    if (ok) {
+      // Redraw from what the server stored now, even if the refresh below fails.
+      eventDirty = false;
+      data.event = body.event;
+      renderEvent();
+    }
     load();
   });
 
@@ -102,12 +148,17 @@
   const codeForm = $("[data-mz-code-form]");
   const codeResult = $("[data-mz-code-result]");
   const STATUS = { done: "already approved", pending: "pressed “I sent it”", not_sent: "hasn’t pressed “I sent it” yet" };
-  async function code(method) {
+  async function code(method, confirmed = false) {
     const value = codeForm.code.value.trim();
     if (!value) return;
     const { ok, body } = method === "GET"
       ? await api(`/api/ctf/admin/handler?code=${encodeURIComponent(value)}`)
-      : await api("/api/ctf/admin/handler", { method: "POST", body: { code: value } });
+      : await api("/api/ctf/admin/handler", { method: "POST", body: { code: value, confirm: confirmed } });
+    if (!ok && body.error === "confirm" && !confirmed) {
+      if (confirm(body.message)) return code(method, true);
+      codeResult.textContent = `Not approved: ${body.alias} can press “I sent it” first.`;
+      return;
+    }
     if (!ok) { codeResult.textContent = body.message || "Couldn’t check that code."; return; }
     codeResult.textContent = method === "GET"
       ? `${body.code}: ${body.alias} · ${body.discord} · ${STATUS[body.status]}`
@@ -138,23 +189,31 @@
     if (root.contains(document.activeElement)) return; // don't wipe a note being typed
     if (!data.queue.length) { root.replaceChildren(el("p", { class: "mz-sub", text: "Nothing waiting. 🎉" })); return; }
     root.replaceChildren(...data.queue.map((s) => {
+      // Mission 10 without a link: the agent asked for a mentor. Nothing to accept yet.
+      const mentor = s.mission === "pr" && !s.evidence?.url;
       const note = el("input", { type: "text", maxlength: 300, placeholder: "Note to the agent (optional)", "aria-label": `Note for ${s.alias}` });
+      const actions = mentor
+        ? [el("button", { type: "button", class: "btn btn--dark btn--sm mz-save", "data-decide": "mentor", text: "Mentor contacted" })]
+        : [el("button", { type: "button", class: "btn btn--dark btn--sm mz-save", "data-decide": "accept", text: "Accept" }),
+          el("button", { type: "button", class: "btn btn--outline mz-btn mz-btn--sm", "data-decide": "reject", text: "Reject" })];
       const card = el("article", { class: "mz-review" },
         el("header", {},
-          el("strong", { text: `${missionName(s.mission)}` }),
+          el("strong", { text: mentor ? `${missionName(s.mission)}: mentor request` : `${missionName(s.mission)}` }),
           el("span", { text: ` · ${s.alias} · ${s.discord}${s.mission === "handler" ? ` · ${s.handlerCode}` : ""}${s.githubLogin ? ` · GitHub @${s.githubLogin}` : ""}` }),
           el("span", { class: "mz-small", text: ` · sent ${when(s.submittedAt)}${s.duringEvent ? "" : " (not live)"}` })),
         s.note ? el("p", { class: "mz-small", text: s.note }) : null,
         evidenceList(s.evidence),
-        el("div", { class: "mz-review__actions" }, note,
-          el("button", { type: "button", class: "btn btn--dark btn--sm mz-save", "data-decide": "accept", text: "Accept" }),
-          el("button", { type: "button", class: "btn btn--outline mz-btn mz-btn--sm", "data-decide": "reject", text: "Reject" })));
+        mentor ? el("p", { class: "mz-small", text: "Find a mentor for them, then press “Mentor contacted”. They send their pull request link later." }) : null,
+        el("div", { class: "mz-review__actions" }, note, ...actions));
       for (const b of card.querySelectorAll("[data-decide]")) {
         b.addEventListener("click", async () => {
-          if (b.dataset.decide === "reject" && !note.value.trim() && !confirm("Reject without a note? The agent will see a generic message.")) return;
+          const decision = b.dataset.decide;
+          if (decision === "reject" && !note.value.trim() && !confirm("Reject without a note? The agent will see a generic message.")) return;
           for (const x of card.querySelectorAll("button")) x.disabled = true;
-          const { ok, body } = await api("/api/ctf/admin/review", { method: "POST", body: { id: s.id, decision: b.dataset.decide, note: note.value } });
-          notify(ok ? `${b.dataset.decide === "accept" ? "Accepted" : "Rejected"}: ${s.alias}, ${missionName(s.mission)}.` : body.message || "Couldn’t save.", ok ? "ok" : "warn");
+          const { ok, body } = await api("/api/ctf/admin/review", { method: "POST", body: { id: s.id, decision, note: note.value } });
+          const done = { accept: "Accepted", reject: "Rejected", mentor: "Marked mentor contacted" }[decision];
+          notify(ok ? `${done}: ${s.alias}, ${missionName(s.mission)}.` : body.message || "Couldn’t save.", ok ? "ok" : "warn");
+          if (!ok) for (const x of card.querySelectorAll("button")) x.disabled = false;
           document.activeElement?.blur();
           load();
         });
@@ -186,6 +245,9 @@
     });
   }
 
+  // Missions a mission unlocks, directly or not (08 -> 09 -> 10): taking it back takes these too.
+  const unlockedBy = (id) => data.missions.filter((m) => m.requires === id).flatMap((m) => [m, ...unlockedBy(m.id)]);
+
   async function person(userId) {
     const box = $("[data-mz-person]");
     const { ok, body } = await api(`/api/ctf/admin/participant?id=${encodeURIComponent(userId)}`);
@@ -194,10 +256,13 @@
     const done = body.completions.map((c) => {
       const revoke = el("button", { type: "button", class: "linklike", text: "take back" });
       revoke.addEventListener("click", async () => {
-        const why = prompt(`Take back ${missionName(c.mission)} from ${p.alias}? Tell them why (optional):`);
+        const has = new Set(body.completions.map((x) => x.mission));
+        const after = unlockedBy(c.mission).filter((m) => has.has(m.id)).map((m) => `${m.n} ${m.title}`);
+        const also = after.length ? ` This also takes back ${after.join(" and ")}, which it unlocked.` : "";
+        const why = prompt(`Take back ${missionName(c.mission)} from ${p.alias}?${also} Tell them why (optional):`);
         if (why === null) return;
         const res = await api("/api/ctf/admin/revoke", { method: "POST", body: { userId, mission: c.mission, note: why } });
-        notify(res.ok ? "Points taken back." : res.body.message || "Couldn’t do that.", res.ok ? "ok" : "warn");
+        notify(res.ok ? `Points taken back${res.body.alsoRevoked?.length ? ` (with ${res.body.alsoRevoked.length} later mission${res.body.alsoRevoked.length > 1 ? "s" : ""})` : ""}.` : res.body.message || "Couldn’t do that.", res.ok ? "ok" : "warn");
         await load();
         person(userId);
       });

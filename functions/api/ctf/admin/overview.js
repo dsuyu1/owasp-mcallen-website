@@ -2,9 +2,11 @@
 import { ctfAdmin } from "../../../_lib/ctf/context.js";
 import { labConfigured } from "../../../_lib/ctf/crypto.js";
 import { MISSIONS } from "../../../_lib/ctf/missions.js";
-import { getSetting, standings } from "../../../_lib/ctf/store.js";
+import { SHOWN_STATUSES, getSetting, standings } from "../../../_lib/ctf/store.js";
 import { json } from "../../../_lib/http.js";
 
+// Submissions that were graded (tries that never were aren't counted).
+const COUNTED = [...SHOWN_STATUSES, "superseded"];
 const parse = (s) => { try { return JSON.parse(s || "null"); } catch { return null; } };
 
 export async function onRequestGet({ request, env }) {
@@ -23,8 +25,8 @@ export async function onRequestGet({ request, env }) {
       `SELECT (SELECT COUNT(*) FROM ctf_participants) AS participants,
               (SELECT COUNT(*) FROM ctf_completions) AS completions,
               (SELECT COUNT(*) FROM ctf_submissions WHERE status = 'pending') AS pending,
-              (SELECT COUNT(*) FROM ctf_submissions) AS submissions`
-    ).first(),
+              (SELECT COUNT(*) FROM ctf_submissions WHERE status IN (${COUNTED.map(() => "?").join(", ")})) AS submissions`
+    ).bind(...COUNTED).first(),
     env.DB.prepare(
       `SELECT a.id, a.action, a.target, a.detail, a.at, u.username AS admin
        FROM ctf_audit a LEFT JOIN users u ON u.id = a.admin_id ORDER BY a.id DESC LIMIT 60`
@@ -35,7 +37,7 @@ export async function onRequestGet({ request, env }) {
   ]);
   return json({
     event: { ...ctx.event, prSince: prSince ? Number(prSince) : null },
-    missions: MISSIONS.map(({ id, n, title, points, bonus }) => ({ id, n, title, points, bonus: Boolean(bonus) })),
+    missions: MISSIONS.map(({ id, n, title, points, bonus, requires }) => ({ id, n, title, points, bonus: Boolean(bonus), requires: requires || null })),
     counts,
     queue: queue.results.map((r) => ({
       id: r.id, userId: r.user_id, mission: r.mission, note: r.note, submittedAt: r.submitted_at, duringEvent: Boolean(r.during_event),

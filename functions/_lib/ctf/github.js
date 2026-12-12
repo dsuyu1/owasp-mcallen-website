@@ -31,13 +31,16 @@ export const validLogin = (login) => /^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9]
 export const githubUser = (env, login) => gh(env, `/users/${encodeURIComponent(login)}`);
 
 // https://github.com/<owner>/<repo>/pull/<n>, with nothing else that matters.
+// Returns the parts in lower case, with the canonical URL.
 export function parsePrUrl(value) {
   let url;
   try { url = new URL(String(value).trim()); } catch { return null; }
   if (url.protocol !== "https:" || !["github.com", "www.github.com"].includes(url.hostname)) return null;
   const m = /^\/([A-Za-z0-9-]{1,39})\/([A-Za-z0-9._-]{1,100})\/pull\/(\d{1,9})(?:\/(?:files|commits|checks)?)?\/?$/.exec(url.pathname);
   if (!m) return null;
-  return { owner: m[1], repo: m[2], number: Number(m[3]), url: `https://github.com/${m[1]}/${m[2]}/pull/${m[3]}` };
+  // GitHub names aren't case-sensitive, so the same pull request has one URL here.
+  const owner = m[1].toLowerCase(), repo = m[2].toLowerCase(), number = Number(m[3]);
+  return { owner, repo, number, url: `https://github.com/${owner}/${repo}/pull/${number}` };
 }
 
 export const pullRequest = (env, { owner, repo, number }) =>

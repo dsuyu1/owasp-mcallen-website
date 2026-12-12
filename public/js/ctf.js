@@ -10,6 +10,10 @@
 
   let state = null;
   const cards = new Map(); // mission id -> { el, mission }
+  const inFlight = new Set(); // missions being submitted: refreshes leave their cards alone
+  let settingsDirty = false; // unsaved changes in the settings form survive refreshes
+  let settingsShown = null; // what the settings form was filled from
+  let scrolled = false; // the page jumps to #mission-… once, on the first render
 
   const el = (tag, attrs = {}, ...children) => {
     const node = document.createElement(tag);
@@ -49,7 +53,9 @@
   async function refresh() {
     try {
       const next = await load();
-      const rebuild = !state || Boolean(state.participant) !== Boolean(next.participant) || state.event.phase !== next.event.phase || state.admin !== next.admin;
+      // Rebuild only when the missions shown change (joining, or organizer access);
+      // phase changes just update each card, so typed answers stay.
+      const rebuild = !state || Boolean(state.participant) !== Boolean(next.participant) || state.admin !== next.admin;
       state = next;
       renderTop();
       if (rebuild) renderMissions();
@@ -82,10 +88,11 @@
     $("[data-mz-meter]").style.width = `${Math.min(100, (participant.points / state.total) * 100)}%`;
 
     const form = $("[data-mz-settings-form]");
-    if (!form.contains(document.activeElement)) {
+    if (!settingsDirty && !form.contains(document.activeElement)) {
       form.alias.value = participant.alias;
       form.onLeaderboard.checked = participant.onLeaderboard;
       form.announce.checked = participant.announce;
+      settingsShown = readSettings(form);
     }
   }
 
@@ -108,6 +115,7 @@
         else notify(body.message || "Something went wrong. Try again.", "warn");
         return;
       }
+      if (!created) settingsDirty = false;
       await refresh();
       if (created) {
         notify(`Welcome, ${body.alias}. Your first mission is below.`, "ok");
@@ -123,6 +131,9 @@
   }
   $("[data-mz-alias-form]").addEventListener("submit", (e) => { e.preventDefault(); saveAlias(e.currentTarget, true); });
   $("[data-mz-settings-form]").addEventListener("submit", (e) => { e.preventDefault(); saveAlias(e.currentTarget, false); });
+  const readSettings = (form) => JSON.stringify([form.alias.value.trim(), form.onLeaderboard.checked, form.announce.checked]);
+  // Dirty only while the form differs from what it was filled with, so undoing an edit by hand clears it.
+  $("[data-mz-settings-form]").addEventListener("input", (e) => { settingsDirty = readSettings(e.currentTarget) !== settingsShown; });
 
   // ---- Form errors -------------------------------------------------------------
   function clearErrors(form) {
@@ -169,7 +180,8 @@
     }
     missionsRoot.replaceChildren(...out);
     // Back from the lab or a sign-in: show the mission they were on.
-    if (location.hash.startsWith("#mission-")) document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: "start" });
+    if (!scrolled && location.hash.startsWith("#mission-")) document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: "start" });
+    scrolled = true;
   }
 
   const isExternal = (href) => /^https?:/.test(href);
@@ -180,7 +192,7 @@
     card.append(
       el("header", { class: "mz-mission__head" },
         el("span", { class: "mz-mission__n", text: m.n }),
-        el("h3", { id: `mt-${m.id}`, text: m.title }),
+        el("h3", { id: `mt-${m.id}`, tabindex: "-1", text: m.title }),
         el("span", { class: "mz-pts", text: m.bonus ? `+${m.points}` : `${m.points} pts` })),
       el("p", { class: "mz-badge", "data-badge": "" }),
       el("p", { class: "mz-mission__task", text: m.task }),
@@ -234,7 +246,7 @@
 
   function updateCard(m) {
     const entry = cards.get(m.id);
-    if (!entry) return;
+    if (!entry || inFlight.has(m.id)) return;
     const card = entry.el;
     const status = state.participant ? m.status : (m.status === "off" ? "off" : "open");
     card.dataset.status = status;
@@ -250,7 +262,8 @@
     }
     const set = $(".mz-fieldset", card);
     if (set) {
-      set.disabled = status === "done" || status === "locked" || status === "off" || !accepting();
+      // Organizers can try paused missions, to test them.
+      set.disabled = status === "done" || status === "locked" || (status === "off" && !state.admin) || !accepting();
       $(".mz-mission__form", card).hidden = status === "done";
     }
   }
@@ -272,6 +285,9 @@
     clearErrors(form);
     const set = $(".mz-fieldset", form);
     const msg = $("[data-msg]", cards.get(m.id).el);
+    // Disabling the form drops keyboard focus; note where it was to put it back.
+    const hadFocus = form.contains(document.activeElement);
+    inFlight.add(m.id);
     set.disabled = true;
     msg.textContent = "Checking…";
     msg.dataset.tone = "";
@@ -288,6 +304,7 @@
       if (!res.ok) {
         msg.textContent = result.message || "Something went wrong. Try again.";
         msg.dataset.tone = "warn";
+        set.disabled = false; // so the first wrong field can take focus
         if (result.fields) showErrors(form, result.fields);
         return;
       }
@@ -300,9 +317,15 @@
       msg.dataset.tone = "warn";
     } finally {
       set.disabled = false;
+      inFlight.delete(m.id);
     }
     // Scored or sent for review: points, locks and the badge all change.
     if (result?.status === "accepted" || result?.status === "pending") await refresh();
+    if (hadFocus && !form.querySelector("[aria-invalid]")) {
+      // A verified mission's form is hidden: focus its heading. Otherwise back to Submit.
+      if ($(".mz-mission__form", cards.get(m.id).el).hidden) $(`#mt-${m.id}`)?.focus();
+      else if (!form.contains(document.activeElement)) form.querySelector("button[type=submit]")?.focus();
+    }
   }
 
   // ---- Start -------------------------------------------------------------------

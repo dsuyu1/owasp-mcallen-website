@@ -56,14 +56,26 @@ export function cleanAlias(value) {
 }
 
 // ---- Submissions and points -----------------------------------------------------
-// Each mission's latest submission, with has_pending set when one is still
-// waiting for review (a later wrong answer doesn't cancel it).
+// Submission statuses a participant sees (mentored: an organizer found them a
+// mentor for mission 10). Three more never show:
+//   checking  a try that has its rate-limit slot and is being graded
+//   invalid / error  a try that never got graded (bad form, Discord down);
+//             it still counts toward the per-minute limit
+export const SHOWN_STATUSES = ["accepted", "pending", "rejected", "wrong", "mentored"];
+const SHOWN = `(${SHOWN_STATUSES.map((s) => `'${s}'`).join(", ")})`;
+
+// Each mission's latest submission, by when it was sent or reviewed, with
+// has_pending set when one is still waiting for review (a later wrong answer
+// doesn't cancel it).
 export async function latestSubmissions(env, userId) {
   const { results } = await env.DB.prepare(
     `SELECT s.*,
             EXISTS (SELECT 1 FROM ctf_submissions p WHERE p.user_id = s.user_id AND p.mission = s.mission AND p.status = 'pending') AS has_pending
      FROM ctf_submissions s
-     WHERE s.user_id = ? AND s.id = (SELECT MAX(id) FROM ctf_submissions t WHERE t.user_id = s.user_id AND t.mission = s.mission AND t.status != 'superseded')`
+     WHERE s.user_id = ? AND s.id = (
+       SELECT t.id FROM ctf_submissions t
+       WHERE t.user_id = s.user_id AND t.mission = s.mission AND t.status IN ${SHOWN}
+       ORDER BY COALESCE(t.reviewed_at, t.submitted_at) DESC, t.id DESC LIMIT 1)`
   ).bind(userId).all();
   return Object.fromEntries(results.map((r) => [r.mission, r]));
 }
@@ -73,21 +85,51 @@ export async function completions(env, userId) {
   return Object.fromEntries(results.map((r) => [r.mission, r]));
 }
 
-// Records a submission. A newer pending or accepted one replaces any of the
-// participant's earlier submissions for the same mission that were still
+// Takes a rate-limit slot for one try, in a single statement so parallel
+// requests can't all slip under the limits: at most `perMinute` tries a minute,
+// and at most `wrongLimit` misses per mission in 10 minutes. Tries still being
+// graded count as misses until they finish. With `pendingIsMiss` (the STC
+// bonus, where a partly right answer goes to a volunteer) answers sent for
+// review count too. Returns null when a limit is reached.
+export async function reserveAttempt(env, userId, mission, { duringEvent, perMinute = 12, wrongLimit = 6, pendingIsMiss = false }) {
+  const t = nowSec();
+  const misses = pendingIsMiss ? "('wrong', 'checking', 'pending', 'superseded')" : "('wrong', 'checking')";
+  const row = await env.DB.prepare(
+    `INSERT INTO ctf_submissions (user_id, mission, status, during_event, submitted_at)
+     SELECT ?, ?, 'checking', ?, ?
+     WHERE (SELECT COUNT(*) FROM ctf_submissions WHERE user_id = ? AND submitted_at > ?) < ?
+       AND (SELECT COUNT(*) FROM ctf_submissions WHERE user_id = ? AND mission = ? AND status IN ${misses} AND submitted_at > ?) < ?
+     RETURNING id`
+  ).bind(userId, mission, duringEvent ? 1 : 0, t, userId, t - 60, perMinute, userId, mission, t - 600, wrongLimit).first();
+  return row ? { id: row.id, submitted_at: t, during_event: duringEvent ? 1 : 0 } : null;
+}
+
+// Records how a reserved attempt went. A pending or accepted result replaces
+// the participant's earlier submissions for the mission that were still
 // waiting for review; a wrong answer leaves them waiting.
+export async function finishAttempt(env, attempt, userId, mission, { evidence, status, note }) {
+  const statements = [];
+  if (status !== "wrong") {
+    statements.push(env.DB.prepare("UPDATE ctf_submissions SET status = 'superseded' WHERE user_id = ? AND mission = ? AND status = 'pending' AND id != ?")
+      .bind(userId, mission, attempt.id));
+  }
+  statements.push(env.DB.prepare("UPDATE ctf_submissions SET status = ?, evidence = ?, note = ? WHERE id = ?")
+    .bind(status, evidence === undefined ? null : JSON.stringify(evidence), note ?? null, attempt.id));
+  await env.DB.batch(statements);
+}
+export const abandonAttempt = (env, attempt, status) =>
+  env.DB.prepare("UPDATE ctf_submissions SET status = ? WHERE id = ?").bind(status, attempt.id).run();
+
+// Records a submission outright (an organizer approving a handler code).
 export async function recordSubmission(env, userId, mission, { evidence, status, note, duringEvent }) {
   const t = nowSec();
-  const supersede = status === "wrong" ? "AND 0" : "";
   const [, inserted] = await env.DB.batch([
-    env.DB.prepare(`UPDATE ctf_submissions SET status = 'superseded' WHERE user_id = ? AND mission = ? AND status = 'pending' ${supersede}`)
-      .bind(userId, mission),
+    env.DB.prepare("UPDATE ctf_submissions SET status = 'superseded' WHERE user_id = ? AND mission = ? AND status = 'pending'").bind(userId, mission),
     env.DB.prepare(
-      `INSERT INTO ctf_submissions (user_id, mission, evidence, status, note, during_event, submitted_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id`
+      "INSERT INTO ctf_submissions (user_id, mission, evidence, status, note, during_event, submitted_at) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id"
     ).bind(userId, mission, evidence === undefined ? null : JSON.stringify(evidence), status, note ?? null, duringEvent ? 1 : 0, t),
   ]);
-  return { id: inserted.results[0].id, submitted_at: t };
+  return { id: inserted.results[0].id, submitted_at: t, during_event: duringEvent ? 1 : 0 };
 }
 
 // Awards a mission's points once. Returns true if this call awarded them.
@@ -100,14 +142,8 @@ export async function credit(env, userId, mission, submission) {
   return meta.changes === 1;
 }
 
-// Recent wrong answers, for rate limiting guesses.
-export async function recentWrong(env, userId, mission, seconds = 600) {
-  const row = await env.DB.prepare(
-    "SELECT COUNT(*) AS n FROM ctf_submissions WHERE user_id = ? AND mission = ? AND status = 'wrong' AND submitted_at > ?"
-  ).bind(userId, mission, nowSec() - seconds).first();
-  return row?.n ?? 0;
-}
-export async function recentSubmissions(env, userId, seconds = 60) {
+// Tries in the last minute, to say which limit was hit.
+export async function recentTries(env, userId, seconds = 60) {
   const row = await env.DB.prepare("SELECT COUNT(*) AS n FROM ctf_submissions WHERE user_id = ? AND submitted_at > ?")
     .bind(userId, nowSec() - seconds).first();
   return row?.n ?? 0;
@@ -121,7 +157,7 @@ export function missionStatus(m, { done, latest, event }) {
   const s = latest[m.id];
   if (s?.status === "pending" || s?.has_pending) return "pending";
   if (s?.status === "rejected") return "rejected";
-  return "open";
+  return "open"; // also "mentored": the note says a mentor is coming
 }
 
 // ---- Leaderboard -----------------------------------------------------------------
@@ -130,8 +166,11 @@ export function missionStatus(m, { done, latest, event }) {
 // `scope` "event" counts only what was sent while the event was live.
 // Organizers (CTF_ADMIN_IDS) test the missions, so they're left out unless
 // includeHidden is set.
+// Agents with no points yet are left off the public board.
 export async function standings(env, { scope = "event", includeHidden = false, limit = 200 } = {}) {
   const eventOnly = scope === "event" ? "AND c.during_event = 1" : "";
+  const admins = adminIds(env);
+  const where = includeHidden ? "" : `WHERE p.on_leaderboard = 1${admins.length ? ` AND p.user_id NOT IN (${admins.map(() => "?").join(", ")})` : ""}`;
   const { results } = await env.DB.prepare(
     `SELECT p.user_id, p.alias, p.on_leaderboard,
             COALESCE(SUM(c.points), 0) AS points,
@@ -141,14 +180,14 @@ export async function standings(env, { scope = "event", includeHidden = false, l
             (SELECT COUNT(*) FROM ctf_submissions s WHERE s.user_id = p.user_id AND s.status = 'pending') AS pending
      FROM ctf_participants p
      LEFT JOIN ctf_completions c ON c.user_id = p.user_id ${eventOnly}
-     ${includeHidden ? "" : "WHERE p.on_leaderboard = 1"}
+     ${where}
      GROUP BY p.user_id
+     ${includeHidden ? "" : "HAVING SUM(c.points) > 0"}
      ORDER BY points DESC, (last_at IS NULL), last_at ASC, p.created_at ASC
      LIMIT ?`
-  ).bind(limit).all();
-  const admins = adminIds(env);
+  ).bind(...(includeHidden ? [] : admins), limit).all();
   let rank = 0;
-  return results.filter((r) => includeHidden || !admins.includes(r.user_id)).map((r) => ({
+  return results.map((r) => ({
     rank: ++rank,
     userId: r.user_id,
     alias: r.alias,

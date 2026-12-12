@@ -276,9 +276,13 @@ export default {
       if (!photos(s.name, "").some((p) => p.id === id)) return page("Not found", "<h1>No such photo</h1>", s, 404);
       return photoPage(s, id);
     }
+    // Pictures show their title, so someone else's private photo gets a blank one:
+    // the only way in is the API bug below.
     if ((m = /^\/img\/(\d{4})\.svg$/.exec(path))) {
       const p = photos(s.name, "").find((x) => x.id === Number(m[1]));
-      return p ? respond(svg(p), 200, "image/svg+xml") : respond("Not found", 404, "text/plain; charset=utf-8");
+      if (!p) return respond("Not found", 404, "text/plain; charset=utf-8");
+      const mine = p.owner === s.name || p.visibility === "public";
+      return respond(svg(mine ? p : { id: 0, title: "Private photo" }), 200, "image/svg+xml");
     }
     // The list is done right: only the signed-in user's own photos.
     if (path === "/api/photos") {

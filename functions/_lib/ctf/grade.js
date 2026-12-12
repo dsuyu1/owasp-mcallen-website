@@ -44,6 +44,13 @@ function quizScore(mission, answers) {
   return { correct, of: mission.questions.length };
 }
 
+// What gets stored of a quiz: one small number (or nothing) per question.
+const keptAnswers = (mission, answers) =>
+  mission.questions.map((_, i) => {
+    const n = Array.isArray(answers) ? Number(answers[i]) : NaN;
+    return Number.isInteger(n) && n >= 0 && n < 100 ? n : null;
+  });
+
 const sameFlag = (a, b) => text(a).toLowerCase() === String(b).toLowerCase();
 
 export const GRADERS = {
@@ -61,8 +68,9 @@ export const GRADERS = {
 
   async top10({ body }) {
     const { correct, of } = quizScore(MISSION.top10, body.answers);
-    if (correct === of) return { status: "accepted", message: "All correct.", evidence: { answers: body.answers } };
-    return { status: "wrong", message: `${correct} of ${of} correct. Check the Top 10 pages and try again.`, evidence: { answers: body.answers } };
+    const evidence = { answers: keptAnswers(MISSION.top10, body.answers) };
+    if (correct === of) return { status: "accepted", message: "All correct.", evidence };
+    return { status: "wrong", message: `${correct} of ${of} correct. Check the Top 10 pages and try again.`, evidence };
   },
 
   async project({ body }) {
@@ -78,7 +86,7 @@ export const GRADERS = {
   },
 
   async signal({ env, user, body }) {
-    const flag = text(body.flag);
+    const flag = text(body.flag).slice(0, 64);
     if (sameFlag(flag, await signalFlag(env, user.id))) return { status: "accepted", message: "Signal received." };
     return { status: "wrong", evidence: { flag }, message: "That isn't your signal. Make sure you're signed in when you open the signal page." };
   },
@@ -88,7 +96,8 @@ export const GRADERS = {
     if (/practice/i.test(evidence.flag)) {
       return { status: "wrong", evidence, message: "That's the practice flag. Open Pixel Vault from this page so your own flag shows." };
     }
-    if (!labConfigured(env)) return { status: "pending", evidence, checks: { flag: "lab not configured" }, message: "An organizer will check your flag." };
+    // Without LAB_SECRET nobody can get a real flag, so there's nothing to review.
+    if (!labConfigured(env)) throw new Invalid("Pixel Vault isn't open yet. Ask a volunteer.");
     if (!sameFlag(evidence.flag, await labFlag(env, user.id))) return { status: "wrong", evidence, message: "That isn't your lab flag." };
     if (explainsServerSideAuthz(evidence.explanation)) return { status: "accepted", evidence, message: "Flag and explanation accepted." };
     return { status: "pending", evidence, checks: { flag: "correct" }, message: "Your flag is right. A volunteer will read your explanation." };
@@ -123,9 +132,18 @@ export const GRADERS = {
     if (!String(gh.bio || "").toLowerCase().includes(code)) {
       return { status: "wrong", evidence: { login }, message: `Your GitHub bio doesn't show ${code} yet. Save your profile and try again in a minute.` };
     }
-    const taken = await env.DB.prepare("SELECT 1 FROM ctf_participants WHERE github_id = ? AND user_id != ?").bind(String(gh.id), user.id).first();
-    if (taken) return { status: "wrong", evidence: { login }, message: "That GitHub account is linked to another agent." };
-    await env.DB.prepare("UPDATE ctf_participants SET github_id = ?, github_login = ? WHERE user_id = ?").bind(String(gh.id), gh.login, participant.user_id).run();
+    const LINKED = { status: "wrong", evidence: { login }, message: "That GitHub account is linked to another agent." };
+    const taken = await env.DB.prepare(
+      "SELECT 1 FROM ctf_participants WHERE (github_id = ? OR lower(github_login) = lower(?)) AND user_id != ?"
+    ).bind(String(gh.id), gh.login, user.id).first();
+    if (taken) return LINKED;
+    try {
+      await env.DB.prepare("UPDATE ctf_participants SET github_id = ?, github_login = ? WHERE user_id = ?").bind(String(gh.id), gh.login, participant.user_id).run();
+    } catch (e) {
+      // Two agents linking the same account at once: the unique index stops the second.
+      if (/UNIQUE/i.test(e.message)) return LINKED;
+      throw e;
+    }
     return { status: "accepted", evidence: { login: gh.login, id: gh.id }, message: `Linked GitHub account @${gh.login}.` };
   },
 
@@ -141,18 +159,28 @@ export const GRADERS = {
     if (notOwasp) throw new Invalid(notOwasp, { url: notOwasp });
     if (!fields.summary || fields.summary.length < 20) throw new Invalid("Check the highlighted fields.", { summary: "Tell us what you changed and why (at least 20 characters)." });
     const evidence = { ...fields, url: pr.url };
-    const dup = await env.DB.prepare(
-      "SELECT 1 FROM ctf_submissions WHERE mission = 'pr' AND user_id != ? AND status IN ('pending', 'accepted') AND json_extract(evidence, '$.url') = ? LIMIT 1"
-    ).bind(user.id, pr.url).first();
-    if (dup) return { status: "wrong", evidence, message: "Another agent already submitted that pull request. Each one counts once." };
+    // Each pull request counts once. A claim still waiting from while GitHub was
+    // down (author not checked) doesn't block anyone: the organizer sees both.
+    const claims = await env.DB.prepare(
+      `SELECT status, json_extract(evidence, '$._checks.author') AS author FROM ctf_submissions
+       WHERE mission = 'pr' AND user_id != ? AND status IN ('pending', 'accepted') AND lower(json_extract(evidence, '$.url')) = ?`
+    ).bind(user.id, pr.url).all();
+    const unchecked = (c) => c.status === "pending" && String(c.author || "").startsWith("NOT CHECKED");
+    if (claims.results.some((c) => !unchecked(c))) return { status: "wrong", evidence, message: "Another agent already submitted that pull request. Each one counts once." };
+    const since = Number(await getSetting(env, "pr_since")) || DEFAULT_PR_SINCE;
 
-    const checks = {};
+    const checks = claims.results.length ? { duplicate: "another agent also sent this pull request while GitHub was down" } : {};
     let data;
     try {
       data = await pullRequest(env, pr);
     } catch (e) {
       if (!(e instanceof GitHubUnavailable)) throw e;
-      return { status: "pending", evidence, checks: { github: e.message }, message: "GitHub didn't answer, so an organizer will check your pull request by hand." };
+      const who = participant.github_login ? `must be @${participant.github_login}` : "no GitHub account linked";
+      return {
+        status: "pending", evidence,
+        checks: { ...checks, github: e.message, author: `NOT CHECKED: ${who}`, created_at: `NOT CHECKED: must be opened on or after ${new Date(since * 1000).toISOString()}`, repo: `${pr.owner}/${pr.repo}` },
+        message: "GitHub didn't answer, so an organizer will check your pull request by hand.",
+      };
     }
     if (!data) return { status: "wrong", evidence, message: "We couldn't find that pull request. Is the repository public?" };
     const author = data.user || {};
@@ -161,7 +189,6 @@ export const GRADERS = {
     if (!linked) {
       return { status: "wrong", evidence, message: `That pull request was opened by @${author.login}, not the GitHub account you linked${participant.github_login ? ` (@${participant.github_login})` : ""}.` };
     }
-    const since = Number(await getSetting(env, "pr_since")) || DEFAULT_PR_SINCE;
     const created = Date.parse(data.created_at) / 1000;
     if (!(created >= since)) return { status: "wrong", evidence, message: "That pull request was opened before Mission Zero started. Open a new one today." };
     const base = data.base?.repo || {};

@@ -3,7 +3,7 @@
 //   POST /api/ctf/admin/handler { code }           approve it
 import { ctfAdmin } from "../../../_lib/ctf/context.js";
 import { ReviewConflict, decide, normalizeCode } from "../../../_lib/ctf/review.js";
-import { audit, credit, recordSubmission } from "../../../_lib/ctf/store.js";
+import { acceptsSubmissions, audit, credit, recordSubmission } from "../../../_lib/ctf/store.js";
 import { error, json } from "../../../_lib/http.js";
 
 async function lookup(env, value) {
@@ -35,27 +35,49 @@ export async function onRequestGet({ request, env }) {
 export async function onRequestPost({ request, env, waitUntil }) {
   const ctx = await ctfAdmin(request, env, { write: true });
   if (ctx.res) return ctx.res;
-  // Handler codes expire with the event.
-  if (ctx.event.phase === "closed") return error(403, "closed", "Mission Zero is closed, so handler codes have expired.");
+  // Handler codes only count while Mission Zero takes submissions, and expire with the event.
+  if (!acceptsSubmissions(ctx.event)) {
+    return error(403, "closed", ctx.event.phase === "closed" ? "Mission Zero is closed, so handler codes have expired." : "Scoring hasn't started yet. Approve handler codes once Mission Zero is live.");
+  }
   let body;
   try { body = await request.json(); } catch { body = {}; }
-  const found = await lookup(env, body?.code);
-  if (found.res) return found.res;
-  const { code, p } = found;
-  if (p.done) return json(describe(code, p, "done"));
-  try {
-    if (p.pending_id) {
-      await decide(env, ctx.user, p.pending_id, "accept", "The handler got your message. Mission 09 is open.", waitUntil);
-    } else {
-      // They messaged the handler but didn't press "I sent it": credit it now.
-      const sub = await recordSubmission(env, p.user_id, "handler", {
-        evidence: { code }, status: "accepted", note: "The handler got your message. Mission 09 is open.", duringEvent: ctx.event.phase === "live",
-      });
-      await credit(env, p.user_id, "handler", { ...sub, during_event: ctx.event.phase === "live" });
-      await audit(env, ctx.user, "accept", `${p.user_id}:handler`, { submission: sub.id, code });
+  const NOTE = "The handler got your message. Mission 09 is open.";
+  // Twice at most: if someone else changes the submission in between, look again.
+  for (let round = 0; round < 2; round++) {
+    const found = await lookup(env, body?.code);
+    if (found.res) return found.res;
+    const { code, p } = found;
+    if (p.done) return json(describe(code, p, "done"));
+    // Without "I sent it" there's no record of when they messaged, so the
+    // approval time is used. After the event that means no event points.
+    if (!p.pending_id && ctx.event.phase !== "live" && body?.confirm !== true) {
+      return json({
+        ...describe(code, p, "not_sent"), error: "confirm",
+        message: `${p.alias} never pressed “I sent it”, so approving now counts after the event: no event points. Approve anyway?`,
+      }, 409);
     }
-  } catch (e) {
-    if (!(e instanceof ReviewConflict)) throw e;
+    try {
+      if (p.pending_id) {
+        await decide(env, ctx.user, p.pending_id, "accept", NOTE, waitUntil);
+      } else {
+        const sub = await recordSubmission(env, p.user_id, "handler", { evidence: { code }, status: "accepted", note: NOTE, duringEvent: ctx.event.phase === "live" });
+        await credit(env, p.user_id, "handler", sub);
+        await audit(env, ctx.user, "accept", `${p.user_id}:handler`, { submission: sub.id, code });
+      }
+      return json(describe(code, p, "done"));
+    } catch (e) {
+      if (!(e instanceof ReviewConflict)) throw e;
+      // Rejected by another organizer meanwhile: don't overrule them. Anything
+      // else (a newer "I sent it", or already approved): look again.
+      const was = p.pending_id && await env.DB.prepare("SELECT status FROM ctf_submissions WHERE id = ?").bind(p.pending_id).first();
+      if (was?.status === "rejected") {
+        return json({ ...describe(code, p, "rejected"), error: "conflict", message: `Another organizer just rejected ${p.alias}’s “I sent it”. Check with them first.` }, 409);
+      }
+    }
   }
-  return json(describe(code, p, "done"));
+  const again = await lookup(env, body?.code);
+  if (again.res) return again.res;
+  const now = again.p.done ? "done" : again.p.pending_id ? "pending" : "not_sent";
+  if (now === "done") return json(describe(again.code, again.p, "done"));
+  return json({ ...describe(again.code, again.p, now), error: "conflict", message: "Someone else just changed that submission. Look the code up again." }, 409);
 }
