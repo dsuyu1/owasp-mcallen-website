@@ -1,5 +1,6 @@
 // Mission Zero reminders: @everyone posts in #announcements during the kickoff's
-// breaks (9:55-10:05 and 10:50-11:00 in McAllen), two per break. The tick
+// breaks (9:55-10:05 and 10:50-11:00 in McAllen), two per break, plus one quiet
+// update (no ping) at 10:40 explaining mission 02's screenshot step. The tick
 // (functions/api/ctf/tick.js) calls postReminder() every minute. A reminder goes
 // out only while the hunt is live and within WINDOW seconds of its time, so a
 // late tick never posts a stale "break time". Each one posts once, with the same
@@ -28,10 +29,24 @@ export const REMINDERS = [
       "Next talk at 10:05 in Room 1.108: I’m a Firefox Nightly tester IAmA.",
   },
   {
+    // Posted during the 10:05 talk, so it pings nobody.
+    id: "update-m02",
+    at: at("10:40"),
+    ping: false,
+    text: async (env) => {
+      const n = (await env.DB.prepare("SELECT COUNT(*) AS n FROM ctf_participants").first())?.n || 0;
+      return `📣 Mission Zero update: ${n} agents are playing and the board is moving: ${BOARD}\n` +
+        "Stuck on mission 02? Sending the form on the site is only step one. Then take a screenshot of the owasp.org chapter page showing " +
+        "“You're a member of OWASP McAllen”, type **/mission-zero proof** here in Discord, pick 02 and attach the screenshot. " +
+        "The bot checks it in about a minute. Missions 07 and 08 work the same way.";
+    },
+  },
+  {
     id: "break2-start",
     at: at("10:50"),
-    text: `@everyone Second break! Mission Zero closes at noon, so now's the time to climb the board: ${BOARD}\n` +
-      `Play at ${PLAY} and send screenshot missions with /mission-zero proof here in Discord.`,
+    text: "@everyone Second break! Mission Zero closes at noon. Stuck on mission 02? Sending the form on the site isn't enough. " +
+      "Take a screenshot of the owasp.org chapter page showing “You're a member of OWASP McAllen”, then type **/mission-zero proof** " +
+      `here in Discord and attach it. Same for 07 and 08. Standings: ${BOARD}`,
   },
   {
     id: "break2-end",
@@ -80,8 +95,8 @@ export async function postReminder(env) {
   let msg;
   try {
     msg = await withTimeout(postMessage(env, announceChannel(env), {
-      content: r.text,
-      allowed_mentions: { parse: ["everyone"] },
+      content: typeof r.text === "function" ? await r.text(env) : r.text,
+      allowed_mentions: { parse: r.ping === false ? [] : ["everyone"] },
       nonce: `mz-${r.id}`,
       enforce_nonce: true,
     }), 10000);
