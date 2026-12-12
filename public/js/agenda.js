@@ -35,7 +35,7 @@
     if (!nowBox) return;
     nowBox.dataset.phase = phase;
     if (phase === "before") {
-      title.textContent = "Check-in opens at 8:00 AM in Room 1.202";
+      title.textContent = "Doors open at 8:00 AM in Room 1.202";
       meta.textContent = today
         ? `Starts in ${inText(EV.START - now)}. Breakfast tacos and coffee while you meet everyone.`
         : "Saturday, December 12. Breakfast tacos and coffee while you meet everyone.";
@@ -353,7 +353,8 @@
     function spy() {
       queued = false;
       if (held) return;
-      const line = innerHeight * 0.4;
+      // Just below the nav on tall screens, so a short section like Check in can be current.
+      const line = Math.min(innerHeight * 0.4, 260);
       let on = null;
       for (const t of tabs) if (t.section.getBoundingClientRect().top <= line) on = t;
       // At the very bottom the last section may never reach the line.

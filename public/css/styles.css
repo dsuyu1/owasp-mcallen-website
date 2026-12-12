@@ -1575,7 +1575,11 @@ tr[data-top="3"] .mz-rank { color: #a0522d; }
 .ag-checkin__btn { flex: 0 0 auto; min-width: 140px; }
 .ag-checkin__btn:disabled { opacity: .6; cursor: not-allowed; transform: none; box-shadow: none; }
 .ag-checkin__msg { font-size: 14px; line-height: 1.45; }
-.ag-checkin__msg:empty { display: none; }
+/* Kept rendered when empty, so screen readers already know the status region
+   and announce an error when it appears; the margin hides the empty grid gap. */
+.ag-checkin__msg:empty { margin-top: -8px; }
+.ag-checkin__note { margin-top: 10px; font-size: 14px; line-height: 1.45; color: #b3261e; font-weight: 500; }
+.ag-checkin__note:empty { display: none; }
 .ag-checkin__msg.is-error { color: #b3261e; font-weight: 500; }
 .ag-checkin__ok { margin-top: 8px; font-family: var(--font-display); font-weight: 600; font-size: 30px; line-height: 1.1; }
 .ag-checkin__ok:focus { outline: none; }
@@ -1737,6 +1741,8 @@ html.cmap-lock .ag-dock { display: none; }
   .ag-dock a { display: grid; place-items: center; min-height: 56px; color: var(--white); font-family: var(--font-alt); font-size: 13px; text-align: center; line-height: 1.15; padding: 0 2px; font-weight: 500; transition: background-color .2s ease, color .2s ease; }
   .ag-dock a[aria-current] { background: var(--yellow); color: var(--black); font-weight: 600; }
   .page-agenda .footer { padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px)); }
+  /* Keep focused and scrolled-to controls above the dock. */
+  .page-agenda main :is(a, button, input) { scroll-margin-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
   .ag-head { padding-top: 36px; }
   .cmap { height: 62vh; }
   .ag-dir { grid-template-columns: 1fr; }

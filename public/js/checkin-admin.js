@@ -7,6 +7,8 @@
   const count = card.querySelector("[data-ci-count]");
   const summary = card.querySelector("[data-ci-summary]");
   let last = null;
+  summary.tabIndex = -1; // focus lands here when the last row is removed
+  let refocus = null; // after a Remove: the row id whose button should get focus
 
   const td = (text, cls) => {
     const cell = document.createElement("td");
@@ -24,8 +26,14 @@
     summary.textContent = c.total
       ? `${c.total} checked in · ${c.rsvpYes} said they RSVP’d · ${c.rsvpNo} hadn’t yet · ${c.unanswered} didn’t answer. Updates every 30 seconds.`
       : "No one has checked in yet. Updates every 30 seconds.";
+    // Rebuilding the rows drops focus, so put it back on the same row's button
+    // (or, after a Remove, the next row's), not the top of the page.
+    const had = rows.contains(document.activeElement) ? document.activeElement.closest("tr")?.dataset.id : null;
+    const want = refocus ?? had;
+    refocus = null;
     rows.replaceChildren(...data.rows.map((r) => {
       const tr = document.createElement("tr");
+      tr.dataset.id = String(r.id);
       const del = document.createElement("button");
       del.type = "button";
       del.className = "ci-del";
@@ -37,6 +45,10 @@
       tr.append(td(r.name), td(time(r.at)), td(said(r), r.rsvp === "no" ? "ci-no" : ""), action);
       return tr;
     }));
+    if (want != null) {
+      const button = rows.querySelector(`tr[data-id="${CSS.escape(String(want))}"] .ci-del`) || rows.querySelector(".ci-del");
+      (button || summary).focus({ preventScroll: false });
+    }
   }
 
   async function load() {
@@ -72,11 +84,15 @@
       return;
     }
     if (!res.ok && res.status !== 404) {
+      button.focus();
       button.disabled = false;
       const body = await res.json().catch(() => ({}));
       summary.textContent = body.message || "Couldn’t remove it. Try again.";
       return;
     }
+    const tr = button.closest("tr");
+    const next = tr.nextElementSibling || tr.previousElementSibling;
+    refocus = next ? next.dataset.id : "";
     load();
   }
 

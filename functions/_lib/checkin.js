@@ -12,20 +12,25 @@ export const CLOSES = Date.parse("2026-12-12T18:00:00-06:00") / 1000;
 export const EVENTBRITE = "https://www.eventbrite.com/e/owasp-mcallen-kickoff-tickets-2004667181504";
 
 // Abuse limits. Everyone on the campus Wi-Fi can share one IP, so the per-IP
-// limit is generous; the per-device one covers checking in a few friends.
-export const LIMITS = { perDevice: 10, perIpWindow: 600, perIp: 60, total: 2000 };
+// limit sits well above the whole crowd (it only stops a script); the
+// per-device one covers checking in a few friends. Signed-in organizers skip
+// all three, so "ask a volunteer at the door" always works.
+export const LIMITS = { perDevice: 10, perIpWindow: 600, perIp: 400, total: 20000 };
 
 const DEVICE_COOKIE = "__Host-checkin";
 const DEVICE_DAYS = 3;
 
 export const isOpen = (t = now()) => t >= OPENS && t < CLOSES;
 
-// Trim, fold runs of spaces, drop control, format and private-use characters
-// (zero-width, bidi overrides) so a name can't hide or reorder text in the
-// organizer list. 2 to 60 characters, with at least one letter.
+// Trim, fold whitespace (tabs and line breaks too) to one space, then drop
+// control, format and private-use characters (bidi overrides, zero-width
+// spaces) and the blank "filler" letters, so a name can't hide or reorder text
+// in the organizer list. ZWJ and ZWNJ stay: emoji and Persian need them.
+// 2 to 60 characters, with at least one visible letter.
+const INVISIBLE = /(?![\u200C\u200D])[\p{Cc}\p{Cf}\p{Co}\p{Cs}\u115F\u1160\u3164\uFFA0\u2800]/gu;
 export function cleanName(value) {
   if (typeof value !== "string") return { error: "Type your name." };
-  const name = value.normalize("NFC").replace(/[\p{Cc}\p{Cf}\p{Co}\p{Cs}\p{Zl}\p{Zp}]/gu, "").replace(/\s+/gu, " ").trim();
+  const name = value.normalize("NFC").replace(/[\s\p{Zl}\p{Zp}]+/gu, " ").replace(INVISIBLE, "").replace(/ {2,}/g, " ").trim();
   if (!name) return { error: "Type your name." };
   if ([...name].length < 2) return { error: "Type at least 2 characters." };
   if ([...name].length > 60) return { error: "Keep it under 60 characters." };
@@ -51,9 +56,21 @@ export async function device(request, { create = false } = {}) {
   return { hash: await sha256(`checkin-device:${token}`), setCookie };
 }
 
-// A keyed hash of the IP, so the table never holds a raw address.
+// IPv6 hands each phone its own address in a /64, so count the /64.
+export function ipBucket(ip) {
+  if (!ip.includes(":")) return ip;
+  const [head, tail = ""] = ip.toLowerCase().split("%")[0].split("::");
+  const a = head ? head.split(":") : [];
+  const b = tail ? tail.split(":") : [];
+  if (b.some((g) => g.includes(".")) || a.some((g) => g.includes("."))) return ip; // IPv4-mapped: rare, keep whole
+  const groups = ip.includes("::") ? [...a, ...Array(Math.max(0, 8 - a.length - b.length)).fill("0"), ...b] : a;
+  return groups.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, "")).join(":") + "::/64";
+}
+
+// A keyed hash of the IP, so the table never holds a raw address. It's only
+// for the rate limit, so the POST clears it once a row is past the window.
 export async function ipHash(request, env) {
-  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const ip = ipBucket(request.headers.get("CF-Connecting-IP") || "unknown");
   return (await hmacHex(await ctfSecret(env), `checkin-ip:${EVENT}:${ip}`)).slice(0, 32);
 }
 
@@ -79,24 +96,58 @@ export const ANNOUNCEMENT =
 
 export const announceDue = (env, t = now()) => t >= announceAt(env) && t < ANNOUNCE_UNTIL;
 
+// Discord returns the earlier message instead of posting a second one when the
+// same bot sends the same nonce within a few minutes.
+const NONCE = "checkin-kickoff-2026";
+const LEASE = 60; // a claim older than this is taken over (a crashed or hung try)
+const MAX_TRIES = 5;
+
+const withTimeout = (promise, ms) =>
+  Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), ms))]);
+
+// Claims are "claimed:<time>:<try>". Only one caller holds a fresh claim; a stale
+// one is taken over with a compare-and-swap, so retries run at most once a minute.
+async function claimAnnouncement(env, t) {
+  const fresh = `claimed:${t}:1`;
+  const { meta } = await env.DB.prepare("INSERT OR IGNORE INTO ctf_settings (key, value) VALUES (?, ?)").bind(ANNOUNCED, fresh).run();
+  if (meta.changes) return { claim: fresh };
+  const value = await getSetting(env, ANNOUNCED);
+  const m = /^claimed:(\d+)(?::(\d+))?$/.exec(value || "");
+  if (!m) return { status: "already" };
+  const tries = Number(m[2] || 1);
+  if (t - Number(m[1]) < LEASE) return { status: "in_progress" };
+  if (tries >= MAX_TRIES) return { status: "gave_up" };
+  const next = `claimed:${t}:${tries + 1}`;
+  const swap = await env.DB.prepare("UPDATE ctf_settings SET value = ? WHERE key = ? AND value = ?").bind(next, ANNOUNCED, value).run();
+  return swap.meta.changes ? { claim: next } : { status: "in_progress" };
+}
+
 export async function announceCheckin(env) {
   const t = now();
   if (t < announceAt(env)) return { status: "early" };
   if (t >= ANNOUNCE_UNTIL) return { status: "late" };
   if (!env.DB || !env.DISCORD_BOT_TOKEN) return { status: "unavailable" };
-  if (await getSetting(env, ANNOUNCED)) return { status: "already" };
   // Claim it first, so two callers at the same moment post one message.
-  const claim = `claimed:${t}`;
-  const { meta } = await env.DB.prepare("INSERT OR IGNORE INTO ctf_settings (key, value) VALUES (?, ?)").bind(ANNOUNCED, claim).run();
-  if (!meta.changes) return { status: "already" };
+  const { claim, status } = await claimAnnouncement(env, t);
+  if (!claim) return { status };
+  let msg;
   try {
-    const msg = await postMessage(env, announceChannel(env), { content: ANNOUNCEMENT, allowed_mentions: { parse: ["everyone"] } });
-    await setSetting(env, ANNOUNCED, JSON.stringify({ at: t, channel: announceChannel(env), message: msg?.id ?? null }));
-    return { status: "posted" };
+    msg = await withTimeout(postMessage(env, announceChannel(env), {
+      content: ANNOUNCEMENT,
+      allowed_mentions: { parse: ["everyone"] },
+      nonce: NONCE,
+      enforce_nonce: true,
+    }), 10000);
   } catch (e) {
-    // Let the next ask try again.
-    await env.DB.prepare("DELETE FROM ctf_settings WHERE key = ? AND value = ?").bind(ANNOUNCED, claim).run();
+    // Keep the claim: the next ask after LEASE seconds tries again, and the nonce
+    // stops a second @everyone if this one was actually posted.
     console.error("check-in announcement failed", e.status, e.code, e.message);
     return { status: "failed" };
   }
+  try {
+    await setSetting(env, ANNOUNCED, JSON.stringify({ at: t, channel: announceChannel(env), message: msg?.id ?? null }));
+  } catch (e) {
+    console.error("check-in announcement posted, but saving that failed", e.message);
+  }
+  return { status: "posted" };
 }

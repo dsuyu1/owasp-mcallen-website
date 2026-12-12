@@ -16,6 +16,8 @@
   const no = $("[data-rsvp-no]");
   const list = $("[data-checkin-list]");
   const another = $("[data-checkin-another]");
+  const note = $("[data-rsvp-note]");
+  const rsvpLink = $("[data-rsvp-link]");
   const answers = [...root.querySelectorAll("[data-rsvp]")];
   const EVENT = "kickoff-2026";
   const FLAG = "owasp-checkin"; // js/event.js reads it so the banner stops asking
@@ -26,6 +28,7 @@
 
   let mine = []; // this device's check-ins, oldest first
   let current = null;
+  let acted = false; // checked someone in since the page loaded
 
   const MESSAGES = {
     invalid_name: "Type your name, at least 2 characters.",
@@ -33,6 +36,8 @@
     closed: "Check-in for the kickoff has closed. Thanks for coming!",
     too_many: "Too many check-ins just now. Try again in a few minutes, or ask a volunteer at the door.",
     full: "Check-in is full. Ask a volunteer at the door.",
+    bad_origin: "That came from another site, so it was refused. Try again on this page.",
+    unavailable: "Check-in isn’t available right now. Ask a volunteer at the door.",
   };
 
   async function api(path, { method = "GET", body } = {}) {
@@ -58,6 +63,7 @@
   }
 
   function setAnswer(rsvp) {
+    note.textContent = "";
     for (const b of answers) b.setAttribute("aria-pressed", String(b.dataset.rsvp === rsvp));
     yes.hidden = rsvp !== "yes";
     no.hidden = rsvp !== "no";
@@ -114,6 +120,7 @@
       input.focus();
       return;
     }
+    acted = true;
     mine = mine.filter((m) => m.id !== body.checkin.id).concat(body.checkin);
     remember();
     input.value = "";
@@ -129,13 +136,18 @@
       const rsvp = b.dataset.rsvp;
       c.rsvp = rsvp;
       setAnswer(rsvp);
+      // On a small phone the Eventbrite button can land under the dock.
+      if (rsvp === "no") rsvpLink.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
       // The Eventbrite link shows either way. Saving the answer is for the
-      // organizers' list, so try once more if the network blips.
+      // organizers' list, so try once more if the network blips. A newer tap
+      // wins: a retry of an older answer stops.
       for (let i = 0; i < 2; i++) {
+        if (c.rsvp !== rsvp) return;
         const { ok: saved, status } = await api("/api/checkin/rsvp", { method: "POST", body: { id: c.id, rsvp } });
-        if (saved || (status >= 400 && status < 500)) break;
-        await new Promise((r) => setTimeout(r, 1500));
+        if (saved || (status >= 400 && status < 500)) return;
+        if (i === 0) await new Promise((r) => setTimeout(r, 1500));
       }
+      if (c.rsvp === rsvp && current === c) note.textContent = "Couldn’t save your answer. Tap it again when you’re back online.";
     });
   }
 
@@ -149,8 +161,16 @@
     const t = Date.now() / 1000;
     const { ok: good, body } = await api("/api/checkin");
     if (!good) return; // leave the form as it is; submitting reports any problem
+    const listed = Array.isArray(body.checkins) ? body.checkins : [];
+    // Someone already checked in on this load (the answer came back slowly):
+    // keep their confirmation, and just add the earlier names to the list.
+    if (acted) {
+      mine = [...listed.filter((c) => !mine.some((m) => m.id === c.id)), ...mine];
+      if (current) showDone(current);
+      return;
+    }
     setOpen(body.open, t >= body.closesAt);
-    mine = Array.isArray(body.checkins) ? body.checkins : [];
+    mine = listed;
     if (mine.length) {
       remember();
       showDone(mine[mine.length - 1]);

@@ -20,7 +20,8 @@ export async function onRequestGet({ request, env }) {
     lines.push([r.name, central(r.created_at), new Date(r.created_at * 1000).toISOString(), said].map(csvCell).join(","));
   }
   await audit(env, ctx.user, "checkin_export", null, { rows: results.length });
-  return new Response(lines.join("\r\n") + "\r\n", {
+  // The BOM makes Excel read the file as UTF-8, so accented names come out right.
+  return new Response("\uFEFF" + lines.join("\r\n") + "\r\n", {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
       "Content-Disposition": `attachment; filename="kickoff-check-ins-${new Date().toISOString().slice(0, 10)}.csv"`,
