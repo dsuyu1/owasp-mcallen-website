@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//OWASP McAllen//Kickoff 2026//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:kickoff-2026-12-12@owaspmcallen.org
+DTSTAMP:20261212T070000Z
+DTSTART:20261212T140000Z
+DTEND:20261212T180000Z
+SUMMARY:OWASP McAllen kickoff
+LOCATION:STEM Building (V)\, South Texas College Pecan Campus\, 3201 W. Pecan Blvd.\, McAllen\, TX 78501
+GEO:26.217863;-98.255782
+DESCRIPTION:Check-in opens at 8:00 AM in Room 1.202. Agenda and campus map: https://owaspmcallen.org/agenda/
+URL:https://owaspmcallen.org/agenda/
+END:VEVENT
+END:VCALENDAR
