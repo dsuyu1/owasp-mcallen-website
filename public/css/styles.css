@@ -829,22 +829,133 @@ h1, h2, h3, h4, p, dl, dd { margin: 0; }
 .psub__lead { margin-top: 6px; font-weight: 300; font-size: 16px; line-height: 1.5; }
 .psub .pgrid { margin-top: 20px; }
 
-/* ---- Logo clouds: the other OWASP projects (js/pcloud.js) ----
-   Each logo is a <details>: its <summary> is the bubble and the rest is the
-   pop-up with the name, links and the interest button. Without the script a
-   click or tap still opens it. */
-.pclouds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 24px; }
-.pcloud {
-  position: relative; padding: 28px 24px 36px; border-radius: 48px;
+/* ---- "More to explore" map: the other OWASP projects ----
+   Four quadrants, each a <section> with a heading and a list of logos, so the
+   page reads as four labelled lists without the chart. Above 1100px the
+   quadrants become the four corners of one chart and each logo sits at its
+   spot (--fx, --fy, generated below). Each logo is a <details> (js/pcloud.js):
+   its <summary> is the bubble, the rest is the pop-up with the name, links
+   and the interest button. Without the script a click or tap still opens it. */
+.pmap { margin-top: 24px; }
+.pmap__plot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.pmap__axis { display: none; }
+.pmap__quad {
+  position: relative; padding: 26px 24px 32px; border-radius: 40px;
   background: radial-gradient(120% 90% at 50% 40%, var(--white) 0%, rgba(255, 255, 255, .55) 70%, rgba(255, 255, 255, .3) 100%);
 }
-.pcloud__title { font-family: var(--font-display); font-weight: 600; font-size: 26px; line-height: 1.15; text-align: center; }
-.pcloud__items {
-  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px 18px;
+.pmap__name { font-family: var(--font-display); font-weight: 600; font-size: 26px; line-height: 1.15; }
+.pmap__tag {
+  display: flex; align-items: center; gap: 8px; margin-top: 4px;
+  font-family: var(--font-alt); font-weight: 600; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--blue);
+}
+/* A small 2x2 square with this quadrant's corner filled in. */
+.pmap__tag::before {
+  content: ""; flex: none; width: 14px; height: 14px; border: 1.5px solid var(--blue); border-radius: 3px;
+  background: linear-gradient(var(--blue), var(--blue)) no-repeat; background-size: 50% 50%;
+}
+.pmap__quad--tl .pmap__tag::before { background-position: 0 0; }
+.pmap__quad--tr .pmap__tag::before { background-position: 100% 0; }
+.pmap__quad--bl .pmap__tag::before { background-position: 0 100%; }
+.pmap__quad--br .pmap__tag::before { background-position: 100% 100%; }
+.pmap__desc { margin-top: 8px; max-width: 46ch; font-weight: 300; font-size: 15px; line-height: 1.45; }
+.pmap__items {
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px 16px;
   margin: 20px 0 0; padding: 0; list-style: none;
 }
-.pcloud__item:nth-child(even) { margin-top: 30px; }
-.pcloud__item:nth-child(3n) { margin-top: -12px; }
+.pmap__item:nth-child(even) { margin-top: 24px; }
+.pmap__item:nth-child(2n) .pbub__btn { animation-duration: 7s; animation-delay: -2s; }
+.pmap__item:nth-child(3n) .pbub__btn { animation-duration: 8s; animation-delay: -4s; }
+.pmap__note { display: grid; gap: 8px; max-width: 820px; margin-top: 24px; font-weight: 300; font-size: 14px; line-height: 1.55; }
+.pmap__note strong { font-weight: 600; }
+
+/* The chart. */
+@media (min-width: 1101px) {
+  .pmap { margin-top: 0; }
+  .pmap__plot {
+    display: block; position: relative; height: 800px; margin: 150px 0 150px;
+    border-radius: 36px; background: radial-gradient(90% 90% at 50% 50%, var(--white) 0%, rgba(255, 255, 255, .45) 100%);
+  }
+  /* The two centre lines. */
+  .pmap__plot::before, .pmap__plot::after { content: ""; position: absolute; background: rgba(29, 37, 43, .22); }
+  .pmap__plot::before { left: 24px; right: 24px; top: 50%; height: 1px; }
+  .pmap__plot::after { top: 24px; bottom: 24px; left: 50%; width: 1px; }
+  .pmap__axis {
+    display: block; position: absolute; z-index: 1; padding: 3px 10px; border-radius: 999px; background: var(--bg);
+    font-family: var(--font-alt); font-weight: 600; font-size: 13px; line-height: 1.3; white-space: nowrap; color: var(--blue);
+  }
+  .pmap__axis--left { left: 8px; top: 50%; translate: 0 -50%; }
+  .pmap__axis--right { right: 8px; top: 50%; translate: 0 -50%; }
+  .pmap__axis--top { top: 8px; left: 50%; translate: -50% 0; }
+  .pmap__axis--bottom { bottom: 8px; left: 50%; translate: -50% 0; }
+  .pmap__quad { position: absolute; width: 50%; height: 50%; padding: 0; border-radius: 0; background: none; }
+  .pmap__quad--tl { left: 0; top: 0; }
+  .pmap__quad--tr { right: 0; top: 0; }
+  .pmap__quad--bl { left: 0; bottom: 0; }
+  .pmap__quad--br { right: 0; bottom: 0; }
+  /* Quadrant names sit outside the chart: the top two above it, the bottom two below. */
+  .pmap__head { position: absolute; width: 90%; }
+  .pmap__quad--tl .pmap__head, .pmap__quad--tr .pmap__head { bottom: calc(100% + 18px); }
+  .pmap__quad--bl .pmap__head, .pmap__quad--br .pmap__head { top: calc(100% + 18px); }
+  .pmap__quad--tl .pmap__head, .pmap__quad--bl .pmap__head { left: 0; }
+  .pmap__quad--tr .pmap__head, .pmap__quad--br .pmap__head { right: 0; text-align: right; }
+  .pmap__quad--tr .pmap__desc, .pmap__quad--br .pmap__desc { margin-left: auto; }
+  .pmap__quad--tr .pmap__tag, .pmap__quad--br .pmap__tag { justify-content: flex-end; }
+  /* The axis labels already say this. */
+  .pmap__tag { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+  /* Logos sit inside the quadrant with room to the chart's edge and the centre lines. */
+  .pmap__items { position: absolute; display: block; margin: 0; }
+  .pmap__quad--tl .pmap__items { inset: 62px 54px 54px 62px; }
+  .pmap__quad--tr .pmap__items { inset: 62px 62px 54px 54px; }
+  .pmap__quad--bl .pmap__items { inset: 54px 54px 62px 62px; }
+  .pmap__quad--br .pmap__items { inset: 54px 62px 62px 54px; }
+  .pmap__item, .pmap__item:nth-child(even) {
+    position: absolute; left: calc(var(--fx) * 100%); top: calc(var(--fy) * 100%); margin: 0; translate: -50% -50%;
+  }
+  /* Each logo is its own layer (the translate above), so lift the open one over its neighbours. */
+  .pmap__item:hover, .pmap__item:focus-within, .pmap__item:has(.pbub[open]) { z-index: 30; }
+  .pmap .pbub__btn { --size: 80px; padding: 14px; animation-name: pbub-float-sm; }
+  .pmap .pbub--md .pbub__btn { --size: 90px; }
+  .pmap .pbub--lg .pbub__btn { --size: 100px; }
+  .pmap .pbub--pill .pbub__btn { padding: 0 20px; }
+  .pmap .pbub--pill .pbub__btn img { max-width: 150px; }
+  .pmap .pbub--oval .pbub__btn { padding: 12px 16px; }
+  .pmap .pbub__text { font-size: 15px; }
+  .pmap .pbub--lg .pbub__text { font-size: 17px; }
+}
+@media (min-width: 1101px) and (max-width: 1320px) {
+  .pmap .pbub__btn { --size: 72px; padding: 12px; }
+  .pmap .pbub--md .pbub__btn { --size: 82px; }
+  .pmap .pbub--lg .pbub__btn { --size: 90px; }
+  .pmap .pbub--pill .pbub__btn img { max-width: 130px; }
+  .pmap .pbub__text { font-size: 14px; }
+  .pmap .pbub--lg .pbub__text { font-size: 15px; }
+}
+@keyframes pbub-float-sm { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
+
+/* pmap:begin. Generated by the projects page builder: where each logo sits on the map. */
+.pmap__item--agent-control-standard { --fx: 0.16; --fy: 0.14; }
+.pmap__item--agent-identity { --fx: 0.14; --fy: 0.86; }
+.pmap__item--agentic-evidence { --fx: 0.70; --fy: 0.90; }
+.pmap__item--agentic-threat-auditor { --fx: 0.68; --fy: 0.60; }
+.pmap__item--aibom { --fx: 0.40; --fy: 0.30; }
+.pmap__item--aisvs { --fx: 0.14; --fy: 0.36; }
+.pmap__item--blt { --fx: 0.46; --fy: 0.20; }
+.pmap__item--browser-security { --fx: 0.44; --fy: 0.18; }
+.pmap__item--cornucopia { --fx: 0.34; --fy: 0.60; }
+.pmap__item--cve-lite-cli { --fx: 0.80; --fy: 0.38; }
+.pmap__item--developer-guide { --fx: 0.28; --fy: 0.38; }
+.pmap__item--eks-goat { --fx: 0.66; --fy: 0.92; }
+.pmap__item--honeypot { --fx: 0.92; --fy: 0.66; }
+.pmap__item--java-encoder { --fx: 0.64; --fy: 0.16; }
+.pmap__item--java-html-sanitizer { --fx: 0.42; --fy: 0.64; }
+.pmap__item--mcp-top-10 { --fx: 0.70; --fy: 0.84; }
+.pmap__item--oasis { --fx: 0.12; --fy: 0.62; }
+.pmap__item--ocsd { --fx: 0.20; --fy: 0.80; }
+.pmap__item--opencre { --fx: 0.80; --fy: 0.34; }
+.pmap__item--samm { --fx: 0.50; --fy: 0.60; }
+.pmap__item--wrongsecrets { --fx: 0.86; --fy: 0.74; }
+.pmap__item--xpsd { --fx: 0.93; --fy: 0.34; }
+/* pmap:end */
 
 .pbub { position: relative; }
 .pbub[open] { z-index: 30; }
@@ -872,8 +983,13 @@ h1, h2, h3, h4, p, dl, dd { margin: 0; }
   color: var(--blue); text-wrap: balance;
 }
 .pbub--lg .pbub__text { font-size: 21px; }
-.pcloud__item:nth-child(2n) .pbub__btn { animation-duration: 7s; animation-delay: -2s; }
-.pcloud__item:nth-child(3n) .pbub__btn { animation-duration: 8s; animation-delay: -4s; }
+.pbub__btn { position: relative; }
+.pbub__ai {
+  position: absolute; top: 2px; right: 2px; padding: 2px 7px; border-radius: 999px; background: var(--blue);
+  font-family: var(--font-alt); font-weight: 700; font-size: 11px; line-height: 1.3; letter-spacing: .04em; color: var(--white);
+  box-shadow: 0 0 0 2px var(--white);
+}
+.pbub__ai--key { position: static; display: inline-block; vertical-align: 1px; margin-right: 2px; box-shadow: none; }
 @keyframes pbub-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -7px; } }
 .pbub__btn:hover, .pbub[open] > .pbub__btn { scale: 1.07; box-shadow: 0 10px 26px rgba(0, 53, 149, .2), 0 0 0 2px var(--blue); }
 .pbub[open] > .pbub__btn { animation-play-state: paused; }
@@ -1174,11 +1290,11 @@ h1, h2, h3, h4, p, dl, dd { margin: 0; }
   .pcard__img--text span { font-size: 32px; }
   .psub { margin-top: 48px; }
   .psub__title, .pmore h3 { font-size: 28px; }
-  .pclouds { grid-template-columns: 1fr; gap: 16px; }
-  .pcloud { padding: 22px 12px 30px; border-radius: 36px; }
-  .pcloud__title { font-size: 24px; }
-  .pcloud__items { gap: 10px 12px; }
-  .pcloud__item:nth-child(even) { margin-top: 22px; }
+  .pmap__plot { grid-template-columns: 1fr; gap: 16px; }
+  .pmap__quad { padding: 22px 16px 28px; border-radius: 32px; }
+  .pmap__name { font-size: 24px; }
+  .pmap__items { gap: 10px 12px; }
+  .pmap__item:nth-child(even) { margin-top: 20px; }
   .pbub__btn { --size: 84px; padding: 13px; }
   .pbub--md .pbub__btn { --size: 94px; }
   .pbub--lg .pbub__btn { --size: 104px; }
