@@ -167,7 +167,7 @@ export const MISSIONS = [
   },
 ];
 
-export const MISSION = Object.fromEntries(MISSIONS.map((m) => [m.id, m]));
+export const MISSION = Object.assign(Object.create(null), Object.fromEntries(MISSIONS.map((m) => [m.id, m])));
 export const MAIN_TOTAL = MISSIONS.filter((m) => !m.bonus).reduce((sum, m) => sum + m.points, 0); // 1000
 export const MAIN_COUNT = MISSIONS.filter((m) => !m.bonus).length; // 10
 

@@ -1,6 +1,6 @@
 // GET /api/projects: for each project, how many members follow it and the most
 // recent followers' Discord names and avatars (shown next to the button).
-import { getUser, json, publicUser } from "../_lib/http.js";
+import { getUser, json, publicAvatar } from "../_lib/http.js";
 import { PROJECTS } from "../_lib/projects.js";
 
 const SHOWN = 8; // avatars returned per project
@@ -24,7 +24,8 @@ export async function onRequestGet({ request, env }) {
     for (const r of counts.results) if (projects[r.project]) projects[r.project].count = r.n;
     for (const r of recent.results) {
       if (!projects[r.project]) continue;
-      const { name, avatar } = publicUser(r);
+      const name = r.global_name || r.username;
+      const avatar = publicAvatar(r);
       projects[r.project].people.push(viewer && r.id === viewer.id ? { name, avatar, self: true } : { name, avatar });
     }
   }

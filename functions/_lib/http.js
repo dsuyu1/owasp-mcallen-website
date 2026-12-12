@@ -16,7 +16,13 @@ export function getCookie(request, name) {
   const header = request.headers.get("Cookie") || "";
   for (const part of header.split(/;\s*/)) {
     const i = part.indexOf("=");
-    if (i > 0 && part.slice(0, i) === name) return decodeURIComponent(part.slice(i + 1));
+    if (i > 0 && part.slice(0, i) === name) {
+      try {
+        return decodeURIComponent(part.slice(i + 1));
+      } catch {
+        return null; // malformed: treat as signed out
+      }
+    }
   }
   return null;
 }
@@ -118,5 +124,17 @@ export function publicUser(u) {
 
 function avatarUrl(u) {
   if (u.avatar) return `https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.png?size=64`;
-  return `https://cdn.discordapp.com/embed/avatars/${Number((BigInt(u.id) >> 22n) % 6n)}.png`;
+  return defaultAvatar(u);
+}
+
+const defaultAvatar = (u) => `https://cdn.discordapp.com/embed/avatars/${Number((BigInt(u.id) >> 22n) % 6n)}.png`;
+
+// Discord avatar hashes: 32 hex characters, "a_" first for animated ones.
+export const AVATAR_HASH = /^(?:a_)?[0-9a-f]{32}$/;
+
+// The avatar of someone shown to everyone (project followers). Discord's own
+// URL contains the member's user ID, so public lists link to /api/avatar/<hash>,
+// which fetches the picture without revealing whose ID it is.
+export function publicAvatar(u) {
+  return u.avatar && AVATAR_HASH.test(u.avatar) ? `/api/avatar/${u.avatar}` : defaultAvatar(u);
 }
