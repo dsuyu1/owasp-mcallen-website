@@ -410,7 +410,7 @@ h1, h2, h3, h4, p, dl, dd { margin: 0; }
 .members__lead {
   max-width: 814px;
   margin: 38px auto 0;
-  padding: 0 20px;
+  padding: 0 max(20px, var(--safe-x));
   font-family: var(--font-alt);
   font-weight: 300;
   font-size: 16px;
@@ -718,7 +718,7 @@ h1, h2, h3, h4, p, dl, dd { margin: 0; }
   font: inherit; font-size: 12px; color: var(--blue); border-bottom: 1px solid currentColor;
 }
 .authchip--signin {
-  padding: 10px 16px; border-radius: 40px; background: #5865f2; color: var(--white); font-weight: 500;
+  padding: 10px 16px; border-radius: 40px; background: #5865f2; color: var(--white); font-weight: 500; white-space: nowrap;
 }
 .authchip--signin:hover { background: #4752c4; }
 
@@ -947,7 +947,7 @@ h1, h2, h3, h4, p, dl, dd { margin: 0; }
   .authchip__name { display: none; }
 }
 
-@media (max-width: 860px) {
+@media (max-width: 940px) {
   :root { --gutter: max(24px, var(--safe-x)); }
   .nav__toggle {
     display: flex; flex-direction: column; justify-content: center; gap: 5px;
@@ -962,7 +962,11 @@ h1, h2, h3, h4, p, dl, dd { margin: 0; }
     position: absolute; top: var(--nav-h); left: 0; right: 0;
     margin: 0;
     flex-direction: column; align-items: flex-start; gap: 24px;
-    padding: 24px var(--gutter) 32px;
+    padding: 24px var(--gutter) calc(32px + env(safe-area-inset-bottom, 0px));
+    max-height: calc(100vh - var(--nav-h));
+    max-height: calc(100dvh - var(--nav-h));
+    overflow-y: auto;
+    overscroll-behavior: contain;
     background: var(--black);
     border-top: 1px solid rgba(255, 255, 255, .1);
     box-shadow: 0 12px 24px rgba(0, 0, 0, .3);
@@ -1035,6 +1039,12 @@ h1, h2, h3, h4, p, dl, dd { margin: 0; }
   .footer__brand { grid-column: 1 / -1; }
   .footer__copy { grid-column: 1 / -1; order: 10; }
   .footer__social { grid-column: 1 / -1; justify-self: start; }
+}
+
+/* Phone held sideways: menu links in columns so the whole menu fits the short screen. */
+@media (max-width: 940px) and (max-height: 500px) {
+  .nav__menu { gap: 16px; padding-top: 16px; }
+  .nav__items { display: grid; grid-template-rows: repeat(2, auto); grid-auto-flow: column; justify-content: start; gap: 12px 40px; }
 }
 
 @media (max-width: 420px) {
@@ -1197,7 +1207,7 @@ tr[data-top="3"] .mz-rank { color: #a0522d; }
   .mz-grid, .mz-info__grid, .mz-admin__grid { grid-template-columns: minmax(0, 1fr); }
   .mz-score { grid-template-columns: minmax(0, 1fr); }
 }
-@media (max-width: 860px) {
+@media (max-width: 940px) {
   .mz-hero { padding-top: 56px; }
   .mz-h1 { font-size: 44px; }
   .mz-h2 { font-size: 30px; }
@@ -1216,12 +1226,14 @@ tr[data-top="3"] .mz-rank { color: #a0522d; }
 }
 .mz-board .section-title, .mz-admin .section-title { text-align: left; }
 /* The CTF pages add a sixth nav item. */
-.page-ctf .nav__menu { gap: 20px; }
-.page-ctf .nav__items { gap: 24px; }
+@media (min-width: 941px) {
+  .page-ctf .nav__menu { gap: 20px; }
+  .page-ctf .nav__items { gap: 24px; }
+}
 .authchip__out { white-space: nowrap; }
 @media (min-width: 1381px) { .page-ctf .nav__menu { margin-left: 140px; } }
-@media (max-width: 1380px) and (min-width: 861px) { .page-ctf .nav__items { gap: 18px; } }
-@media (max-width: 1000px) and (min-width: 861px) {
+@media (max-width: 1380px) and (min-width: 941px) { .page-ctf .nav__items { gap: 18px; } }
+@media (max-width: 1000px) and (min-width: 941px) {
   .page-ctf .nav__menu { margin-left: 24px; }
   .page-ctf .nav__items { gap: 14px; font-size: 15px; }
 }
