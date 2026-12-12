@@ -63,6 +63,41 @@
       </div>
     </section>
 
+    <!-- ============ CHECK IN (js/checkin.js; stored by /api/checkin) ============ -->
+    <section class="ag-checkin" id="check-in" aria-labelledby="checkin-title">
+      <div class="ag-checkin__card" data-checkin>
+        <h2 id="checkin-title" class="ag-checkin__title">Check in</h2>
+        <form class="ag-checkin__form" action="/api/checkin" method="post" data-checkin-form>
+          <p class="ag-checkin__lead" data-checkin-lead>Here at the kickoff? Tell us your name so we know you made it.</p>
+          <div class="field">
+            <label for="checkin-name">Your name</label>
+            <div class="ag-checkin__row">
+              <input id="checkin-name" name="name" type="text" autocomplete="name" autocapitalize="words" spellcheck="false" minlength="2" maxlength="60" required enterkeyhint="go" aria-describedby="checkin-msg" />
+              <button class="btn btn--dark ag-btn ag-checkin__btn" type="submit" data-checkin-submit>Check in</button>
+            </div>
+            <p class="ag-checkin__msg" id="checkin-msg" data-checkin-msg role="status"></p>
+          </div>
+        </form>
+
+        <div class="ag-checkin__done" data-checkin-done hidden>
+          <p class="ag-checkin__ok" data-checkin-ok tabindex="-1"></p>
+          <div class="ag-checkin__q" role="group" aria-labelledby="checkin-q">
+            <p id="checkin-q" class="ag-checkin__qtext">Did you already RSVP on Eventbrite?</p>
+            <div class="ag-checkin__answers">
+              <button type="button" class="btn btn--outline ag-btn ag-checkin__answer" data-rsvp="yes" aria-pressed="false">Yes, I did</button>
+              <button type="button" class="btn btn--outline ag-btn ag-checkin__answer" data-rsvp="no" aria-pressed="false">Not yet</button>
+            </div>
+          </div>
+          <p class="ag-checkin__reply" data-rsvp-yes hidden>Thanks! You’re all set. Enjoy the kickoff.</p>
+          <div class="ag-checkin__reply" data-rsvp-no hidden>
+            <p>Please RSVP on Eventbrite too. It takes a minute, and it’s how we get your email to send you chapter news and the next meetup.</p>
+            <a class="btn btn--yellow ag-btn ag-checkin__rsvp" href="https://www.eventbrite.com/e/owasp-mcallen-kickoff-tickets-2004667181504" target="_blank" rel="noopener" data-rsvp-link>RSVP on Eventbrite<span class="sr-only"> (opens in a new tab)</span></a>
+          </div>
+          <p class="ag-checkin__more"><span data-checkin-list></span><button type="button" class="ag-checkin__another" data-checkin-another>Check in someone else</button></p>
+        </div>
+      </div>
+    </section>
+
     <!-- ============ SCHEDULE (same sessions as js/event.js) ============ -->
     <section class="ag-sched" id="schedule" aria-labelledby="sched-title">
       <div class="ag-sec-head">
@@ -178,6 +213,7 @@
 
     <!-- Phones: jump between sections; the tab for the section on screen is highlighted (js/agenda.js) -->
     <nav class="ag-dock" aria-label="Agenda shortcuts">
+      <a href="#check-in">Check in</a>
       <a href="#schedule">Schedule</a>
       <a href="#map">Map</a>
       <a href="#directions">Directions</a>
@@ -225,5 +261,6 @@
   <script src="/js/main.js"></script>
   <script src="/js/auth.js"></script>
   <script src="/js/agenda.js"></script>
+  <script src="/js/checkin.js"></script>
 </body>
 </html>

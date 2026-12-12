@@ -64,6 +64,21 @@
       <p class="mz-sub" data-mz-gate hidden></p>
 
       <div class="mz-admin__grid" data-mz-admin hidden>
+        <!-- Kickoff check-ins from /agenda/ (js/checkin-admin.js, /api/checkin/admin) -->
+        <div class="mz-card mz-card--wide" data-ci-admin>
+          <div class="ci-head">
+            <h2 class="mz-h3">Kickoff check-ins <span class="mz-count" data-ci-count></span></h2>
+            <a class="btn btn--outline mz-btn mz-btn--sm" href="/api/checkin/export">Download CSV</a>
+          </div>
+          <p class="mz-small" data-ci-summary role="status"></p>
+          <div class="mz-board__table ci-table">
+            <table>
+              <thead><tr><th scope="col">Name</th><th scope="col">Checked in</th><th scope="col">RSVP’d on Eventbrite?</th><th scope="col"><span class="sr-only">Remove</span></th></tr></thead>
+              <tbody data-ci-rows></tbody>
+            </table>
+          </div>
+        </div>
+
         <div class="mz-card">
           <h2 class="mz-h3">Event</h2>
           <form class="mz-form" data-mz-event-form>
@@ -178,5 +193,6 @@
   <script src="/js/main.js"></script>
   <script src="/js/auth.js"></script>
   <script src="/js/ctf-admin.js"></script>
+  <script src="/js/checkin-admin.js"></script>
 </body>
 </html>

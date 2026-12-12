@@ -1,0 +1,12 @@
+// Kickoff day: asks the website to post the 8 AM check-in ping on Discord.
+// Deploy from this folder: npx wrangler deploy. No secrets or bindings.
+// Delete it after the kickoff: npx wrangler delete owaspmcallen-checkin-ping
+{
+  "name": "owaspmcallen-checkin-ping",
+  "main": "index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  // 8:00, 8:03 and 8:10 AM Central on Sat, Dec 12, 2026 (14:00 UTC).
+  "triggers": { "crons": ["0 14 12 12 *", "3 14 12 12 *", "10 14 12 12 *"] }
+}

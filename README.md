@@ -51,12 +51,14 @@ functions/                    Pages Functions (server code, not served as files)
   api/interests/[project].js  PUT/DELETE /api/interests/<slug>
   api/groups/[group].js       PUT/DELETE /api/groups/volunteers
   api/lead-application.js     POST /api/lead-application
+  api/checkin/                kickoff check-in: POST/GET /api/checkin, rsvp, announce, admin, export
   _lib/ctf/                   Mission Zero: missions and answers, checks, scoring, codes, GitHub, webhooks
   api/ctf/                    Mission Zero API: state, me, missions/<id>, leaderboard, lab, admin/*
   ctf/signal/index.js         /ctf/signal/, the page that hides mission 05's flag
-migrations/                   D1 schema (0001 users/sessions/interests, 0002 groups and applications, 0003 Mission Zero)
+migrations/                   D1 schema (0001 users/sessions/interests, 0002 groups and applications, 0003-0004 Mission Zero, 0005 check-ins)
 workers/mailer/               owaspmcallen-mailer, the Worker that sends application emails
 workers/ctf-lab/              owaspmcallen-ctf-lab, Pixel Vault, the deliberately vulnerable lab for mission 06
+workers/checkin-ping/         owaspmcallen-checkin-ping, the cron that triggers the 8 AM check-in ping on kickoff day
 tools/build-preview.py        builds offline preview files
 ```
 
@@ -172,6 +174,17 @@ npx wrangler d1 migrations apply owasp-mcallen --local
 ```bash
 npx wrangler pages dev
 ```
+
+## Kickoff check-in (/agenda/#check-in)
+
+On kickoff day the banner on every page says "Check in" and links to a box at the top of `/agenda/`. People type their name and nothing else. Then the page asks whether they already RSVP'd on Eventbrite; "Not yet" shows the Eventbrite link, which is how the chapter gets their email.
+
+- Names go in the `checkins` table (migration 0005), with the answer to the RSVP question. Check-in is open Saturday, Dec 12 from midnight to 6 PM, McAllen time (`functions/_lib/checkin.js`).
+- No sign-in. A random `__Host-checkin` cookie lets a phone answer the RSVP question for the names it checked in, and the same name twice from one phone stays one row. Limits: 10 names per phone, 60 per IP in 10 minutes (the campus Wi-Fi shares one IP), 2000 in all. IPs are stored only as a keyed hash.
+- Organizers see the list, counts and a CSV download on `/ctf/admin/` (Discord ids in `CTF_ADMIN_IDS`). Removing a row is logged in the audit log.
+- Without JavaScript the form still works and lands on `/agenda/checked-in/`.
+
+At 8 AM the Discord bot posts "@everyone check-in is open" in #announcements (channel `1564352187566653494`, or `DISCORD_ANNOUNCEMENTS_CHANNEL_ID`). `POST /api/checkin/announce` posts it once, only between 8 AM and noon on the day, so it needs no secret. The `owaspmcallen-checkin-ping` Worker calls it at 8:00, 8:03 and 8:10, and the first agenda page load after 8 AM calls it too. The bot needs Send Messages and Mention @everyone in that channel. Delete the Worker after the kickoff.
 
 ## Mission Zero (/ctf/)
 

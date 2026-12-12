@@ -60,11 +60,26 @@ window.OWASPEvent = (() => {
   const name = (s) => s.short || s.title;
   const clock = window.OWASPEvent.clock;
 
+  // On the day, until noon, the banner asks people to check in (the form is at
+  // the top of /agenda/). Once this device has checked in (js/checkin.js sets
+  // the flag), it goes back to "Agenda".
+  const cta = bar.querySelector(".evbar__cta");
+  const arrow = cta && cta.querySelector("span");
+  const checkedIn = () => {
+    try { return localStorage.getItem("owasp-checkin") === "kickoff-2026"; } catch { return false; }
+  };
+  const ask = (yes) => {
+    bar.setAttribute("href", yes ? "/agenda/#check-in" : "/agenda/");
+    if (cta && arrow) cta.replaceChildren(yes ? "Check in " : "Agenda ", arrow);
+    bar.classList.toggle("evbar--checkin", yes);
+  };
+
   // One short line: the time in bold, what's on, the room. Breaks show what's next.
   // The banner goes away when the kickoff ends at noon.
   function render() {
     const { phase, today, current, next } = window.OWASPEvent.status();
     bar.dataset.phase = phase;
+    ask(today && (phase === "before" || phase === "during") && !checkedIn());
     if (phase === "before") {
       set({ when: today ? "Today, 8 AM:" : "Sat, Dec 12:", what: "Chapter kickoff" });
     } else if (phase === "during" && current && current.room) {
