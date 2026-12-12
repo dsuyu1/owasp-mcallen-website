@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Page not found | OWASP McAllen</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" type="image/png" href="/assets/img/owasp-mcallen-logo-dark.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Darker+Grotesque:wght@500;600;700&family=Inter:wght@300;400;500;600&family=Manrope:wght@200;300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css?v=f18f290006" />
+</head>
+<body class="page-ctf">
+  <!-- ============ EVENT BANNER (js/event.js keeps the text current) ============ -->
+  <a class="evbar" href="/agenda/" data-evbar>
+    <strong class="evbar__when" data-evbar-when>Sat, Dec 12:</strong>
+    <span class="evbar__what" data-evbar-what>Chapter kickoff</span>
+    <span class="evbar__where" data-evbar-where hidden></span>
+    <span class="evbar__cta">Agenda <span aria-hidden="true">→</span></span>
+  </a>
+  <!-- Runs right away so the banner shows the right text (or hides) before first paint. -->
+  <script src="/js/event.js?v=c2ddd6f688"></script>
+  <!-- ============ NAV ============ -->
+  <header class="nav">
+    <div class="container nav__inner">
+      <a href="/" class="nav__logo" aria-label="OWASP McAllen home">
+        <img src="/assets/img/owasp-mcallen-logo.png" alt="OWASP McAllen" />
+      </a>
+      <button class="nav__toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav-menu">
+        <span></span><span></span><span></span>
+      </button>
+      <nav id="nav-menu" class="nav__menu">
+        <ul class="nav__items">
+          <li><a href="/">Home</a></li>
+          <li><a href="/#about">About us</a></li>
+          <li><a href="/projects/">Projects</a></li>
+          <li><a href="/ctf/">CTF</a></li>
+          <li><a href="/#meetings">Meetings</a></li>
+          <li><a href="/#leaders">Leaders</a></li>
+        </ul>
+        <div class="nav__actions">
+          <a href="https://owasp.org/chapters/mcallen#chapter-application-form" class="btn btn--outline nav__cta" target="_blank" rel="noopener">Join chapter</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="phead">
+      <h1 class="section-title">Page not <span class="hl">found</span></h1>
+      <p class="phead__lead">We couldn’t find that page. Check the address, or pick one of these.</p>
+      <div class="mz-hero__actions">
+        <a class="btn btn--dark mz-btn" href="/">Home</a>
+        <a class="btn btn--outline mz-btn" href="/agenda/">Kickoff agenda</a>
+        <a class="btn btn--outline mz-btn" href="/ctf/">Mission Zero</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <img src="/assets/img/owasp-mcallen-logo.png" alt="OWASP McAllen" />
+        <p>Serving the greater Rio Grande Valley</p>
+      </div>
+      <div class="footer__col footer__col--features">
+        <h4>Chapter</h4>
+        <ul>
+          <li><a href="/#about">About Us</a></li>
+          <li><a href="/projects/">Projects</a></li>
+          <li><a href="/#meetings">Meetings</a></li>
+          <li><a href="/#leaders">Leaders</a></li>
+          <li><a href="mailto:damian.villarreal@owasp.org">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer__col footer__col--company">
+        <h4>OWASP</h4>
+        <ul>
+          <li><a href="https://owasp.org/chapters/mcallen" target="_blank" rel="noopener">Chapter page on owasp.org</a></li>
+          <li><a href="https://owasp.org" target="_blank" rel="noopener">OWASP Foundation</a></li>
+          <li><a href="https://owasp.org/api/slack/invite" target="_blank" rel="noopener">OWASP Slack</a></li>
+          <li><a href="https://owasp.org/www-policy/operational/code-of-conduct" target="_blank" rel="noopener">Code of Conduct</a></li>
+        </ul>
+      </div>
+      <p class="footer__copy">© 2026 OWASP McAllen. OWASP® is a registered trademark of the OWASP Foundation.</p>
+      <ul class="footer__social">
+        <li><a href="https://owasp.org/slack/invite" target="_blank" rel="noopener" aria-label="OWASP Slack"><img src="/assets/icons/slack.svg" alt="" /></a></li>
+        <li><a href="https://discord.gg/aNey2x23Vs" target="_blank" rel="noopener" aria-label="Discord"><img src="/assets/icons/discord.svg" alt="" /></a></li>
+        <li><a href="https://www.linkedin.com/company/owasp-mcallen" target="_blank" rel="noopener" aria-label="LinkedIn"><img src="/assets/icons/linkedin.svg" alt="" /></a></li>
+        <li><a href="https://github.com/OWASP-McAllen" target="_blank" rel="noopener" aria-label="GitHub"><img src="/assets/icons/github.svg" alt="" /></a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="/js/main.js?v=13959ef5b1"></script>
+</body>
+</html>

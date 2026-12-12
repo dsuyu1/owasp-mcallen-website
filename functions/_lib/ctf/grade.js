@@ -4,8 +4,8 @@
 // `message` is shown to the participant; `checks` only to organizers.
 import { guildMember } from "../discord.js";
 import { githubCode, labConfigured, labFlag, signalFlag } from "./crypto.js";
-import { GitHubUnavailable, githubUser, parsePrUrl, parseRepoUrl, pullRequest, validLogin } from "./github.js";
-import { MISSION, NOT_OWASP_OWNERS, explainsServerSideAuthz, gradeStc, owaspRepo } from "./missions.js";
+import { GitHubUnavailable, githubUser, parsePrUrl, parseRepoUrl, pullRequest, repository, validLogin } from "./github.js";
+import { MISSION, explainsServerSideAuthz, gradeStc, notForMission, notForMissionUrl, owaspRepo } from "./missions.js";
 import { getSetting } from "./store.js";
 
 // Pull requests must be opened on or after this time (midnight, Dec 12 2026,
@@ -18,8 +18,9 @@ export class Invalid extends Error {
 
 const text = (v) => (typeof v === "string" ? v.trim() : "");
 
-// Checks a form's fields against the mission definition.
-function readFields(mission, body) {
+// Checks a form's fields against the mission definition. Returns the values
+// and an error per bad field, so a grader can add its own errors to the same pass.
+function collectFields(mission, body) {
   const out = {};
   const fields = {};
   for (const f of mission.fields || []) {
@@ -34,9 +35,46 @@ function readFields(mission, body) {
     }
     out[f.name] = value;
   }
-  if (Object.keys(fields).length) throw new Invalid("Check the highlighted fields.", fields);
-  return out;
+  return { values: out, errors: fields };
 }
+
+// The error for a form: a single field's own message when it says more than
+// "check the fields" (ZAP, a fork, a flag's format), otherwise the usual line.
+// Errors go in the form's order, so the page focuses the topmost bad field.
+function invalidForm(errors, single, mission) {
+  const keys = Object.keys(errors);
+  const ordered = mission ? Object.fromEntries(mission.fields.filter((f) => f.name in errors).map((f) => [f.name, errors[f.name]])) : errors;
+  return new Invalid(keys.length === 1 && single && errors[keys[0]] === single ? single : "Check the highlighted fields.", ordered);
+}
+
+function readFields(mission, body) {
+  const { values, errors } = collectFields(mission, body);
+  if (Object.keys(errors).length) throw invalidForm(errors);
+  return values;
+}
+
+// Flags are often copied with the words around them ("Vault key: MZ{…}", the
+// whole comment line). The first MZ{…} in the text is the answer.
+const FLAG_FORMAT = "Flags look like MZ{...}. Copy everything from MZ{ to the closing }.";
+const findFlag = (value) => /MZ\{[^}\s]+\}/i.exec(String(value || ""))?.[0] || null;
+
+// For a repository outside the OWASP list: is it a fork, and of what? GitHub
+// being down or slow only means nobody knows; an organizer still checks it.
+async function lookUpRepo(env, repo) {
+  try {
+    const data = await repository(env, repo);
+    if (!data) return { found: false };
+    return { found: true, parent: data.fork ? data.parent?.full_name || null : null };
+  } catch (e) {
+    if (!(e instanceof GitHubUnavailable)) console.error("repository lookup failed", e.message);
+    return { found: null };
+  }
+}
+
+// When a pull request had to be opened by, in McAllen time.
+const mcallenTime = (seconds) => new Date(seconds * 1000).toLocaleString("en-US", {
+  timeZone: "America/Chicago", month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short",
+});
 
 function quizScore(mission, answers) {
   const list = Array.isArray(answers) ? answers : [];
@@ -56,7 +94,15 @@ const sameFlag = (a, b) => text(a).toLowerCase() === String(b).toLowerCase();
 export const GRADERS = {
   async discord({ env, user }) {
     if (!env.DISCORD_BOT_TOKEN) return { status: "pending", message: "An organizer will check that you're in the server." };
-    const member = await guildMember(env, user.id);
+    let member;
+    try {
+      member = await guildMember(env, user.id);
+    } catch (e) {
+      // Discord down, rate limited or the bot misconfigured: the organizer queue
+      // can still credit it, and checking again later replaces this.
+      console.error("discord member check failed", e.status, e.code, e.message);
+      return { status: "pending", checks: { discord: e.message }, message: "Discord didn't answer. An organizer will check you're in the server." };
+    }
     if (member) return { status: "accepted", message: "You're in the OWASP McAllen server." };
     return { status: "wrong", message: "You aren't in the OWASP McAllen server yet. Join it, then check again." };
   },
@@ -73,40 +119,72 @@ export const GRADERS = {
     return { status: "wrong", message: `${correct} of ${of} correct. Check the Top 10 pages and try again.`, evidence };
   },
 
-  async project({ body }) {
-    const evidence = readFields(MISSION.project, body);
-    const repo = parseRepoUrl(evidence.repo);
-    if (!repo) throw new Invalid("Check the highlighted fields.", { repo: "Give the project's GitHub repository, like https://github.com/OWASP/ASVS." });
-    const notOwasp = NOT_OWASP_OWNERS[repo.owner.toLowerCase()];
-    if (notOwasp) throw new Invalid(notOwasp, { repo: notOwasp });
-    if (!owaspRepo(repo.owner, repo.repo)) {
-      return { status: "pending", evidence, checks: { repo: "not on the OWASP owner list" }, message: "We don't recognize that repository as an OWASP project; an organizer will check it." };
+  async project({ env, body }) {
+    // Every field's error, the repository's included, comes back in one pass.
+    const { values: evidence, errors } = collectFields(MISSION.project, body);
+    const repo = evidence.repo && !errors.repo ? parseRepoUrl(evidence.repo) : null;
+    let note = null;
+    if (evidence.repo && !errors.repo) {
+      note = repo ? notForMission(repo.owner, repo.repo) : notForMissionUrl(evidence.repo);
+      if (note) errors.repo = note;
+      else if (!repo) errors.repo = "Give the project's GitHub repository, like https://github.com/OWASP/ASVS.";
+    }
+    const known = repo && !note && owaspRepo(repo.owner, repo.repo);
+    // Only repositories outside the list are looked up, to spot a student's fork.
+    const looked = repo && !note && !known ? await lookUpRepo(env, repo) : null;
+    if (looked?.parent) {
+      const [owner, name] = looked.parent.split("/");
+      note = notForMission(owner, name) || `That's your fork. Give the original repository: https://github.com/${looked.parent}`;
+      errors.repo = note;
+    }
+    if (Object.keys(errors).length) throw invalidForm(errors, note, MISSION.project);
+    if (!known) {
+      const checks = { repo: "not on the OWASP owner list" };
+      if (looked?.found === false) checks.github = "GitHub doesn't know this repository (private, renamed or a typo?)";
+      if (looked?.found === null) checks.github = "not checked: GitHub didn't answer";
+      return { status: "pending", evidence, checks, message: "We don't recognize that repository as an OWASP project; an organizer will check it." };
+    }
+    if (/^www-/i.test(repo.repo)) {
+      return { status: "accepted", evidence, message: "Good find. That repository holds the project's website page. If the project's code lives elsewhere, use the code repository for mission 10." };
     }
     return { status: "accepted", evidence, message: "Good find. Keep it for mission 10." };
   },
 
   async signal({ env, user, body }) {
-    const flag = text(body.flag).slice(0, 64);
+    const typed = text(body.flag).slice(0, MISSION.signal.fields[0].max);
+    const flag = findFlag(typed);
+    // A format slip isn't a wrong answer: it doesn't count toward the limit.
+    if (!flag) throw new Invalid(FLAG_FORMAT, { flag: FLAG_FORMAT });
     if (sameFlag(flag, await signalFlag(env, user.id))) return { status: "accepted", message: "Signal received." };
-    return { status: "wrong", evidence: { flag }, message: "That isn't your signal. Make sure you're signed in when you open the signal page." };
+    if (/^MZ\{(gallery|practice)-/i.test(flag)) {
+      return { status: "wrong", evidence: { flag: typed }, message: "That's a Pixel Vault flag, for mission 06. This mission needs the flag from the signal page." };
+    }
+    return { status: "wrong", evidence: { flag: typed }, message: "That isn't your signal. Every agent gets a different flag, so copy it from the signal page while you're signed in as yourself." };
   },
 
   async lab({ env, user, body }) {
-    const evidence = readFields(MISSION.lab, body);
-    if (/practice/i.test(evidence.flag)) {
+    const { values: evidence, errors } = collectFields(MISSION.lab, body);
+    const flag = errors.flag ? null : findFlag(evidence.flag);
+    if (!errors.flag && !flag) errors.flag = FLAG_FORMAT;
+    if (Object.keys(errors).length) throw invalidForm(errors, FLAG_FORMAT, MISSION.lab);
+    if (/practice/i.test(flag)) {
       return { status: "wrong", evidence, message: "That's the practice flag. Open Pixel Vault from this page so your own flag shows." };
     }
     // Without LAB_SECRET nobody can get a real flag, so there's nothing to review.
     if (!labConfigured(env)) throw new Invalid("Pixel Vault isn't open yet. Ask a volunteer.");
-    if (!sameFlag(evidence.flag, await labFlag(env, user.id))) return { status: "wrong", evidence, message: "That isn't your lab flag." };
+    if (!sameFlag(flag, await labFlag(env, user.id))) {
+      if (/^MZ\{signal-/i.test(flag)) return { status: "wrong", evidence, message: "That's your signal flag, for mission 05. This mission needs the flag from Pixel Vault." };
+      return { status: "wrong", evidence, message: "That isn't your lab flag. Open Pixel Vault from this page so your own flag shows, then copy it again." };
+    }
     if (explainsServerSideAuthz(evidence.explanation)) return { status: "accepted", evidence, message: "Flag and explanation accepted." };
     return { status: "pending", evidence, checks: { flag: "correct" }, message: "Your flag is right. A volunteer will read your explanation." };
   },
 
   async slack({ body }) {
     const evidence = readFields(MISSION.slack, body);
-    if (evidence.permalink && !/^https:\/\/[a-z0-9-]+\.slack\.com\//i.test(evidence.permalink)) {
-      throw new Invalid("Check the highlighted fields.", { permalink: "Paste a Slack message link (https://….slack.com/…), or leave it empty." });
+    // A message's own link (⋮ → Copy link), not the channel's address in the web app.
+    if (evidence.permalink && !/^https:\/\/[a-z0-9-]+\.slack\.com\/archives\/[A-Z0-9]+\/p\d+/i.test(evidence.permalink)) {
+      throw new Invalid("Check the highlighted fields.", { permalink: "That isn't a message link. In Slack, open your message's ⋮ menu and choose Copy link, or leave this empty." });
     }
     return { status: "pending", evidence, message: "Waiting for an organizer to find your introduction." };
   },
@@ -126,7 +204,7 @@ export const GRADERS = {
       gh = await githubUser(env, login);
     } catch (e) {
       if (!(e instanceof GitHubUnavailable)) throw e;
-      return { status: "pending", evidence: { login, code }, checks: { github: e.message }, message: "GitHub didn't answer. An organizer will check your bio." };
+      return { status: "pending", evidence: { login, code, profile: `https://github.com/${login}` }, checks: { github: e.message }, message: "GitHub didn't answer. An organizer will check your bio." };
     }
     if (!gh) return { status: "wrong", evidence: { login }, message: `There's no GitHub user called ${login}.` };
     if (!String(gh.bio || "").toLowerCase().includes(code)) {
@@ -154,8 +232,10 @@ export const GRADERS = {
       return { status: "pending", evidence: fields, checks: { mentor: true }, message: "A mentor will reach out. Come back with your pull request link when it's open." };
     }
     const pr = parsePrUrl(fields.url);
+    const offHub = pr ? null : notForMissionUrl(fields.url);
+    if (offHub) throw new Invalid(offHub, { url: offHub });
     if (!pr) throw new Invalid("Check the highlighted fields.", { url: "Use the pull request's address, like https://github.com/OWASP/ASVS/pull/123." });
-    const notOwasp = NOT_OWASP_OWNERS[pr.owner.toLowerCase()];
+    const notOwasp = notForMission(pr.owner, pr.repo);
     if (notOwasp) throw new Invalid(notOwasp, { url: notOwasp });
     if (!fields.summary || fields.summary.length < 20) throw new Invalid("Check the highlighted fields.", { summary: "Tell us what you changed and why (at least 20 characters)." });
     const evidence = { ...fields, url: pr.url };
@@ -178,7 +258,7 @@ export const GRADERS = {
       const who = participant.github_login ? `must be @${participant.github_login}` : "no GitHub account linked";
       return {
         status: "pending", evidence,
-        checks: { ...checks, github: e.message, author: `NOT CHECKED: ${who}`, created_at: `NOT CHECKED: must be opened on or after ${new Date(since * 1000).toISOString()}`, repo: `${pr.owner}/${pr.repo}` },
+        checks: { ...checks, github: e.message, author: `NOT CHECKED: ${who}`, created_at: `NOT CHECKED: must be opened on or after ${mcallenTime(since)}`, repo: `${pr.owner}/${pr.repo}` },
         message: "GitHub didn't answer, so an organizer will check your pull request by hand.",
       };
     }

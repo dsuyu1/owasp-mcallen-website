@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Darker+Grotesque:wght@500;600;700&family=Inter:wght@300;400;500;600&family=Manrope:wght@200;300;400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="stylesheet" href="/css/styles.css?v=f18f290006" />
 </head>
 <body class="page-ctf page-ctf-admin">
   <!-- ============ EVENT BANNER (js/event.js keeps the text current) ============ -->
@@ -21,7 +21,7 @@
     <span class="evbar__cta">Agenda <span aria-hidden="true">→</span></span>
   </a>
   <!-- Runs right away so the banner shows the right text (or hides) before first paint. -->
-  <script src="/js/event.js"></script>
+  <script src="/js/event.js?v=c2ddd6f688"></script>
   <!-- ============ NAV ============ -->
   <header class="nav">
     <div class="container nav__inner">
@@ -54,14 +54,28 @@
         <div>
           <h1 id="mz-admin-title" class="mz-h1">Organizer desk</h1>
         </div>
-        <div class="mz-admin__tools">
+        <!-- Shown once the desk knows you're an organizer (js/ctf-admin.js). -->
+        <div class="mz-admin__tools" data-mz-tools hidden>
           <button type="button" class="btn btn--outline mz-btn mz-btn--sm" data-mz-refresh>Refresh</button>
           <a class="btn btn--outline mz-btn mz-btn--sm" href="/api/ctf/admin/export" data-mz-export>Export CSV</a>
           <a class="btn btn--outline mz-btn mz-btn--sm" href="/ctf/leaderboard/" target="_blank" rel="noopener">Leaderboard ↗</a>
         </div>
       </div>
       <div class="notice" data-notice role="status"></div>
-      <p class="mz-sub" data-mz-gate hidden></p>
+      <div class="mz-gate" data-mz-gate hidden></div>
+
+      <!-- Jump links, kept at the top of the screen while you scroll. -->
+      <nav class="mz-desknav" data-mz-desknav aria-label="Desk sections" hidden>
+        <span class="mz-desknav__phase" data-mz-nav-phase></span>
+        <a href="#mz-checkins">Check-ins</a>
+        <a href="#mz-event">Event</a>
+        <a href="#mz-codes">Codes</a>
+        <a href="#mz-queue">Queue <span data-mz-nav-queue></span></a>
+        <a href="#mz-standings">Standings</a>
+        <a href="#mz-audit">Audit</a>
+      </nav>
+      <!-- The stored event settings, whatever the Event form below shows. -->
+      <p class="mz-status" data-mz-status hidden></p>
 
       <div class="mz-admin__grid" data-mz-admin hidden>
         <!-- Kickoff check-ins from /agenda/ (js/checkin-admin.js, /api/checkin/admin) -->
@@ -79,7 +93,7 @@
           </div>
         </div>
 
-        <div class="mz-card">
+        <div class="mz-card" id="mz-event">
           <h2 class="mz-h3">Event</h2>
           <form class="mz-form" data-mz-event-form>
             <fieldset class="field">
@@ -105,7 +119,7 @@
           <p class="mz-small" data-mz-config></p>
         </div>
 
-        <div class="mz-card">
+        <div class="mz-card mz-card--codes" id="mz-codes">
           <h2 class="mz-h3">Handler codes (mission 08)</h2>
           <form class="mz-form mz-inline" data-mz-code-form>
             <div class="field">
@@ -118,6 +132,12 @@
             </div>
           </form>
           <p class="mz-small" data-mz-code-result role="status"></p>
+          <!-- Agents who pressed "I sent it". The handler approves them with the code from Slack. -->
+          <details class="mz-waiting" data-mz-handler-wait hidden>
+            <summary>Waiting for the handler <span data-mz-handler-count></span></summary>
+            <p class="mz-small">They pressed “I sent it”. Approve each one with the code from their Slack message.</p>
+            <ul class="mz-waiting__list" data-mz-handler-list></ul>
+          </details>
           <h2 class="mz-h3 mz-mt">Post to Discord</h2>
           <div class="mz-inline__btns">
             <button type="button" class="btn btn--outline mz-btn mz-btn--sm" data-mz-post="event">Post event top 10</button>
@@ -126,29 +146,45 @@
           <p class="mz-small" data-mz-counts></p>
         </div>
 
-        <div class="mz-card mz-card--wide">
-          <h2 class="mz-h3">Waiting for review <span class="mz-count" data-mz-queue-count></span></h2>
+        <div class="mz-card mz-card--wide" id="mz-queue">
+          <div class="mz-queue__head">
+            <h2 class="mz-h3">Waiting for review <span class="mz-count" data-mz-queue-count></span></h2>
+            <button type="button" class="btn btn--outline mz-btn mz-btn--sm mz-tidy is-off" data-mz-tidy disabled aria-hidden="true">Clear reviewed cards</button>
+          </div>
+          <p class="mz-small">Cards stay where they are while you read. One someone else reviewed turns grey; Refresh clears it. New ones join at the end.</p>
           <div data-mz-queue></div>
         </div>
 
-        <div class="mz-card mz-card--wide">
+        <div class="mz-card mz-card--wide" id="mz-mentoring" data-mz-mentoring-card hidden>
+          <h2 class="mz-h3">Mentoring <span class="mz-count" data-mz-mentoring-count></span></h2>
+          <p class="mz-small">Mission 10: a mentor was contacted and the agent hasn’t sent a pull request yet.</p>
+          <ul class="mz-waiting__list" data-mz-mentoring></ul>
+        </div>
+
+        <div class="mz-card mz-card--wide" id="mz-standings">
           <h2 class="mz-h3">Standings</h2>
-          <div class="mz-tabs" role="group" aria-label="Which points">
+          <form class="mz-find" data-mz-find-form role="search">
+            <label class="sr-only" for="mz-find">Find an agent</label>
+            <input id="mz-find" type="search" placeholder="Find an agent: alias or Discord name" autocomplete="off" spellcheck="false" data-mz-find />
+            <ul class="mz-find__results" data-mz-find-results></ul>
+          </form>
+          <div class="mz-person" data-mz-person hidden></div>
+          <div class="mz-tabs mz-mt-sm" role="group" aria-label="Which points">
             <button type="button" class="mz-tab" data-admin-scope="event" aria-pressed="true">Event</button>
             <button type="button" class="mz-tab" data-admin-scope="all" aria-pressed="false">All verified</button>
           </div>
-          <div class="mz-board__table">
+          <div class="mz-board__table mz-desk-table">
             <table>
-              <thead><tr><th scope="col">#</th><th scope="col">Alias</th><th scope="col">Points</th><th scope="col">Missions</th><th scope="col">Pending</th><th scope="col"></th></tr></thead>
+              <thead><tr><th scope="col">#</th><th scope="col">Agent <span class="mz-th-hint">(tap for history)</span></th><th scope="col">Points</th><th scope="col">Missions</th><th scope="col" class="mz-col-pending">Pending</th></tr></thead>
               <tbody data-mz-admin-rows></tbody>
             </table>
           </div>
-          <div class="mz-person" data-mz-person hidden></div>
         </div>
 
-        <div class="mz-card mz-card--wide">
+        <div class="mz-card mz-card--wide" id="mz-audit">
           <h2 class="mz-h3">Audit log</h2>
           <ol class="mz-audit" data-mz-audit></ol>
+          <button type="button" class="btn btn--outline mz-btn mz-btn--sm mz-mt-sm" data-mz-audit-more hidden>Show older entries</button>
         </div>
       </div>
     </section>
@@ -190,9 +226,9 @@
     </div>
   </footer>
 
-  <script src="/js/main.js"></script>
-  <script src="/js/auth.js"></script>
-  <script src="/js/ctf-admin.js"></script>
-  <script src="/js/checkin-admin.js"></script>
+  <script src="/js/main.js?v=13959ef5b1"></script>
+  <script src="/js/auth.js?v=a6b7c3a115"></script>
+  <script src="/js/ctf-admin.js?v=00f4d6d2f6"></script>
+  <script src="/js/checkin-admin.js?v=f90f8ca2ce"></script>
 </body>
 </html>

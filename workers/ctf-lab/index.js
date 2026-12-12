@@ -107,7 +107,7 @@ const json = (data, status = 200) => respond(JSON.stringify(data), status, "appl
 function page(title, body, s, status = 200) {
   const mode = s?.practice
     ? `<p class="mode mode--practice">Practice mode: flags found here don't score. ${s.expired ? "Your lab link expired. " : ""}Open the lab from your <a href="${escapeHtml(PORTAL)}">Mission Zero dashboard</a> to score.</p>`
-    : s ? `<p class="mode">Signed in as <strong>${escapeHtml(s.name)}</strong></p>` : "";
+    : s ? `<p class="mode">Signed in as <strong>${escapeHtml(s.name)}</strong> · <a href="${escapeHtml(PORTAL.split("#")[0])}#mission-lab">Back to Mission Zero to submit your flag</a></p>` : "";
   return respond(`<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${escapeHtml(title)} · Pixel Vault</title><link rel="stylesheet" href="/style.css"></head>

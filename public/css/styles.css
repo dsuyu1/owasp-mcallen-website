@@ -1490,12 +1490,80 @@ tr[data-top="3"] .mz-rank { color: #a0522d; }
 .mz-person h4 { margin-top: 16px; font-weight: 600; }
 .mz-audit { display: grid; gap: 6px; margin-top: 12px; padding-left: 0; list-style: none; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
 
+/* ---- Organizer desk: jump links, status, queue stubs, standings, history (js/ctf-admin.js) ---- */
+.mz-gate { margin-top: 16px; }
+.mz-gate .mz-gate__btn { margin-top: 14px; }
+.mz-desknav {
+  position: sticky; top: var(--nav-h); z-index: 40;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 2px 16px;
+  margin-top: 20px; padding: 8px 16px; border-radius: 14px; background: var(--white);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .08); font-size: 15px;
+}
+.mz-desknav a { padding: 6px 2px; color: var(--blue); font-weight: 500; white-space: nowrap; }
+.mz-desknav a:hover { text-decoration: underline; }
+.mz-desknav__phase, .mz-status { background: var(--card-3); color: var(--black); }
+.mz-desknav__phase { padding: 2px 10px; border-radius: 20px; font-family: var(--font-alt); font-size: 12px; font-weight: 600; letter-spacing: .04em; }
+.mz-status { margin-top: 12px; padding: 10px 16px; border-radius: 12px; font-size: 15px; font-weight: 600; line-height: 1.4; }
+.mz-desknav__phase[data-phase="live"], .mz-status[data-phase="live"] { background: #e3f6e8; color: #17703d; }
+.mz-desknav__phase[data-phase="followup"], .mz-status[data-phase="followup"] { background: var(--card-2); }
+.mz-desknav__phase[data-phase="closed"], .mz-status[data-phase="closed"] { background: #fde4dc; color: #9a3412; }
+.mz-admin .mz-card, .mz-admin .mz-person { scroll-margin-top: 64px; }
+.mz-mt-sm { margin-top: 14px; }
+.mz-queue__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.mz-queue__head .mz-tidy.is-off { visibility: hidden; }
+.mz-review.is-stub { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; background: #eef1f5; color: #4b5560; }
+.mz-review__gone { font-weight: 600; }
+.mz-waiting { margin-top: 16px; }
+.mz-waiting summary { cursor: pointer; font-weight: 600; font-size: 16px; }
+.mz-waiting__list { display: grid; gap: 8px; margin-top: 12px; padding: 0; list-style: none; font-size: 15px; line-height: 1.45; }
+.mz-waiting__list > li { padding: 10px 14px; border-radius: 10px; background: var(--bg); overflow-wrap: anywhere; }
+.mz-waiting__note { display: block; margin-top: 2px; font-size: 14px; color: #4b5560; }
+.mz-find { margin-top: 16px; }
+.mz-find input {
+  width: 100%; padding: 12px 14px; border: 1px solid #8a949c; border-radius: 10px;
+  background: var(--white); color: var(--black); font: inherit; font-size: 16px; line-height: 1.5;
+}
+.mz-find input:focus-visible { outline: 3px solid rgba(0, 53, 149, .35); border-color: var(--blue); }
+.mz-find__results { display: grid; gap: 4px; margin-top: 6px; padding: 0; list-style: none; }
+.mz-find__results:empty { display: none; }
+.mz-find__hit { width: 100%; min-height: 44px; padding: 10px 14px; border: 0; border-radius: 10px; background: var(--bg); color: var(--black); font: inherit; font-size: 15px; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.mz-find__hit:hover, .mz-find__hit:focus-visible { background: var(--card-3); }
+.mz-admin .mz-desk-table td { vertical-align: middle; }
+.mz-who { display: block; width: 100%; min-height: 44px; padding: 4px 0; border: 0; background: none; color: var(--blue); font: inherit; text-align: left; cursor: pointer; }
+.mz-who__alias { display: block; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.mz-who__sub { display: block; font-size: 13px; font-weight: 400; color: #4b5560; overflow-wrap: anywhere; }
+.mz-th-hint { font-weight: 400; letter-spacing: 0; text-transform: none; }
+.mz-person__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.mz-mini { min-height: 36px; padding: 6px 14px; border: 1px solid #8a949c; border-radius: 20px; background: var(--white); color: var(--black); font: inherit; font-size: 14px; cursor: pointer; }
+.mz-mini:hover { border-color: var(--black); }
+.mz-typed { display: block; margin-top: 2px; font-size: 14px; color: #3d4750; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* One column: the handler's code box comes first, right under the status line. */
+@media (max-width: 1100px) {
+  .mz-admin__grid > .mz-card--codes { order: -1; }
+}
+/* Phones: the site bar scrolls away on the desk, so the jump links can sit at the
+   very top (html's scroll-padding still leaves room for them). */
+@media (max-width: 600px) {
+  .page-ctf-admin .nav { position: relative; }
+  .mz-desknav { top: 0; gap: 0 12px; padding: 6px 12px; font-size: 14px; }
+  .mz-desknav a { padding: 5px 0; }
+  .mz-admin .mz-card, .mz-admin .mz-person { scroll-margin-top: 4px; }
+  .mz-admin .mz-desk-table table { font-size: 15px; }
+  .mz-admin .mz-desk-table th, .mz-admin .mz-desk-table td { padding: 10px 8px; }
+  .mz-admin .mz-col-pending, .mz-th-hint { display: none; }
+  .mz-person { padding: 16px; }
+}
+/* ---- end Organizer desk ---- */
+
 /* Signal page (mission 05) */
 .signal { max-width: 720px; margin: 0 auto; padding: 120px 24px; text-align: center; display: grid; gap: 20px; }
 .signal h1 { font-family: var(--font-display); font-weight: 600; font-size: 56px; line-height: 1; }
 .signal p { font-size: 18px; line-height: 1.55; }
 .signal__hint { color: #4b5560; font-size: 15px !important; }
 .signal .btn { justify-self: center; }
+/* ---- grading group: signal page source link for phones (functions/ctf/signal/index.js) ---- */
+.signal__hint a { color: var(--blue); font-weight: 500; border-bottom: 1px solid currentColor; white-space: nowrap; }
+/* ---- end grading group ---- */
 .btn--ghost { padding: 12px 24px; border: 1px solid var(--black); border-radius: 40px; }
 
 @media (max-width: 1100px) {
@@ -1520,6 +1588,58 @@ tr[data-top="3"] .mz-rank { color: #a0522d; }
   .mz-evidence { grid-template-columns: minmax(0, 1fr); }
 }
 .mz-board .section-title, .mz-admin .section-title { text-align: left; }
+
+/* ---- Mission Zero student pages (js/ctf.js, js/ctf-board.js: /ctf/, /ctf/leaderboard/) ---- */
+/* Dashboard: the line shown at 10 of 10. */
+.mz-finish { grid-column: 1 / -1; font-size: 17px; font-weight: 600; line-height: 1.45; color: var(--yellow); }
+/* Mission cards: long labels and inputs stay inside the card, even on a 320px phone. */
+.mz-mission .mz-fieldset, .mz-mission .field { grid-template-columns: minmax(0, 1fr); }
+.mz-mission .field > label, .mz-mission .field > legend { overflow-wrap: anywhere; }
+.mz-mission .field input, .mz-mission .field textarea { max-width: 100%; min-width: 0; }
+/* Schedule: label | text, so a second line lines up with the first instead of wrapping under the label. */
+.mz-schedule li { display: grid; grid-template-columns: 92px minmax(0, 1fr); column-gap: 12px; align-items: baseline; }
+.mz-schedule li > span { min-width: 0; }
+@media (max-width: 400px) { .mz-schedule li { grid-template-columns: 76px minmax(0, 1fr); column-gap: 10px; } }
+
+/* Leaderboard: aliases wrap at spaces (mid-word only if one word is wider than the column); the tag never splits. */
+.mz-alias { word-break: normal; overflow-wrap: anywhere; }
+.mz-tag { display: inline-block; white-space: nowrap; }
+.mz-meta-inline { display: none; }
+.mz-board__titles { display: grid; gap: 8px; }
+.mz-board__cta { font-size: 18px; line-height: 1.3; }
+.mz-board__cta strong { font-weight: 600; color: var(--blue); }
+.mz-board__tools { justify-content: flex-end; }
+.mz-board__updated { flex-basis: 100%; margin: 0; font-size: 13px; color: #4b5560; text-align: right; }
+.mz-board__updated:empty { display: none; }
+.mz-board__tie { margin-top: 4px; }
+@media (min-width: 1600px) { .mz-board .mz-board__table th { font-size: 14px; } }
+/* Phones: three columns. Missions and pending move to a line under the alias.
+   (.mz-board is the public board only; the organizer desk's tables are left alone.) */
+@media (max-width: 480px) {
+  .mz-board .mz-board__table th:nth-child(4), .mz-board .mz-board__table th:nth-child(5),
+  .mz-board .mz-board__table td:nth-child(4), .mz-board .mz-board__table td:nth-child(5) { display: none; }
+  .mz-board .mz-board__table table { font-size: 15px; }
+  .mz-board .mz-board__table th, .mz-board .mz-board__table td { padding: 12px 8px; }
+  .mz-board .mz-board__table th:first-child, .mz-board .mz-board__table td:first-child { padding: 12px 4px 12px 12px; }
+  .mz-board .mz-board__table th:nth-child(3), .mz-board .mz-board__table td:nth-child(3) { padding-right: 12px; }
+  .mz-board .mz-rank { width: 30px; font-size: 22px; }
+  .mz-meta-inline { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: #4b5560; }
+  .mz-board__tools { justify-content: flex-start; }
+  .mz-board__updated { text-align: left; }
+}
+/* Full screen on the projector: the header (with "Play at" and "Updated") stays put
+   and the standings scroll inside their box (js/ctf-board.js). */
+.mz-board:fullscreen { display: flex; flex-direction: column; height: 100vh; padding: 28px 4vw 20px; overflow: hidden; }
+.mz-board:fullscreen .mz-board__head { flex: none; align-items: center; }
+.mz-board:fullscreen .mz-board__cta { font-size: 44px; font-weight: 500; }
+.mz-board:fullscreen .mz-board__updated, .mz-board:fullscreen [data-mz-scope-note],
+.mz-board:fullscreen .mz-board__tie, .mz-board:fullscreen .mz-board__foot { font-size: 18px; }
+.mz-board:fullscreen .mz-board__table { flex: 1 1 auto; min-height: 0; overflow: hidden; scroll-behavior: auto; }
+.mz-board:fullscreen .mz-board__table th { position: sticky; top: 0; z-index: 1; background: var(--white); font-size: 20px; border-bottom: 0; box-shadow: inset 0 -1px 0 #e3e8ee; }
+.mz-board:fullscreen .mz-pending { font-size: 20px; }
+.mz-board:fullscreen .mz-rank { font-size: 34px; }
+.mz-board:fullscreen .mz-tag { font-size: 15px; vertical-align: 4px; }
+/* ---- end Mission Zero student pages ---- */
 /* The CTF pages add a sixth nav item. */
 @media (min-width: 941px) {
   .page-ctf .nav__menu { gap: 20px; }

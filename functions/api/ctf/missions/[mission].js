@@ -43,7 +43,7 @@ export async function onRequestPost({ request, env, params, waitUntil }) {
   const attempt = await reserveAttempt(env, user.id, mission.id, { duringEvent, perMinute, pendingIsMiss: mission.id === "stc" });
   if (!attempt) {
     if ((await recentTries(env, user.id)) >= perMinute) return error(429, "slow_down", "Too many tries. Wait a minute.");
-    return error(429, "slow_down", "Too many wrong answers. Take a few minutes and check the hints.");
+    return error(429, "slow_down", "Too many wrong answers. Take a few minutes. Stuck? Ask in #ctf-help on Discord or find a volunteer.");
   }
 
   let verdict;

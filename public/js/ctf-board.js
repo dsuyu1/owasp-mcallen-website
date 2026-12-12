@@ -39,6 +39,11 @@
           b.textContent = "bonus";
           who.append(" ", b);
         }
+        // Phones hide the Missions and pending columns and show this line under the alias instead.
+        const meta = document.createElement("span");
+        meta.className = "mz-meta-inline";
+        meta.textContent = `${r.done}/${r.of}\u00a0missions${r.pending ? ` · ${r.pending}\u00a0pending` : ""}`;
+        who.append(meta);
         tr.append(cell(String(r.rank), "mz-rank"), who, cell(r.points.toLocaleString(), "mz-num"), cell(`${r.done}/${r.of}`, "mz-num"),
           cell(r.pending ? `${r.pending} pending` : "", "mz-pending"));
         return tr;
@@ -75,13 +80,57 @@
   }
   for (const b of document.querySelectorAll("[data-scope]")) b.addEventListener("click", () => setScope(b.dataset.scope));
 
+  // Full screen on the projector: the standings scroll slowly down, wait at the
+  // bottom, and start again from the top, so every agent sees their row. With
+  // reduced motion they turn one page at a time instead.
+  const box = $(".mz-board__table");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const SPEED = 40; // pixels a second
+  const PAUSE_TOP = 6000, PAUSE_END = 4000, PAGE_MS = 10000;
+  let raf = 0, pager = 0;
+  function stopScroll() {
+    cancelAnimationFrame(raf);
+    clearInterval(pager);
+    raf = pager = 0;
+    box.scrollTop = 0;
+  }
+  function startScroll() {
+    stopScroll();
+    if (reduce.matches) {
+      pager = setInterval(() => {
+        const max = box.scrollHeight - box.clientHeight;
+        const head = box.querySelector("thead")?.offsetHeight || 0;
+        box.scrollTop = box.scrollTop >= max - 1 ? 0 : Math.min(max, box.scrollTop + box.clientHeight - head);
+      }, PAGE_MS);
+      return;
+    }
+    let pos = 0, last = 0, wait = performance.now() + PAUSE_TOP;
+    const step = (t) => {
+      raf = requestAnimationFrame(step);
+      const dt = last ? Math.min(t - last, 100) : 0;
+      last = t;
+      const max = box.scrollHeight - box.clientHeight;
+      if (max <= 0) { pos = 0; box.scrollTop = 0; return; }
+      if (t < wait) return;
+      if (pos >= max) { pos = 0; box.scrollTop = 0; wait = t + PAUSE_TOP; return; }
+      pos = Math.min(max, pos + (SPEED * dt) / 1000);
+      box.scrollTop = pos;
+      if (pos >= max) wait = t + PAUSE_END;
+    };
+    raf = requestAnimationFrame(step);
+  }
+
   const full = $("[data-mz-full]");
   if (!document.fullscreenEnabled) full.hidden = true;
   full.addEventListener("click", () => {
     if (document.fullscreenElement) document.exitFullscreen();
     else $("[data-mz-board]").requestFullscreen?.();
   });
-  document.addEventListener("fullscreenchange", () => { full.textContent = document.fullscreenElement ? "Exit full screen" : "Full screen"; });
+  document.addEventListener("fullscreenchange", () => {
+    full.textContent = document.fullscreenElement ? "Exit full screen" : "Full screen";
+    if (document.fullscreenElement) startScroll(); else stopScroll();
+  });
+  reduce.addEventListener?.("change", () => { if (document.fullscreenElement) startScroll(); });
 
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") tick(); });
   setScope(scope);

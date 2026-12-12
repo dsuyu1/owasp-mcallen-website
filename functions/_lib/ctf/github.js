@@ -17,7 +17,8 @@ async function gh(env, path) {
   if (env.GITHUB_TOKEN) headers.Authorization = `Bearer ${env.GITHUB_TOKEN}`;
   let res;
   try {
-    res = await fetch(api(env) + path, { headers });
+    // A GitHub that hangs counts as down, so a submission never waits forever.
+    res = await fetch(api(env) + path, { headers, signal: AbortSignal.timeout(8000) });
   } catch (e) {
     throw new GitHubUnavailable(e.message);
   }
@@ -45,6 +46,10 @@ export function parsePrUrl(value) {
 
 export const pullRequest = (env, { owner, repo, number }) =>
   gh(env, `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/pulls/${number}`);
+
+// A repository's details (fork, parent...), or null if GitHub doesn't know it.
+export const repository = (env, { owner, repo }) =>
+  gh(env, `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`);
 
 // https://github.com/<owner>/<repo>[/...]
 export function parseRepoUrl(value) {

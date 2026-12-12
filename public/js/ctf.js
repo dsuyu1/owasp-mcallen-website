@@ -14,6 +14,7 @@
   let settingsDirty = false; // unsaved changes in the settings form survive refreshes
   let settingsShown = null; // what the settings form was filled from
   let scrolled = false; // the page jumps to #mission-… once, on the first render
+  const justSent = new Set(); // missions this tab just scored: their toast is already shown
 
   const el = (tag, attrs = {}, ...children) => {
     const node = document.createElement(tag);
@@ -42,6 +43,18 @@
     closed: "Mission Zero has ended. Thanks for playing!",
   };
   const accepting = () => state && (state.event.phase === "live" || state.event.phase === "followup" || state.admin);
+  const beforeHunt = () => state && state.event.phase === "registration" && !state.admin;
+  const OPENS = "Opens when the hunt starts.";
+  // "Mission 08", "Missions 02 and 08", "Mission 08 and the bonus"
+  const names = (list) => {
+    const main = list.filter((m) => !m.bonus).map((m) => m.n);
+    if (!main.length) return "The bonus mission";
+    const bonus = list.some((m) => m.bonus);
+    if (main.length > 3) return `${main.length} missions${bonus ? " and the bonus" : ""}`;
+    const items = bonus ? [...main, "the bonus"] : main;
+    const joined = items.length > 1 ? `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}` : items[0];
+    return `${main.length > 1 ? "Missions" : "Mission"} ${joined}`;
+  };
 
   // ---- Loading -----------------------------------------------------------------
   async function load() {
@@ -50,9 +63,12 @@
     return res.json();
   }
 
-  async function refresh() {
+  // `lead` is the toast for something this tab just did; news from the refresh
+  // (the hunt going live, an organizer's review) is added to it.
+  async function refresh(lead) {
     try {
       const next = await load();
+      const prev = state;
       // Rebuild only when the missions shown change (joining, or organizer access);
       // phase changes just update each card, so typed answers stay.
       const rebuild = !state || Boolean(state.participant) !== Boolean(next.participant) || state.admin !== next.admin;
@@ -60,9 +76,28 @@
       renderTop();
       if (rebuild) renderMissions();
       else for (const m of state.missions) updateCard(m);
+      const news = prev?.participant && next.participant ? changes(prev, next) : { text: [] };
+      if (news.text.length) notify([lead?.[0], ...news.text].filter(Boolean).join(" "), news.warn && !lead ? "warn" : "ok");
     } catch {
       if (!state) $("[data-mz-phase]").textContent = "Mission Zero isn’t available in this preview.";
     }
+  }
+
+  // What changed between two loads that the participant didn't do in this tab.
+  function changes(prev, next) {
+    const before = new Map(prev.missions.map((m) => [m.id, m.status]));
+    const moved = (from, to) => next.missions.filter((m) => before.has(m.id) && (from ? before.get(m.id) === from : before.get(m.id) !== to) && m.status === to);
+    const verified = moved(null, "done").filter((m) => !justSent.has(m.id));
+    for (const m of next.missions) if (m.status === "done") justSent.delete(m.id);
+    const opened = moved("locked", "open");
+    const turnedDown = moved("pending", "rejected");
+    const out = [];
+    if (prev.event.phase !== "live" && next.event.phase === "live") out.push("The hunt is on. Scoring is open.");
+    if (verified.length) out.push(`${names(verified)} verified.`);
+    if (opened.length) out.push(`${names(opened)} ${opened.length > 1 ? "are" : "is"} open now.`);
+    if (turnedDown.length) out.push(`${names(turnedDown)} ${turnedDown.length > 1 ? "need" : "needs"} another look. The note on the card says why.`);
+    if (prev.participant.done < next.count && next.participant.done >= next.count) out.push("That’s all ten missions. Congratulations, agent.");
+    return { text: out, warn: turnedDown.length > 0 && out.length === 1 };
   }
 
   // ---- Header, join form and score --------------------------------------------
@@ -82,8 +117,18 @@
     $("[data-mz-rankmode]").textContent = participant.onLeaderboard
       ? "You’re on the leaderboard."
       : "You’re playing unranked: your alias isn’t on the leaderboard.";
-    $("[data-mz-points]").textContent = participant.points.toLocaleString();
+    // Past 1,000 the bonus shows on its own: "1,000 + 50 bonus", not "1,050 / 1,000".
+    const bonus = state.missions.filter((m) => m.bonus && m.status === "done").reduce((s, m) => s + m.points, 0);
+    const over = participant.points > state.total && bonus > 0;
+    $("[data-mz-points]").textContent = (over ? participant.points - bonus : participant.points).toLocaleString();
+    $("[data-mz-points-of]").textContent = over ? ` + ${bonus.toLocaleString()} bonus` : ` / ${state.total.toLocaleString()}`;
     $("[data-mz-done]").textContent = participant.done;
+    const finish = $("[data-mz-finish]");
+    finish.hidden = participant.done < state.count;
+    if (!finish.hidden) {
+      const stc = state.missions.find((m) => m.bonus);
+      finish.textContent = `You finished all ten missions. Congratulations, agent.${stc && stc.status !== "done" && stc.status !== "off" ? " The bonus mission is still open." : ""}`;
+    }
     $("[data-mz-pending]").textContent = participant.pending;
     $("[data-mz-meter]").style.width = `${Math.min(100, (participant.points / state.total) * 100)}%`;
 
@@ -117,9 +162,13 @@
       }
       if (!created) settingsDirty = false;
       await refresh();
-      if (created) {
+      if (created && accepting()) {
         notify(`Welcome, ${body.alias}. Your first mission is below.`, "ok");
         document.getElementById("mission-discord")?.scrollIntoView({ block: "start" });
+      } else if (created) {
+        // Before the hunt the forms are grey: show the banner that says why.
+        notify(beforeHunt() ? `Welcome, ${body.alias}. Scoring opens when the hunt starts. Read the missions until then.` : `Welcome, ${body.alias}.`, "ok");
+        $("[data-mz-phase]").scrollIntoView({ block: "start" });
       } else {
         notify("Saved.", "ok");
       }
@@ -256,7 +305,8 @@
     badge.hidden = !text;
     const msg = $("[data-msg]", card);
     if (state.participant) {
-      msg.textContent = m.message || "";
+      // Before the hunt every form is grey; each card says why.
+      msg.textContent = m.message || (beforeHunt() && status !== "done" ? OPENS : "");
       msg.dataset.tone = status === "done" ? "ok" : status === "rejected" ? "warn" : "";
     }
     const set = $(".mz-fieldset", card);
@@ -264,6 +314,13 @@
       // Organizers can try paused missions, to test them.
       set.disabled = status === "done" || status === "locked" || (status === "off" && !state.admin) || !accepting();
       $(".mz-mission__form", card).hidden = status === "done";
+      // Turned down after review: put back the flag they sent (once), so only
+      // the explanation needs another try.
+      const flag = $('input[name="flag"]', card);
+      if (m.draft?.flag && flag && entry.drafted !== m.draft.flag && !flag.value && document.activeElement !== flag) {
+        flag.value = m.draft.flag;
+        entry.drafted = m.draft.flag;
+      }
     }
   }
 
@@ -291,6 +348,7 @@
     msg.textContent = "Checking…";
     msg.dataset.tone = "";
     let result = null;
+    let lead = null; // the toast for this result; refresh() adds any news to it
     try {
       const res = await fetch(`/api/ctf/missions/${m.id}`, {
         method: "POST",
@@ -309,8 +367,14 @@
       }
       msg.textContent = result.message;
       msg.dataset.tone = result.status === "accepted" ? "ok" : result.status === "wrong" ? "warn" : "";
-      if (result.status === "accepted") notify(`Mission ${m.n} complete: +${m.points} points.`, "ok");
-      else if (result.status === "pending") notify(`Mission ${m.n} sent. An organizer will review it.`, "info");
+      const what = m.bonus ? "Bonus" : `Mission ${m.n}`;
+      if (result.status === "accepted") {
+        justSent.add(m.id);
+        // Scored earlier (another tab, or an organizer): no new points.
+        const already = result.already === true || result.message === "Already verified.";
+        lead = [already ? `${what} was already verified.` : `${what} complete: +${m.points} points.`, "ok"];
+      } else if (result.status === "pending") lead = [`${what} sent. An organizer will review it.`, "info"];
+      if (lead) notify(...lead);
     } catch {
       msg.textContent = "Couldn’t reach the site. Check your connection and try again.";
       msg.dataset.tone = "warn";
@@ -319,7 +383,7 @@
       inFlight.delete(m.id);
     }
     // Scored or sent for review: points, locks and the badge all change.
-    if (result?.status === "accepted" || result?.status === "pending") await refresh();
+    if (result?.status === "accepted" || result?.status === "pending") await refresh(lead);
     if (hadFocus && !form.querySelector("[aria-invalid]")) {
       // A verified mission's form is hidden: focus its heading. Otherwise back to Submit.
       if ($(".mz-mission__form", cards.get(m.id).el).hidden) $(`#mt-${m.id}`)?.focus();

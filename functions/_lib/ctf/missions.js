@@ -20,18 +20,41 @@ export const PHASES = [
 export const DISCORD_INVITE = "https://discord.gg/aNey2x23Vs";
 export const SLACK_INVITE = "https://owasp.org/slack/invite";
 export const CHAPTER_PAGE = "https://owasp.org/chapters/mcallen";
-export const CHAPTER_SLACK = "https://join.slack.com/share/enQtMTIyNjI4MTY2OTA0MjAtOWU0ODIxNDBjZTRlOWE1MzkxYzJkZTA0N2JhNzlhNzFjM2MwODE5YjFiOTYzZmRhZjI5Zjk5YmU3NjlkYjRjMA";
 
 // GitHub owners whose repositories are official OWASP projects (from the OWASP
-// project list, owasp.org/api/public/projects/list). Orgs that also hold
-// non-OWASP repos (DefectDojo, for one) are listed by repo instead. Anything
-// else isn't refused: an organizer checks it.
+// project list, owasp.org/api/public/projects/list, and the project pages).
+// Orgs that also hold non-OWASP repos (DefectDojo, SasanLabs, personal
+// accounts) are listed by repo instead. Anything else isn't refused: an
+// organizer checks it.
 export const OWASP_GITHUB_OWNERS = [
   "owasp", "juice-shop", "webgoat", "cyclonedx", "dependency-check", "dependencytrack", "owaspsamm",
   "coreruleset", "owtf", "owasp-amass", "owasp-modsecurity", "samuraiwtf", "owasp-vwad", "genai-security-project",
+  "owasp-noir", "securecodebox", "owasp-benchmark", "owasp-dep-scan", "find-sec-bugs", "esapi",
 ];
-export const OWASP_GITHUB_REPOS = ["defectdojo/django-defectdojo", "corazawaf/coraza", "denispodgurskii/pentestkit", "radicallyopensecurity/pentext"];
-export const NOT_OWASP_OWNERS = { zaproxy: "ZAP left OWASP in September 2023, so it doesn't count for this mission. Pick an OWASP project." };
+export const OWASP_GITHUB_REPOS = [
+  "defectdojo/django-defectdojo", "corazawaf/coraza", "denispodgurskii/pentestkit", "radicallyopensecurity/pentext",
+  "adeyosemanputra/pygoat", "webpwnized/mutillidae", "wurstbrot/devsecops-maturitymodel", "trendmicro/securecodingdojo",
+  "sasanlabs/vulnerableapp", "sasanlabs/vulnerableapp-facade",
+];
+
+// Projects that can't be used for missions 04 and 10, and why.
+const ZAP_NOTE = "ZAP left OWASP in September 2023, so it doesn't count for this mission. Pick an OWASP project.";
+const BLT_NOTE = "BLT takes pull requests on its own Git server, not GitHub, so it can't be checked for this mission. Pick another project.";
+export const NOT_OWASP_OWNERS = { zaproxy: ZAP_NOTE };
+// GitHub's copy of BLT is a read-only mirror of git.owaspblt.org.
+const NOT_FOR_MISSION_REPOS = { "owasp/blt": BLT_NOTE, "owasp-blt/blt": BLT_NOTE };
+const NOT_FOR_MISSION_HOSTS = { "git.owaspblt.org": BLT_NOTE, "owaspblt.org": BLT_NOTE };
+
+// Why a GitHub repository can't be used, or null if it can.
+export function notForMission(owner, repo) {
+  const o = String(owner).toLowerCase();
+  return NOT_OWASP_OWNERS[o] || NOT_FOR_MISSION_REPOS[`${o}/${String(repo).toLowerCase()}`] || null;
+}
+
+// The same for a link that isn't on GitHub at all (BLT's own Git server).
+export function notForMissionUrl(value) {
+  try { return NOT_FOR_MISSION_HOSTS[new URL(String(value).trim()).hostname.toLowerCase()] || null; } catch { return null; }
+}
 
 export function owaspRepo(owner, repo) {
   const o = String(owner).toLowerCase();
@@ -53,8 +76,8 @@ export const MISSIONS = [
   {
     id: "chapter", n: "02", phase: "recruitment", points: 100, kind: "form",
     title: "Local operative",
-    task: "Join the McAllen chapter on owasp.org: open the chapter page, press Join Chapter and sign in with a free owasp.org account. No paid membership needed.",
-    criteria: "An organizer confirms you joined. Show them on your phone, or tell us the name you joined with.",
+    task: "Join the McAllen chapter on owasp.org. Open the chapter page and press Join Chapter. Sign in or create a free owasp.org account, then press Join Chapter again. It should say “You're a member of OWASP McAllen”. No paid membership needed.",
+    criteria: "An organizer confirms you joined. Show them that screen on your phone, or tell us the name you joined with.",
     links: [{ label: "OWASP McAllen chapter page", href: CHAPTER_PAGE }],
     fields: [{ name: "joined_as", label: "Name or email username you joined with", max: 80, required: true }],
   },
@@ -90,10 +113,10 @@ export const MISSIONS = [
   {
     id: "signal", n: "05", phase: "appsec", points: 75, kind: "flag",
     title: "Hidden in plain sight",
-    task: "There's a flag on the signal page that you can't see on screen. Look at the page source, or at the response headers in your browser's developer tools. Every agent's flag is different, so sign in first.",
+    task: "There's a flag on the signal page that you can't see on screen. It's in the page's source and in its response headers. On a laptop, use View page source or the Network tab in the developer tools. On Android Chrome, type view-source: before the page's address. On an iPhone, use the source link on the signal page. Every agent's flag is different, so sign in first.",
     criteria: "Your own flag, in the form MZ{…}.",
     links: [{ label: "Open the signal page", href: "/ctf/signal/" }],
-    fields: [{ name: "flag", label: "Flag", max: 64, required: true, placeholder: "MZ{…}" }],
+    fields: [{ name: "flag", label: "Flag", max: 200, required: true, placeholder: "MZ{…}" }],
   },
   {
     id: "lab", n: "06", phase: "appsec", points: 175, kind: "flag",
@@ -102,16 +125,16 @@ export const MISSIONS = [
     criteria: "Your lab flag, plus an explanation of server-side authorization. A volunteer reads explanations that don't clearly cover it.",
     links: [{ label: "Open Pixel Vault (your lab)", href: "/api/ctf/lab" }, { label: "A01:2025 Broken Access Control", href: A01 }],
     fields: [
-      { name: "flag", label: "Flag", max: 64, required: true, placeholder: "MZ{gallery-…}" },
+      { name: "flag", label: "Flag", max: 200, required: true, placeholder: "MZ{gallery-…}" },
       { name: "explanation", label: "What should the server check, and when?", max: 800, required: true, multiline: true, min: 40 },
     ],
   },
   {
     id: "slack", n: "07", phase: "connection", points: 50, kind: "form",
     title: "Global contact",
-    task: "Join the OWASP Slack and introduce yourself in the OWASP McAllen channel, or another channel that welcomes introductions.",
+    task: "Join OWASP Slack, then find the OWASP McAllen chapter channel and introduce yourself there. To find it, search Channels in Slack for “mcallen”, or ask a volunteer for the link.",
     criteria: "An organizer finds your introduction. A link to the message makes that quick (in Slack: ⋮ More actions → Copy link).",
-    links: [{ label: "Join OWASP Slack", href: SLACK_INVITE }, { label: "OWASP McAllen on Slack", href: CHAPTER_SLACK }],
+    links: [{ label: "Join OWASP Slack", href: SLACK_INVITE }],
     fields: [
       { name: "slack_name", label: "Your Slack display name", max: 80, required: true },
       { name: "permalink", label: "Link to your introduction (optional)", max: 300, type: "url" },
@@ -148,7 +171,7 @@ export const MISSIONS = [
       { label: "OWASP project directory", href: "https://owasp.org/projects" },
     ],
     fields: [
-      { name: "url", label: "Pull request link (https://github.com/owner/repo/pull/123)", max: 200, type: "url" },
+      { name: "url", label: "Pull request link", max: 200, type: "url", placeholder: "https://github.com/owner/repo/pull/123" },
       { name: "summary", label: "What did you change, and why is it useful?", max: 800, multiline: true },
       { name: "mentor", label: "I need a mentor to finish this", type: "checkbox" },
     ],
@@ -178,16 +201,32 @@ export function publicMission(m) {
 }
 
 // ---- Free-text answers for the STC bonus ------------------------------------
-const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9+.\s]/g, " ").replace(/\s+/g, " ").trim();
+// Lower case, accents dropped (pequeños → pequenos), and "Security +" read as
+// "security+".
+const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
+  .replace(/[^a-z0-9+.\s]/g, " ").replace(/\s+/g, " ").replace(/ \+/g, "+").trim();
 const has = (text, words) => words.some((w) => text.includes(w));
 
 // From the program page and the 2026-2027 catalog: the Cybersecurity Specialist
 // AAS, the Cybersecurity Specialist Certificate and the Cybersecurity
-// Technician Occupational Skills Award.
-export const STC_DEGREE = ["associate of applied science", "applied science", "aas", "a.a.s", "associate", "cybersecurity specialist", "cyber security specialist", "certificate", "occupational skills award", "cybersecurity technician"];
-// What the Clinic does (free services for local small businesses and
+// Technician Occupational Skills Award. Bare "associate", "applied science" or
+// "certificate" also fit wrong answers (Associate of Arts, Bachelor of Applied
+// Science), so those go to a volunteer.
+export const STC_DEGREE = [
+  "associate of applied science", "associate in applied science", "associates of applied science", "associate s of applied science",
+  "associate degree", "associates degree", "associate s degree", "aas", "a.a.s",
+  "cybersecurity specialist", "cyber security specialist", "cybersecurity technician", "cyber security technician", "occupational skills award",
+  "cybersecurity certificate", "cyber security certificate", "certificate in cybersecurity", "certificate in cyber security",
+  "asociado en ciencias aplicadas", "asociado de ciencias aplicadas",
+];
+// What the Clinic does (free, hands-on services for local small businesses and
 // nonprofits, by student teams). "free" alone doesn't describe it.
-export const STC_CLINIC = ["small business", "nonprofit", "non profit", "under resourced", "local organization", "local business", "public entit", "risk assessment", "penetration", "pen test", "pentest", "vulnerability", "tabletop", "incident response", "awareness training", "student team"];
+export const STC_CLINIC = [
+  "small business", "nonprofit", "non profit", "under resourced", "local organization", "local business", "public entit", "community",
+  "risk assessment", "security assessment", "penetration", "pen test", "pentest", "vulnerability", "tabletop", "incident response",
+  "awareness training", "student team", "hands on", "cybersecurity services", "cyber security services",
+  "pequen", "negocio", "sin fines de lucro", "comunidad", "servicios de ciberseguridad",
+];
 // One entry per certification; any spelling in the list counts for it.
 export const STC_CERTS = {
   "security+": ["security+", "security plus", "sec+", "secplus"],
@@ -208,15 +247,48 @@ export function gradeStc({ degree, clinic, certs }) {
   return { ...result, certsFound, all: result.degree && result.clinic && result.certs };
 }
 
-// Mission 06 explanations that clearly describe a server-side check score at
-// once: a sentence that says the server (or backend) should or must do
-// something, in an answer about who owns the photo or may see it. Anything
-// else, including a description of the attack alone, goes to a volunteer.
-const SERVER = /\b(server|backend|back end)\b/;
-const SHOULD = /\b(should|must|needs? to|has to|have to|ought to|is supposed to|was supposed to)\b/;
-const WHAT = /\b(owner|owners|owns|ownership|belong|belongs|authori[sz]\w*|permission|permissions|access control|allowed to see|allowed to view|has access|have access)\b/;
+// ---- Mission 06 explanations ------------------------------------------------
+// The field asks "What should the server check, and when?", so the server is
+// already the subject. An explanation scores at once when one sentence has an
+// ownership or permission idea and a check idea (English or Spanish), and no
+// sentence proposes a fix the lab calls wrong: hiding links, random or
+// hard-to-guess ids, encryption, or checks in the browser. "Hiding links
+// doesn't replace that check" and "not just hide the links" still pass.
+// Anything else, including a description of the attack alone, goes to a
+// volunteer.
+const plain = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
+  .replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+// "allowed to", not bare "allowed": "only allowed numbers" is input validation.
+const OWNERSHIP = /\b(own|owns|owned|owner|owners|ownership|mine|belong\w*|permission\w*|authori[sz]\w*|allowed to|access control\w*|duen[oa]s?|pertene\w*|propietari\w*|permiso\w*|autoriz\w*)\b/;
+const CHECK = /\b(check\w*|checa\w*|cheque\w*|verif\w*|compar\w*|validat\w*|validar\w*|valida|confirm\w*|enforc\w*|deny|denies|denied|reject\w*|revis\w*|comprob\w*|comprueb\w*|ensur\w*|make sure|makes sure|asegur\w*)\b/;
+// A direct answer to the field's question: "That the user owns the photo, on
+// every request". It has to say when, because "If you change the number you
+// can see photos you don't own" starts the same way and only describes the attack.
+const ANSWER = /^(that (the|a|an|i|you|it|they|only|whoever)|whether|if|si|que)\b/;
+const WHEN = /\b(every|each|before|always|whenever|any time|anytime|request\w*|cada|antes|siempre|solicitud\w*|peticion\w*)\b/;
+// Changing the id is the attack. A sentence about it counts only with a check word.
+const ATTACK = /\b(chang\w*|cambi\w*|modif\w*|edit\w*|swap\w*|tamper\w*|alter|alters|altered|altering)\b/;
+const WRONG_FIX = /\b(hide|hides|hiding|hidden|random\w*|uuids?|guess\w*|unguess\w*|obscur\w*|obfusc\w*|hash\w*|encrypt\w*|javascript|client\w*|front ?end\w*|browser\w*|local ?storage|ocult\w*|escond\w*|aleatori\w*|encript\w*|cifr\w*|navegador\w*)\b/g;
+// Words that, just before a wrong fix, reject it ("not just hide", "don't trust the browser").
+const NEGATION = new Set(["not", "never", "no", "nor", "without", "t", "cannot", "dont", "doesnt", "isnt", "cant", "wont", "shouldnt", "arent", "instead", "rather", "nunca", "sin", "ni", "lugar", "vez"]);
+// Or, after it: "hiding links doesn't replace that check".
+const DISMISSED = /\b(t|not|cannot|dont|doesnt|isnt|arent|wont|cant|never|no) (replace|fix|stop|help|solve|prevent|protect|work|enough|a fix|be trusted|basta|sirve|sirven|reemplaza|es suficiente|son suficientes|arregla|funciona)\b|\b(t|not|never|dont|cannot|cant|no) (trust|confi\w*)\b/;
+
+function proposesWrongFix(sentence) {
+  for (const m of sentence.matchAll(WRONG_FIX)) {
+    const before = sentence.slice(0, m.index).split(" ").filter(Boolean).slice(-3);
+    if (before.some((w) => NEGATION.has(w))) continue;
+    if (DISMISSED.test(sentence.slice(m.index))) continue;
+    return true;
+  }
+  return false;
+}
+
 export function explainsServerSideAuthz(text) {
-  const t = norm(text);
-  if (!WHAT.test(t)) return false;
-  return t.split(/[.!?;]+/).some((sentence) => SERVER.test(sentence) && SHOULD.test(sentence));
+  // Split on sentence ends but not inside "photo.owner" or "/api/photos/1004".
+  const sentences = String(text || "").split(/[.!?;]+(?:\s|$)|\n+/).map(plain).filter(Boolean);
+  if (sentences.some(proposesWrongFix)) return false;
+  // "whether" works like a check word, except in "Whether or not you own it, changing the id opens it".
+  const answersField = (s, i) => !ATTACK.test(s) && (/\bwhether\b/.test(s) || (i === 0 && ANSWER.test(s) && WHEN.test(s)));
+  return sentences.some((s, i) => OWNERSHIP.test(s) && (CHECK.test(s) || answersField(s, i)));
 }

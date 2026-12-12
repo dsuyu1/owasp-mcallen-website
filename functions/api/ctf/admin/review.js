@@ -11,6 +11,12 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const id = Number(body?.id);
   if (!Number.isInteger(id) || !["accept", "reject", "mentor"].includes(body?.decision)) return error(422, "invalid", "Send a submission id and a decision.");
   const note = typeof body.note === "string" ? body.note.trim().slice(0, 300) : "";
+  // Mission 08 is approved by the handler, who has the Slack messages, with the
+  // code from the message (POST /api/ctf/admin/handler), not from the queue.
+  if (body.decision === "accept") {
+    const sub = await env.DB.prepare("SELECT mission FROM ctf_submissions WHERE id = ?").bind(id).first();
+    if (sub?.mission === "handler") return error(409, "use_code", "Approve mission 08 with the code from the agent’s Slack message, in the Handler codes box.");
+  }
   try {
     return json({ ok: true, ...(await decide(env, ctx.user, id, body.decision, note, waitUntil)) });
   } catch (e) {

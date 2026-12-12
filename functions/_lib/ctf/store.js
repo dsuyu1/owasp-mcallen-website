@@ -62,18 +62,94 @@ export const audit = (env, admin, action, target, detail) =>
   env.DB.prepare("INSERT INTO ctf_audit (admin_id, action, target, detail, at) VALUES (?, ?, ?, ?, ?)")
     .bind(admin.id, action, target ?? null, detail === undefined ? null : JSON.stringify(detail), nowSec()).run();
 
+// The organizer log, newest first, `limit` entries older than `before` (an
+// entry id). Targets look like "<discord id>:<mission>" (or ":alias"), so each
+// entry also gets the participant's current alias and the mission id.
+export async function auditLog(env, { before = null, limit = 60 } = {}) {
+  const { results } = await env.DB.prepare(
+    `SELECT a.id, a.action, a.target, a.detail, a.at, u.username AS admin, p.alias
+     FROM ctf_audit a
+     LEFT JOIN users u ON u.id = a.admin_id
+     LEFT JOIN ctf_participants p ON instr(a.target, ':') > 1 AND p.user_id = substr(a.target, 1, instr(a.target, ':') - 1)
+     WHERE (? IS NULL OR a.id < ?) ORDER BY a.id DESC LIMIT ?`
+  ).bind(before, before, limit).all();
+  return results.map((r) => {
+    let detail = null;
+    try { detail = JSON.parse(r.detail || "null"); } catch { /* ignore */ }
+    const tail = r.target && r.target.includes(":") ? r.target.slice(r.target.indexOf(":") + 1) : null;
+    return { ...r, detail, alias: r.alias ?? null, mission: MISSION[tail] ? tail : null };
+  });
+}
+
 // ---- Participants ---------------------------------------------------------------
 export const getParticipant = (env, userId) =>
   env.DB.prepare("SELECT * FROM ctf_participants WHERE user_id = ?").bind(userId).first();
 
-// Aliases are public, so keep them short and plain: letters, digits, spaces and
-// - _ . only, and no links.
+// Aliases are public (the projector, #ctf-live), so keep them short and plain:
+// Latin letters (accents are fine), digits 0-9, spaces and - _ . only, no
+// links, and no staff or role names. Letters from other scripts are refused,
+// so a Cyrillic "Аgеnt Twо" can't pass for "Agent Two".
+//
+// The key (alias_key, UNIQUE) decides when two aliases are the same: accents,
+// case, spaces and punctuation don't count, so "Agent Two.", "agent  two" and
+// "AgentTwo" are one alias, and so are "Ñandú" and "Nandu". Letters that look
+// alike on the projector count as one too (0/o, 1/l/I, rn/m, vv/w), so "AIice"
+// can't sit next to "Alice" and "Agent Tw0" can't copy "Agent Two". Every place
+// that stores alias_key gets it from here (me.js, admin/participant.js).
+const FOLD = { ß: "ss", æ: "ae", œ: "oe", ø: "o", đ: "d", ð: "d", ł: "l", ħ: "h", ı: "i", þ: "th", ŋ: "n" };
+const fold = (s) => s.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[ßæœøđðłħıþŋ]/g, (c) => FOLD[c]);
+const lookalike = (s) => s.replace(/0/g, "o").replace(/[1l]/g, "i").replace(/rn/g, "m").replace(/vv/g, "w");
+export const aliasKey = (alias) => lookalike(fold(String(alias ?? "")).replace(/[^a-z0-9]/g, ""));
+
+// Names only the team uses. Each is refused as the whole alias or as one of its
+// words (with digits or a plural s on the end: "Admin1", "Mods"); the longer
+// ones also inside a word ("TheOrganizer", "ElOrganizador"), and "admin"
+// anywhere in a word ("SysAdmin", but not "Badminton"). Look-alike digits and
+// letters count here too, so "0rgan1zer" and "Adrnin" are refused.
+const RESERVED_WORDS = ["organizer", "organiser", "admin", "administrator", "moderator", "mod", "staff",
+  "volunteer", "handler", "mentor", "damian", "viviana", "mission0"];
+const RESERVED_INSIDE = ["organizer", "organiser", "administrator", "moderator", "volunteer",
+  "organizador", "moderador", "voluntario", "voluntaria",
+  "owaspstaff", "missionzero", "damianvillarreal"];
+const skeleton = (s) => lookalike(s.replace(/[3457]/g, (d) => ({ 3: "e", 4: "a", 5: "s", 7: "t" })[d]));
+const WORDS = new Set(RESERVED_WORDS.map(skeleton));
+const INSIDE = RESERVED_INSIDE.map(skeleton);
+const hasAdmin = (k) => k.replace(/badminton/g, "").includes("admin");
+export function reservedAlias(alias) {
+  const folded = fold(alias);
+  const whole = skeleton(folded.replace(/[^a-z0-9]/g, ""));
+  if (WORDS.has(whole) || INSIDE.some((w) => whole.includes(w))) return true;
+  return folded.split(/[^a-z0-9]+/).filter(Boolean).some((word) => {
+    const bare = word.replace(/\d+$/, "");
+    return [word, bare, bare.replace(/s$/, "")].some((w) => { const k = skeleton(w); return WORDS.has(k) || hasAdmin(k); });
+  });
+}
+
+// Keys stored before the rules above (by older code) are brought up to date the
+// next time the organizer desk loads, so a look-alike of an early alias still
+// clashes. A row whose new key is already taken keeps its old one; Rename on
+// the desk sorts those out. `rows` are { user_id, alias, alias_key }.
+export async function refreshAliasKeys(env, rows) {
+  for (const r of rows) {
+    const key = aliasKey(r.alias);
+    if (!r.alias || r.alias_key === key) continue;
+    try {
+      await env.DB.prepare("UPDATE ctf_participants SET alias_key = ? WHERE user_id = ? AND alias = ?").bind(key, r.user_id, r.alias).run();
+    } catch (e) {
+      if (!/alias_key/.test(e.message)) throw e;
+    }
+  }
+}
+
 export function cleanAlias(value) {
   const alias = String(value ?? "").normalize("NFKC").replace(/\s+/g, " ").trim();
   if (alias.length < 2 || alias.length > 24) return { error: "Pick an alias of 2 to 24 characters." };
-  if (!/^[\p{L}\p{N}][\p{L}\p{N} ._-]*$/u.test(alias)) return { error: "Use letters, numbers, spaces, dots, dashes or underscores." };
+  if (!/^[\p{L}0-9][\p{L}0-9 ._-]*$/u.test(alias) || !/^[a-z0-9 ._-]+$/.test(fold(alias))) {
+    return { error: "Use Latin letters (accents are fine), numbers, spaces, dots, dashes or underscores." };
+  }
   if (/(https?|www\.|\.com|\.org|discord\.gg)/i.test(alias)) return { error: "Aliases can't contain links." };
-  return { alias, key: alias.toLowerCase() };
+  if (reservedAlias(alias)) return { error: "That name is kept for the Mission Zero team. Pick another alias." };
+  return { alias, key: aliasKey(alias) };
 }
 
 // ---- Submissions and points -----------------------------------------------------

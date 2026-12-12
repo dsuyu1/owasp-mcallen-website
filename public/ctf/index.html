@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Darker+Grotesque:wght@500;600;700&family=Inter:wght@300;400;500;600&family=Manrope:wght@200;300;400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="stylesheet" href="/css/styles.css?v=f18f290006" />
 </head>
 <body class="page-ctf">
   <!-- ============ EVENT BANNER (js/event.js keeps the text current) ============ -->
@@ -20,7 +20,7 @@
     <span class="evbar__cta">Agenda <span aria-hidden="true">→</span></span>
   </a>
   <!-- Runs right away so the banner shows the right text (or hides) before first paint. -->
-  <script src="/js/event.js"></script>
+  <script src="/js/event.js?v=c2ddd6f688"></script>
   <!-- ============ NAV ============ -->
   <header class="nav">
     <div class="container nav__inner">
@@ -81,7 +81,8 @@
             <span class="field__hint">Untick to play unranked. You can still do every mission.</span>
           </div>
           <div class="field field--check">
-            <label><input type="checkbox" name="announce" /> Announce my milestones in #ctf-live on Discord</label>
+            <label><input type="checkbox" name="announce" /> Announce my milestones on Discord</label>
+            <span class="field__hint">If the organizers turn on #ctf-live, we’ll post your milestones there.</span>
           </div>
           <button class="btn btn--dark apply__submit" type="submit">Start Mission Zero</button>
         </form>
@@ -96,10 +97,11 @@
           <p class="mz-sub" data-mz-rankmode></p>
         </div>
         <dl class="mz-score__stats">
-          <div><dt>Points</dt><dd><span data-mz-points>0</span><small> / 1,000</small></dd></div>
+          <div><dt>Points</dt><dd><span data-mz-points>0</span><small data-mz-points-of> / 1,000</small></dd></div>
           <div><dt>Missions</dt><dd><span data-mz-done>0</span><small> / 10</small></dd></div>
           <div><dt>Waiting for review</dt><dd data-mz-pending>0</dd></div>
         </dl>
+        <p class="mz-finish" data-mz-finish hidden></p>
         <div class="mz-meter" aria-hidden="true"><span data-mz-meter></span></div>
         <details class="mz-settings">
           <summary>Alias and privacy</summary>
@@ -109,7 +111,10 @@
               <input id="mz-alias-2" name="alias" type="text" minlength="2" maxlength="24" autocomplete="nickname" required />
             </div>
             <div class="field field--check"><label><input type="checkbox" name="onLeaderboard" /> Show my alias on the leaderboard</label></div>
-            <div class="field field--check"><label><input type="checkbox" name="announce" /> Announce my milestones in #ctf-live on Discord</label></div>
+            <div class="field field--check">
+              <label><input type="checkbox" name="announce" /> Announce my milestones on Discord</label>
+              <span class="field__hint">If the organizers turn on #ctf-live, we’ll post your milestones there.</span>
+            </div>
             <button class="btn btn--dark btn--sm mz-save" type="submit">Save</button>
           </form>
         </details>
@@ -138,6 +143,7 @@
             <li><span>0–2 min</span> Check in with your alias. Volunteers explain what’s in scope.</li>
             <li><span>2–10 min</span> Find an OWASP project and its contribution rules.</li>
             <li><span>10–20 min</span> Break into Pixel Vault and explain the fix.</li>
+            <li><span>By 20 min</span> Do this early: join OWASP Slack, DM the handler your code (mission 08) and link GitHub (mission 09). The pull request mission unlocks after them.</li>
             <li><span>20–32 min</span> Prepare and open a pull request with a mentor.</li>
             <li><span>32–35 min</span> Final submissions, score checks and next steps.</li>
           </ol>
@@ -184,8 +190,8 @@
     </div>
   </footer>
 
-  <script src="/js/main.js"></script>
-  <script src="/js/auth.js"></script>
-  <script src="/js/ctf.js"></script>
+  <script src="/js/main.js?v=13959ef5b1"></script>
+  <script src="/js/auth.js?v=a6b7c3a115"></script>
+  <script src="/js/ctf.js?v=ab228ed4ba"></script>
 </body>
 </html>

@@ -6,6 +6,16 @@ import { CHAPTER_PAGE, DISCORD_INVITE, MAIN_COUNT, MAIN_TOTAL, MISSIONS, PHASES,
 import { completions, eventState, getParticipant, isAdmin, latestSubmissions, missionStatus } from "../../_lib/ctf/store.js";
 import { authConfigured, getUser, json, publicUser } from "../../_lib/http.js";
 
+// Mission 06 after an organizer turns down the explanation (or takes the points
+// back): the flag the participant sent, so the page can fill it in again and
+// they only rework the explanation. Their own submission, to them only.
+function draftFor(m, s, done) {
+  if (m.id !== "lab" || done[m.id] || s?.status !== "rejected") return null;
+  let evidence = null;
+  try { evidence = JSON.parse(s.evidence || "null"); } catch { return null; }
+  return typeof evidence?.flag === "string" && evidence.flag ? { flag: evidence.flag.slice(0, 200) } : null;
+}
+
 export async function onRequestGet({ request, env }) {
   const configured = authConfigured(env);
   const base = { configured, phases: PHASES, total: MAIN_TOTAL, count: MAIN_COUNT, links: { discord: DISCORD_INVITE, slack: SLACK_INVITE, chapter: CHAPTER_PAGE } };
@@ -21,11 +31,18 @@ export async function onRequestGet({ request, env }) {
     const out = publicMission(m);
     if (!participant) return { ...out, status: event.disabled.includes(m.id) ? "off" : "open" };
     const s = latest[m.id];
+    // A verified mission keeps the note it was accepted with ("Good find. Keep
+    // it for mission 10.", "Linked GitHub account @…"); older ones say "Verified."
+    const message = done[m.id]
+      ? (s?.status === "accepted" && s.note) || "Verified."
+      : (s && s.status !== "accepted" ? s.note : null);
+    const draft = draftFor(m, s, done);
     return {
       ...out,
       status: missionStatus(m, { done, latest, event }),
-      message: s && s.status !== "accepted" ? s.note : (done[m.id] ? "Verified." : null),
+      message,
       submittedAt: s?.submitted_at ?? null,
+      ...(draft ? { draft } : {}),
     };
   });
 
