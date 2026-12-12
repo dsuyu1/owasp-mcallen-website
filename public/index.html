@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>OWASP McAllen | Serving the greater Rio Grande Valley</title>
-  <meta name="description" content="OWASP McAllen is the Rio Grande Valley chapter of the OWASP Foundation. Students, developers, security professionals, and anyone curious about security learn and build together through open projects like the Robot TARA project." />
+  <meta name="description" content="OWASP McAllen is the Rio Grande Valley chapter of the OWASP Foundation. Students, developers, security professionals, and anyone curious about security learn and build together through talks, hands-on challenges, and open OWASP projects." />
   <link rel="icon" type="image/png" href="assets/img/owasp-mcallen-logo-dark.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -109,8 +109,8 @@
       <h2 class="section-title">Welcome to <span class="hl hl--welcome">OWASP McAllen</span></h2>
       <div class="welcome__lead">
         <p>OWASP McAllen is the Rio Grande Valley chapter of the OWASP Foundation, the open community behind the OWASP Top 10. We started in October 2026 to give students, developers, security professionals, and anyone curious about security a place to learn and build together.</p>
-        <p>We learn by doing. Members work on open projects that produce public, credited work. Our first project is a public threat model of a home humanoid robot. It looks at how the robot’s cameras, cloud account, AI model, and motors could be attacked, and what should protect the people in the house. We’re writing the results up for a peer-reviewed conference.</p>
-        <p>You don’t need a security background or a robotics background to join. Developers, students, policy people, and careful readers all have a place on a team. Membership in the chapter is free, and everything happens online for now, through Slack and video calls.</p>
+        <p>We learn by doing. Meetings mix short talks with hands-on challenges. Between meetings, members contribute to open OWASP projects like Juice Shop, the Cheat Sheet Series, and the GenAI Security Project, and anyone can pitch a project of their own.</p>
+        <p>You don’t need a security background to join. Developers, students, policy people, and careful readers all have a place here. Membership in the chapter is free. We meet in person around McAllen, and project work happens online through Slack, Discord, and video calls.</p>
       </div>
       <img class="banner" src="assets/img/chapter-banner.webp" alt="OWASP McAllen logo over an aerial view of McAllen, Texas at sunset" />
 
@@ -129,24 +129,24 @@
       <h2 class="section-title">What happens at <span class="hl hl--what">OWASP McAllen</span></h2>
       <div class="features__grid">
         <article class="feature">
-          <div class="feature__icon"><span class="feature__emoji" aria-hidden="true">🤖</span></div>
-          <h3>Robotics</h3>
-          <p>How a home robot’s cameras, sensors, motors, and update channels could be attacked, and what should protect the people around it.</p>
+          <div class="feature__icon"><span class="feature__emoji" aria-hidden="true">🛡️</span></div>
+          <h3>Application security</h3>
+          <p>How web apps and APIs get attacked, and how to build them safer with OWASP guides like the Top 10, ASVS, and the Cheat Sheet Series.</p>
         </article>
         <article class="feature">
           <div class="feature__icon"><span class="feature__emoji" aria-hidden="true">🧪</span></div>
-          <h3>Risk assessments</h3>
-          <p>Structured Threat Analysis and Risk Assessment (TARA): threat scenarios, risk scoring, and a threat model maintained as code.</p>
+          <h3>Threat modeling</h3>
+          <p>Working out what could go wrong before it does: threat scenarios, risk scoring, and threat models kept as code.</p>
         </article>
         <article class="feature">
           <div class="feature__icon"><span class="feature__emoji" aria-hidden="true">🧠</span></div>
           <h3>Artificial intelligence</h3>
-          <p>Security of the AI models and agentic integrations that control connected devices, building on OWASP’s AI and IoT guidance.</p>
+          <p>Security of AI models, LLM apps, and agents, building on the OWASP GenAI Security Project and the AI Exchange.</p>
         </article>
         <article class="feature">
           <div class="feature__icon"><img src="assets/icons/book.svg" alt="" /></div>
           <h3>Learn by doing</h3>
-          <p>Members work on open projects that produce public, credited work, written up for peer-reviewed conferences.</p>
+          <p>Talks, CTFs, and open projects that produce public, credited work you can point to.</p>
         </article>
         <article class="feature">
           <div class="feature__icon"><img src="assets/icons/people.svg" alt="" /></div>
@@ -155,8 +155,8 @@
         </article>
         <article class="feature">
           <div class="feature__icon"><img src="assets/icons/global.svg" alt="" /></div>
-          <h3>Free and online</h3>
-          <p>Membership in the chapter is free, and everything happens online for now, through Slack, Discord, and video calls.</p>
+          <h3>Free to join</h3>
+          <p>Membership in the chapter is free. Meetings are in person around McAllen, and project work happens online on Slack and Discord.</p>
         </article>
       </div>
     </section>
@@ -199,11 +199,33 @@
     <section class="trips" id="projects">
       <img class="trips__curve" src="assets/vectors/trips-curve.svg" alt="" aria-hidden="true" />
       <h2 class="section-title section-title--accent">Our <span class="hl hl--trips">Projects</span></h2>
-      <div class="trips__grid trips__grid--single">
+      <div class="trips__grid">
         <article class="trip">
-          <div class="trip__img"><img src="assets/img/robot-tara.webp" alt="A child shaking hands with a humanoid robot in a shopping street" /></div>
-          <h3>Robot TARA Project</h3>
-          <p class="trip__desc">A Threat Analysis and Risk Assessment framework for autonomous consumer robots.</p>
+          <div class="trip__img trip__img--logo"><img src="/assets/img/projects/juice-shop.svg" alt="OWASP Juice Shop logo" loading="lazy" /></div>
+          <h3>OWASP Juice Shop</h3>
+          <p class="trip__desc">An intentionally insecure web shop for practicing attacks, from the Top 10 to full CTFs.</p>
+          <p class="trip__date"><span class="ptag">Tool</span></p>
+          <div class="interest interest--stack">
+            <button type="button" class="btn btn--yellow btn--sm interest__btn" data-project="juice-shop" data-name="OWASP Juice Shop">I’m interested!</button>
+            <div class="interest__who" data-who="juice-shop"></div>
+          </div>
+          <a href="/projects/#juice-shop" class="btn btn--dark btn--sm">See more <img src="assets/icons/arrow-right.svg" alt="" /></a>
+        </article>
+        <article class="trip">
+          <div class="trip__img trip__img--logo"><img src="/assets/img/projects/genai-security.webp" alt="OWASP GenAI Security Project logo" loading="lazy" /></div>
+          <h3>GenAI Security Project</h3>
+          <p class="trip__desc">Guidance for securing LLM apps and AI agents, including the Top 10 for LLM Applications.</p>
+          <p class="trip__date"><span class="ptag">AI security</span></p>
+          <div class="interest interest--stack">
+            <button type="button" class="btn btn--yellow btn--sm interest__btn" data-project="genai-security" data-name="GenAI Security Project">I’m interested!</button>
+            <div class="interest__who" data-who="genai-security"></div>
+          </div>
+          <a href="/projects/#genai-security" class="btn btn--dark btn--sm">See more <img src="assets/icons/arrow-right.svg" alt="" /></a>
+        </article>
+        <article class="trip">
+          <div class="trip__img"><img src="assets/img/robot-tara.webp" alt="A child shaking hands with a humanoid robot in a shopping street" loading="lazy" /></div>
+          <h3>Robot TARA</h3>
+          <p class="trip__desc">A chapter idea: a public threat model of a home robot. We haven’t started it yet.</p>
           <p class="trip__date"><span class="status status--planning">In planning</span></p>
           <div class="interest interest--stack">
             <button type="button" class="btn btn--yellow btn--sm interest__btn" data-project="robot-tara" data-name="Robot TARA Project">I’m interested!</button>
@@ -259,7 +281,7 @@
     <section class="subscribe" id="join">
       <h2 class="section-title">Get involved</h2>
       <p class="subscribe__lead">
-        Join the chapter on owasp.org, then say hi in our Slack channel or on Discord. Membership is free, and you don’t need a security or robotics background.
+        Join the chapter on owasp.org, then say hi in our Slack channel or on Discord. Membership is free, and you don’t need a security background.
       </p>
       <div class="cta-row">
         <a href="https://owasp.org/chapters/mcallen#chapter-application-form" class="btn btn--yellow btn--md" target="_blank" rel="noopener">Join chapter</a>

@@ -821,6 +821,8 @@ h1, h2, h3, h4, p, dl, dd { margin: 0; }
 .linklike { border: 0; background: none; padding: 0; font: inherit; color: var(--blue); border-bottom: 1px solid currentColor; cursor: pointer; }
 .trips__more { position: relative; display: flex; justify-content: center; margin-top: 48px; }
 .trip .trip__date { margin-top: 18px; }
+.trip__img--logo { display: grid; place-items: center; padding: 36px; background: var(--card-1); }
+.trip__img--logo img { position: static; width: auto; height: auto; max-width: 100%; max-height: 150px; object-fit: contain; }
 
 /* ---------- More buttons ---------- */
 .btn--discord { padding: 14px 28px; border-radius: 40px; background: #5865f2; color: var(--white); font-weight: 600; }
