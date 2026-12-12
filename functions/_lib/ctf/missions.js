@@ -76,8 +76,8 @@ export const MISSIONS = [
   {
     id: "chapter", n: "02", phase: "recruitment", points: 100, kind: "form",
     title: "Local operative",
-    task: "Join the McAllen chapter on owasp.org. Open the chapter page and press Join Chapter. Sign in or create a free owasp.org account, then press Join Chapter again. It should say “You're a member of OWASP McAllen”. No paid membership needed.",
-    criteria: "Send the name you joined with here, then post a screenshot of the “You're a member of OWASP McAllen” screen with /mission-zero proof in our Discord. The bot checks it.",
+    task: "Join the McAllen chapter on owasp.org. Open the chapter page and press Join Chapter. Sign in or create a free owasp.org account, then press Join Chapter again. Then open your owasp.org dashboard and go to the Memberships tab: OWASP McAllen should be listed under Your Chapters. No paid membership needed.",
+    criteria: "Send the name you joined with here, then post a screenshot of the Memberships tab showing OWASP McAllen under Your Chapters with /mission-zero proof in our Discord. The bot checks it.",
     links: [{ label: "OWASP McAllen chapter page", href: CHAPTER_PAGE }],
     fields: [{ name: "joined_as", label: "Name or email username you joined with", max: 80, required: true }],
   },

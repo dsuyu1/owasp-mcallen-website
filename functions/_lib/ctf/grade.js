@@ -120,7 +120,7 @@ export const GRADERS = {
   async chapter({ env, user, body }) {
     await proofInReview(env, user.id, "chapter");
     const evidence = readFields(MISSION.chapter, body);
-    return { status: "pending", evidence, message: "Now post a screenshot of the “You're a member of OWASP McAllen” screen with /mission-zero proof in our Discord so the bot can verify it." };
+    return { status: "pending", evidence, message: "Now post a screenshot of your owasp.org Memberships tab showing OWASP McAllen under Your Chapters with /mission-zero proof in our Discord so the bot can verify it." };
   },
 
   async top10({ body }) {

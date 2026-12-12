@@ -46,7 +46,7 @@ export const REMINDERS = [
     id: "break2-start",
     at: at("10:50"),
     text: "@everyone Second break! Mission Zero closes at noon. Stuck on mission 02? Sending the form on the site isn't enough. " +
-      "Take a screenshot of the owasp.org chapter page showing “You're a member of OWASP McAllen”, then type **/mission-zero proof** " +
+      "Open your owasp.org dashboard, go to the Memberships tab and screenshot OWASP McAllen under Your Chapters, then type **/mission-zero proof** " +
       "here in Discord and attach it. Same for 07 and 08.\n" +
       `Can't get into OWASP Slack for 07 and 08? Join with this link, no owasp.org email needed: ${SLACK_JOIN}\nStandings: ${BOARD}`,
   },

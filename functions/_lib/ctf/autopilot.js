@@ -92,12 +92,12 @@ export const NOTES = {
   mentor: "Ask /mission-zero help in our Discord for help finishing your pull request, or find a volunteer in the room. Send your pull request link here once it's open.",
 
   discord_not_member: "You aren't in the OWASP McAllen server yet. Join it, then check again.",
-  needs_proof_chapter: "To verify this one, post a screenshot of the “You're a member of OWASP McAllen” screen with /mission-zero proof in our Discord.",
+  needs_proof_chapter: "To verify this one, post a screenshot of your owasp.org dashboard’s Memberships tab showing OWASP McAllen under Your Chapters with /mission-zero proof in our Discord.",
   needs_proof_slack: "To verify this one, post a screenshot of your introduction in the McAllen channel with /mission-zero proof in our Discord.",
   needs_proof_handler: "To verify this one, post a screenshot of your Slack message to Damian with /mission-zero proof in our Discord.",
   proof_unreadable: "The bot couldn't open that screenshot. Send a PNG, JPEG, WebP or GIF under 3.5 MB (crop it if it's bigger) with /mission-zero proof.",
   proof_reused: "Another agent already sent that screenshot. Send a screenshot of your own screen.",
-  chapter_not_shown: "The screenshot doesn't show the owasp.org chapter page saying you're a member of OWASP McAllen. Press Join Chapter there, then send a new screenshot.",
+  chapter_not_shown: "The screenshot doesn't show that you're a member of OWASP McAllen. Press Join Chapter on the chapter page, then open your owasp.org dashboard, go to the Memberships tab and send a screenshot that shows OWASP McAllen under Your Chapters.",
   slack_not_shown: "The screenshot doesn't show your introduction in the OWASP McAllen channel on Slack. Send a screenshot of your message in that channel.",
   slack_no_author: "The bot couldn't see who wrote that introduction. Send a screenshot that shows your name above your message in the McAllen channel.",
   slack_not_yours: "That introduction isn't from the Slack name you sent on the site. Send a screenshot of your own introduction, or fix your Slack name on the mission 07 page.",
@@ -200,10 +200,13 @@ const evidenceBlock = (label, value) => ({ type: "text", text: untrusted(label, 
 const SCREENSHOT = {
   chapter: {
     system: "Mission 02 asks the participant to join the OWASP McAllen chapter on owasp.org. After pressing Join Chapter while signed in, " +
-      "the chapter page (owasp.org/chapters/mcallen or www-chapter-mcallen) says something like “You're a member of OWASP McAllen”. " +
-      "Look at the screenshot and report: whether it shows the owasp.org website, the chapter name on the page, whether a confirmation that " +
-      "the viewer is a member of that chapter is visible, and whether the image looks digitally edited or fabricated (mismatched fonts, " +
-      "pasted text, a mock-up instead of a real screen).",
+      "the chapter shows up in their owasp.org dashboard: the Memberships tab lists it under “Your Chapters”. The chapter page itself " +
+      "(owasp.org/chapters/mcallen or www-chapter-mcallen) may also say something like “You're a member of OWASP McAllen”. Either one counts " +
+      "as a confirmation that the viewer is a member. A chapter page that only shows Join, Contact Chapter or meeting buttons is not one. " +
+      "Look at the screenshot and report: whether it shows the owasp.org website (including the member dashboard), the chapter name, whether " +
+      "a confirmation that the viewer is a member of that chapter is visible, and whether the image looks digitally edited or fabricated. " +
+      "Only report editing for clear signs: pasted or overlaid text, a mock-up instead of a real screen, parts that don't line up. Headings " +
+      "in a different font or weight from body text, phone screenshots, dark mode, cropping and compression are normal and are not signs of editing.",
     props: {
       shows_owasp_site: { type: "boolean" },
       chapter_name: { type: "string", description: "the chapter name shown, or empty" },
