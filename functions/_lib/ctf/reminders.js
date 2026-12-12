@@ -14,6 +14,7 @@ import { now } from "../http.js";
 const at = (local) => Date.parse(`2026-12-12T${local}:00-06:00`) / 1000;
 const PLAY = "https://owaspmcallen.org/ctf/";
 const BOARD = "https://owaspmcallen.org/ctf/leaderboard/";
+const SLACK_JOIN = "https://app.slack.com/t/owasp/join/HTbXGhGVKv7";
 
 export const REMINDERS = [
   {
@@ -46,7 +47,8 @@ export const REMINDERS = [
     at: at("10:50"),
     text: "@everyone Second break! Mission Zero closes at noon. Stuck on mission 02? Sending the form on the site isn't enough. " +
       "Take a screenshot of the owasp.org chapter page showing “You're a member of OWASP McAllen”, then type **/mission-zero proof** " +
-      `here in Discord and attach it. Same for 07 and 08. Standings: ${BOARD}`,
+      "here in Discord and attach it. Same for 07 and 08.\n" +
+      `Can't get into OWASP Slack for 07 and 08? Join with this link, no owasp.org email needed: ${SLACK_JOIN}\nStandings: ${BOARD}`,
   },
   {
     id: "break2-end",

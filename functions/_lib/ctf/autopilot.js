@@ -102,7 +102,7 @@ export const NOTES = {
   slack_no_author: "The bot couldn't see who wrote that introduction. Send a screenshot that shows your name above your message in the McAllen channel.",
   slack_not_yours: "That introduction isn't from the Slack name you sent on the site. Send a screenshot of your own introduction, or fix your Slack name on the mission 07 page.",
   slack_taken: "That introduction already counted for another agent. Send a screenshot of your own introduction.",
-  slack_workspace: "That isn't the OWASP Slack workspace. Join OWASP Slack (owasp.org/slack/invite), introduce yourself in the McAllen channel there, then send a new screenshot.",
+  slack_workspace: "That isn't the OWASP Slack workspace. Join OWASP Slack (https://app.slack.com/t/owasp/join/HTbXGhGVKv7), introduce yourself in the McAllen channel there, then send a new screenshot.",
   handler_workspace: "That isn't the OWASP Slack workspace. Message Damian on OWASP Slack (owasp.slack.com), then send a new screenshot.",
   handler_not_shown: "The screenshot doesn't show a Slack message to Damian Villarreal with your own mission identifier. Send him the identifier from mission 08 on the site, then send a new screenshot.",
   handler_closed: "Mission Zero is closed, so handler codes have expired.",

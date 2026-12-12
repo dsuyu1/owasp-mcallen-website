@@ -18,7 +18,7 @@ export const PHASES = [
 ];
 
 export const DISCORD_INVITE = "https://discord.gg/aNey2x23Vs";
-export const SLACK_INVITE = "https://owasp.org/slack/invite";
+export const SLACK_INVITE = "https://app.slack.com/t/owasp/join/HTbXGhGVKv7";
 export const CHAPTER_PAGE = "https://owasp.org/chapters/mcallen";
 
 // GitHub owners whose repositories are official OWASP projects (from the OWASP
