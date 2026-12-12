@@ -95,12 +95,12 @@ D1 stores the Discord user ID, username, display name, avatar hash, followed pro
 
 "Remove your data" (Projects page) removes every role the site gave, deletes the posted application message, and deletes the member's rows. They stay in the Discord server. It can't unsend an application email; the form says so. If Discord is down, nothing is deleted and the member can try again; if a cleanup step fails for good (the bot lost access to a channel, say), the data is deleted anyway and the failure is logged.
 
-The public interest lists show names and avatars only, never Discord user IDs.
+The public interest lists show names and avatars only, never Discord user IDs. Discord's avatar links contain the user ID, so these lists link to `/api/avatar/<avatar hash>` instead, which fetches the picture from Discord on the server. It only serves people who follow a project.
 
 ### One-time Discord setup
 
 1. Create an application at https://discord.com/developers/applications (name it "OWASP McAllen").
-2. **OAuth2 → Redirects**: add `https://claude-happy-dirac-se04bs.owasp-mcallen.pages.dev/auth/discord/callback`. At launch, also add `https://owaspmcallen.org/auth/discord/callback`. The redirect is built from whatever host the visitor is on, so every host needs its own entry.
+2. **OAuth2 → Redirects**: add `https://owaspmcallen.org/auth/discord/callback`. The redirect is built from whatever host the visitor is on, so every host needs its own entry. `www.owaspmcallen.org` redirects to `owaspmcallen.org`, so it needs none. To sign in on a `pages.dev` address too, add that address's callback as well, e.g. `https://owasp-mcallen.pages.dev/auth/discord/callback`.
 3. **Bot**: create the bot. Keep "Public bot" off. It needs no privileged intents.
 4. Invite the bot to the server:
    `https://discord.com/oauth2/authorize?client_id=<CLIENT_ID>&scope=bot&permissions=268520449`
@@ -216,6 +216,8 @@ Page content comes from the chapter's page on owasp.org (https://owasp.org/chapt
 
 The hero shows the OWASP logo as inline SVG with a CSS animation. The paths come from https://owasp.org/images/logos/owasp-logo.svg. Visitors with "reduce motion" turned on see it static.
 
+Pages draw edge to edge on phones (`viewport-fit=cover` in each page's viewport tag), so dark bands like the navbar run under an iPhone's camera notch in landscape. Side padding comes from `--gutter`, which never drops below the notch's safe area. Use `var(--gutter)` for the side padding of anything new that reaches the screen edge, and add `viewport-fit=cover` to any new page.
+
 OWASP project images in `public/assets/img/projects/` come from each project's official repository or site:
 
 | File | Source | License |
@@ -233,14 +235,14 @@ Still placeholder:
 
 | File / section | Notes |
 | --- | --- |
-| Leader photos | `public/assets/img/placeholder-pfp-1.webp` (Damian), `placeholder-pfp-2.webp` (Viviana). Replace with square photos (240×240 or larger); the CSS crops them to circles |
+| Leader photo | `public/assets/img/placeholder-pfp-1.webp` (Damian). Replace with a square photo, 288×288 or larger (the avatar is 96px, so that's sharp on 3x screens); the CSS crops it to a circle. Viviana's is `viviana-moro-ochoa.webp` |
 
 ## Deployment
 
-**Private preview only.** Cloudflare Pages project `owasp-mcallen` builds every pushed branch as a *preview*. The production branch is set to `main`, which doesn't exist yet, and production deploys are off. Every `*.owasp-mcallen.pages.dev` address is behind the Cloudflare Access app "OWASP McAllen site preview" (one-time PIN by email; only allowlisted emails get in). `owaspmcallen.org` serves nothing: its only DNS records are the ones Email Service uses to send application emails.
+**Live at https://owaspmcallen.org.** Cloudflare Pages project `owasp-mcallen` serves production on the custom domains `owaspmcallen.org` and `www.owaspmcallen.org`, each a proxied CNAME to `owasp-mcallen.pages.dev`. A zone redirect rule sends `www` to `owaspmcallen.org` (301, path and query kept), so Discord needs only one callback URL. The site is public: the Access app that used to cover `*.owasp-mcallen.pages.dev` was removed at launch, so `pages.dev` addresses are public too.
 
-- Preview for this branch: https://claude-happy-dirac-se04bs.owasp-mcallen.pages.dev
-- To let co-leaders view it, add their emails to the Access app's "Site owner" policy (Zero Trust → Access → Applications).
+- The production branch is `claude/happy-dirac-se04bs` for now, so **every push to it deploys to owaspmcallen.org**. When this work is merged into `main`, set the production branch back to `main` (Pages → Settings → Builds → Branch control).
+- Other branches still build previews at `<branch>.owasp-mcallen.pages.dev`. Previews share production's D1 database and settings.
 
 To preview without hosting, build self-contained HTML files (CSS, JS and images inlined) and open them in a browser:
 
@@ -250,7 +252,7 @@ python3 tools/build-preview.py
 
 This writes the home page, Projects page and lead application to `preview/` (git-ignored). Sign-in and the buttons that need it don't work in these files.
 
-The Pages project builds with no build command and output directory `public`. New D1 migrations are applied by hand (`npx wrangler d1 migrations apply owasp-mcallen --remote`) before deploying code that needs them. When the site is ready to launch: set the production branch, add `owaspmcallen.org` and `www` as custom domains (with proxied CNAMEs to `owasp-mcallen.pages.dev`), add the production redirect URL in Discord, and decide whether the Access app should keep covering `pages.dev`. `public/_headers` sets security headers. The CSP allows no inline styles or scripts. If you add a third-party script, font or image host, add it to the CSP there.
+The Pages project builds with no build command and output directory `public`. New D1 migrations are applied by hand (`npx wrangler d1 migrations apply owasp-mcallen --remote`) before deploying code that needs them. `public/_headers` sets security headers. The CSP allows no inline styles or scripts. If you add a third-party script, font or image host, add it to the CSP there.
 
 ## Past sponsors
 
