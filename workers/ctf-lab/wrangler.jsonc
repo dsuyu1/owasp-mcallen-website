@@ -1,0 +1,15 @@
+// Mission Zero training lab: a deliberately vulnerable, synthetic photo gallery.
+// Deploy from this folder: npx wrangler deploy
+// Then set the secret it shares with the website: npx wrangler secret put LAB_SECRET
+{
+  "name": "owaspmcallen-ctf-lab",
+  "main": "index.js",
+  "compatibility_date": "2026-12-01",
+  // Its own workers.dev address keeps it on a different site from
+  // owaspmcallen.org, so it can't touch the real site's cookies.
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": {
+    "PORTAL_URL": "https://owaspmcallen.org/ctf/"
+  }
+}

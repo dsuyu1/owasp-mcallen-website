@@ -19,15 +19,20 @@ public/                       everything served to visitors (Pages build output)
   index.html                  home page
   projects/index.html         Projects page: "I'm interested!" buttons, volunteer band
   leads/apply/index.html      chapter-lead application form
+  ctf/index.html              Mission Zero: landing page and the participant's missions
+  ctf/leaderboard/index.html  Mission Zero leaderboard (projector-friendly, refreshes itself)
+  ctf/resources/index.html    Mission Zero links and rules
+  ctf/admin/index.html        Mission Zero organizer desk
   css/styles.css              all styles (desktop layout from the 1440px Figma frame, plus tablet/mobile breakpoints)
   js/main.js                  mobile menu, nav shadow on scroll
   js/auth.js                  sign-in state, nav chip, sign-in notices, "remove your data" (every page)
   js/interest.js              "I'm interested!" buttons and avatars of interested members
   js/involve.js               "Volunteer with us" buttons and "Apply to be a chapter lead" links
   js/lead-form.js             the application form (draft saving, errors, submit)
+  js/ctf.js, ctf-board.js, ctf-admin.js   Mission Zero pages
   assets/                     images, icons and the Figma underline/curve vectors
   _headers                    security headers (CSP, HSTS, ...)
-  _routes.json                only /api/* and /auth/* run Functions; everything else is static
+  _routes.json                only /api/*, /auth/* and /ctf/signal run Functions; everything else is static
 functions/                    Pages Functions (server code, not served as files)
   _lib/projects.js            the list of followable projects
   _lib/groups.js              Discord groups: volunteers and leads
@@ -46,8 +51,12 @@ functions/                    Pages Functions (server code, not served as files)
   api/interests/[project].js  PUT/DELETE /api/interests/<slug>
   api/groups/[group].js       PUT/DELETE /api/groups/volunteers
   api/lead-application.js     POST /api/lead-application
-migrations/                   D1 schema (0001 users/sessions/interests, 0002 groups and applications)
+  _lib/ctf/                   Mission Zero: missions and answers, checks, scoring, codes, GitHub, webhooks
+  api/ctf/                    Mission Zero API: state, me, missions/<id>, leaderboard, lab, admin/*
+  ctf/signal/index.js         /ctf/signal/, the page that hides mission 05's flag
+migrations/                   D1 schema (0001 users/sessions/interests, 0002 groups and applications, 0003 Mission Zero)
 workers/mailer/               owaspmcallen-mailer, the Worker that sends application emails
+workers/ctf-lab/              owaspmcallen-ctf-lab, Pixel Vault, the deliberately vulnerable lab for mission 06
 tools/build-preview.py        builds offline preview files
 ```
 
@@ -161,6 +170,45 @@ npx wrangler d1 migrations apply owasp-mcallen --local
 ```bash
 npx wrangler pages dev
 ```
+
+## Mission Zero (/ctf/)
+
+Mission Zero is the kickoff's AppSec scavenger hunt: ten missions worth 1,000 points, plus a 50-point bonus. Participants sign in with Discord (which also adds them to the server), pick a public alias, and work through five phases. The missions, their answers and the checks live in `functions/_lib/ctf/missions.js` and `grade.js`. The page never gets an answer or a flag.
+
+| # | Mission | Points | How it's checked |
+| --- | --- | --- | --- |
+| 01 | Join the Discord server | 50 | The bot checks membership |
+| 02 | Join the chapter on owasp.org | 100 | An organizer confirms |
+| 03 | Top 10:2025 quiz | 100 | All six answers right |
+| 04 | Find an OWASP project | 100 | Repo on the OWASP list scores at once; other repos go to an organizer; ZAP is refused |
+| 05 | Hidden flag on `/ctf/signal/` | 75 | Per-person flag in an HTML comment and the `X-Mission-Zero-Signal` header |
+| 06 | Pixel Vault access-control lab | 175 | Per-person flag, plus an explanation; unclear explanations go to a volunteer |
+| 07 | Introduce yourself on OWASP Slack | 50 | An organizer confirms |
+| 08 | DM the handler a code on Slack | 50 | The handler approves the code on the organizer desk; unlocks 09 |
+| 09 | Link GitHub | 50 | Per-person code in the GitHub bio, plus a three-question quiz |
+| 10 | Open a pull request to an OWASP project | 250 | GitHub checks (author is the linked account, opened after the start, unique), then an organizer reviews every one |
+| B | STC questions | +50 | Matching answers score at once; others go to a volunteer |
+
+Scoring is idempotent: each mission scores once. The leaderboard ranks by points, then by who sent their last scoring mission first; the time used is when they sent it, so slow reviews don't cost anyone. It shows aliases only, and anyone can play unranked. Milestones go to `#ctf-live` only for people who opted in. Submissions are rate-limited (12 a minute, 6 wrong answers per mission in 10 minutes).
+
+**Organizers** are the Discord user IDs in `CTF_ADMIN_IDS`. The organizer desk at `/ctf/admin/` sets the phase, pauses missions, reviews submissions, approves handler codes, takes points back, posts the top 10 to Discord and exports a CSV (cells that would run as spreadsheet formulas are escaped). Every action goes in the audit log. Organizers can submit missions in any phase to test them, and they're left off the public leaderboard.
+
+**Phases** (set on the organizer desk): *registration* (sign in and pick aliases, nothing scores), *live* (scores count for the event ranking), *follow-up* (scores count toward full completion only), *closed* (nothing can be sent, handler codes expire). Pull requests count if opened after midnight on Dec 12, 2026, McAllen time, unless the desk sets another start.
+
+**Settings** (Pages → Settings → Variables and Secrets, Preview and Production):
+
+| Name | Type | What |
+| --- | --- | --- |
+| `CTF_ADMIN_IDS` | text | Organizers' Discord user IDs, comma-separated |
+| `LAB_SECRET` | secret | Shared with the lab Worker (see `workers/ctf-lab/README.md`) |
+| `LAB_URL` | text | The lab's workers.dev address |
+| `CTF_LIVE_WEBHOOK_URL` | secret | Discord webhook for `#ctf-live` (optional) |
+| `CTF_LEADERBOARD_WEBHOOK_URL` | secret | Discord webhook for `#ctf-leaderboard` (optional) |
+| `GITHUB_TOKEN` | secret | Fine-grained GitHub token with no extra permissions, for a higher API limit (optional but recommended) |
+
+Mission 01 needs the Discord bot. Without it, or when GitHub can't be reached, those missions go to an organizer instead of failing. The site makes its own secret for flags and codes the first time it needs one and keeps it in D1 (`ctf_settings`).
+
+**Privacy.** Participants' data hangs off their Discord account, so "Remove your data" deletes their alias, submissions and points too. After the event, export the results and delete what isn't needed.
 
 ## Content
 

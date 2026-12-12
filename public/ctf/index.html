@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mission Zero | OWASP McAllen</title>
+  <meta name="description" content="Mission Zero, the OWASP McAllen kickoff scavenger hunt: ten missions, 1,000 points, a safe access-control lab and your first OWASP pull request." />
+  <link rel="icon" type="image/png" href="/assets/img/owasp-mcallen-logo-dark.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Darker+Grotesque:wght@500;600;700&family=Inter:wght@300;400;500&family=Manrope:wght@200;300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="page-ctf">
+  <!-- ============ NAV ============ -->
+  <header class="nav">
+    <div class="container nav__inner">
+      <a href="/" class="nav__logo" aria-label="OWASP McAllen home">
+        <img src="/assets/img/owasp-mcallen-logo.png" alt="OWASP McAllen" />
+      </a>
+      <button class="nav__toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav-menu">
+        <span></span><span></span><span></span>
+      </button>
+      <nav id="nav-menu" class="nav__menu">
+        <ul class="nav__items">
+          <li><a href="/">Home</a></li>
+          <li><a href="/#about">About us</a></li>
+          <li><a href="/projects/">Projects</a></li>
+          <li><a href="/ctf/" aria-current="page">CTF</a></li>
+          <li><a href="/#meetings">Meetings</a></li>
+          <li><a href="/#leaders">Leaders</a></li>
+        </ul>
+        <div class="nav__actions">
+          <div class="nav__auth" data-auth hidden></div>
+          <a href="https://owasp.org/chapters/mcallen#chapter-application-form" class="btn btn--outline nav__cta" target="_blank" rel="noopener">Join chapter</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="mz-hero" aria-labelledby="mz-title">
+      <p class="mz-kicker">OWASP McAllen kickoff · Sat, Dec 12, 2026 · 8 AM – 12 PM CST · South Texas College, Pecan Campus</p>
+      <h1 id="mz-title" class="section-title">Mission <span class="hl">Zero</span></h1>
+      <p class="phead__lead">
+        An application security scavenger hunt. Ten missions, <strong>1,000 points</strong>: join the community, break a deliberately broken app in a safe lab,
+        and open your first pull request to an OWASP project. No coding experience or paid membership needed.
+      </p>
+      <div class="mz-hero__actions">
+        <a class="btn btn--discord" data-mz-signin href="/auth/discord/login?intent=server&amp;next=%2Fctf%2F" hidden>Sign in with Discord to play</a>
+        <a class="btn btn--outline mz-btn" href="/ctf/leaderboard/">Leaderboard</a>
+        <a class="btn btn--outline mz-btn" href="/ctf/resources/">Resources and rules</a>
+        <a class="btn btn--outline mz-btn" data-mz-admin href="/ctf/admin/" hidden>Organizer desk</a>
+      </div>
+      <p class="mz-phase" data-mz-phase role="status"></p>
+      <div class="notice" data-notice role="status"></div>
+      <noscript><p class="apply__noscript">Mission Zero needs JavaScript. Turn it on and reload, or ask a volunteer for the paper sheet.</p></noscript>
+    </section>
+
+    <!-- Signed in, no alias yet -->
+    <section class="mz-panel" data-mz-join hidden aria-labelledby="mz-join-title">
+      <div class="apply__card">
+        <h2 id="mz-join-title" class="mz-h2">Pick your agent alias</h2>
+        <p class="mz-sub">Your alias is the only thing anyone else sees. Don’t use your real name if you’d rather not.</p>
+        <form class="mz-form" data-mz-alias-form novalidate>
+          <div class="field">
+            <label for="mz-alias">Alias</label>
+            <input id="mz-alias" name="alias" type="text" minlength="2" maxlength="24" autocomplete="nickname" required />
+            <span class="field__hint">2–24 characters: letters, numbers, spaces, dots, dashes or underscores.</span>
+          </div>
+          <div class="field field--check">
+            <label><input type="checkbox" name="onLeaderboard" checked /> Show my alias on the leaderboard</label>
+            <span class="field__hint">Untick to play unranked. You can still do every mission.</span>
+          </div>
+          <div class="field field--check">
+            <label><input type="checkbox" name="announce" /> Announce my milestones in #ctf-live on Discord</label>
+          </div>
+          <button class="btn btn--dark apply__submit" type="submit">Start Mission Zero</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- The participant's dashboard -->
+    <section class="mz-dash" data-mz-dash hidden aria-labelledby="mz-dash-title">
+      <div class="mz-score">
+        <div class="mz-score__who">
+          <p class="ptag">Agent</p>
+          <h2 id="mz-dash-title" class="mz-h2" data-mz-alias></h2>
+          <p class="mz-sub" data-mz-rankmode></p>
+        </div>
+        <dl class="mz-score__stats">
+          <div><dt>Points</dt><dd><span data-mz-points>0</span><small> / 1,000</small></dd></div>
+          <div><dt>Missions</dt><dd><span data-mz-done>0</span><small> / 10</small></dd></div>
+          <div><dt>Waiting for review</dt><dd data-mz-pending>0</dd></div>
+        </dl>
+        <div class="mz-meter" aria-hidden="true"><span data-mz-meter></span></div>
+        <details class="mz-settings">
+          <summary>Alias and privacy</summary>
+          <form class="mz-form" data-mz-settings-form novalidate>
+            <div class="field">
+              <label for="mz-alias-2">Alias</label>
+              <input id="mz-alias-2" name="alias" type="text" minlength="2" maxlength="24" autocomplete="nickname" required />
+            </div>
+            <div class="field field--check"><label><input type="checkbox" name="onLeaderboard" /> Show my alias on the leaderboard</label></div>
+            <div class="field field--check"><label><input type="checkbox" name="announce" /> Announce my milestones in #ctf-live on Discord</label></div>
+            <button class="btn btn--dark btn--sm mz-save" type="submit">Save</button>
+          </form>
+        </details>
+      </div>
+    </section>
+
+    <section class="mz-missions" aria-label="Missions" data-mz-missions></section>
+
+    <section class="mz-info" aria-labelledby="mz-rules">
+      <div class="mz-info__grid">
+        <div class="mz-info__card">
+          <h2 id="mz-rules" class="mz-h3">Rules of engagement</h2>
+          <ul class="mz-list">
+            <li>Only attack <strong>Pixel Vault</strong>, the lab built for mission 06. Never test this site, OWASP, STC, Discord, Slack or GitHub.</li>
+            <li>Every mission scores once. Ties go to whoever sent their last scoring mission first; review time doesn’t count against you.</li>
+            <li>Flags are personal. Sharing them doesn’t help anyone, and organizers can take points back.</li>
+            <li>Pull requests must be genuinely useful and follow the project’s rules. No cosmetic or bulk changes for points. Ask a volunteer to look first.</li>
+            <li>Stuck? Ask in <strong>#ctf-help</strong> on Discord or flag down a volunteer.</li>
+            <li>No phone or Discord account? Ask a volunteer for the paper sheet. It’s scored separately.</li>
+          </ul>
+        </div>
+        <div class="mz-info__card">
+          <h2 class="mz-h3">Schedule</h2>
+          <ol class="mz-schedule">
+            <li><span>Breakfast</span> Scan the QR code, sign in, pick an alias, and do missions 01, 02 and 07.</li>
+            <li><span>0–2 min</span> Check in with your alias. Volunteers explain what’s in scope.</li>
+            <li><span>2–10 min</span> Find an OWASP project and its contribution rules.</li>
+            <li><span>10–20 min</span> Break into Pixel Vault and explain the fix.</li>
+            <li><span>20–32 min</span> Prepare and open a pull request with a mentor.</li>
+            <li><span>32–35 min</span> Final submissions, score checks and next steps.</li>
+          </ol>
+          <p class="mz-small">The portal stays open after the kickoff, so you can finish later. Points sent after the event count toward full completion, not the event ranking.</p>
+        </div>
+      </div>
+      <p class="mz-small mz-delete" data-delete-wrap hidden>Done with the site? <button type="button" class="linkbtn" data-delete-account>Remove your data</button> deletes your alias, submissions and points along with everything else we store.</p>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <img src="/assets/img/owasp-mcallen-logo.png" alt="OWASP McAllen" />
+        <p>Serving the greater Rio Grande Valley</p>
+      </div>
+      <div class="footer__col footer__col--features">
+        <h4>Chapter</h4>
+        <ul>
+          <li><a href="/#about">About Us</a></li>
+          <li><a href="/projects/">Projects</a></li>
+          <li><a href="/#meetings">Meetings</a></li>
+          <li><a href="/#leaders">Leaders</a></li>
+          <li><a href="mailto:damian.villarreal@owasp.org">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer__col footer__col--company">
+        <h4>OWASP</h4>
+        <ul>
+          <li><a href="https://owasp.org/chapters/mcallen" target="_blank" rel="noopener">Chapter page on owasp.org</a></li>
+          <li><a href="https://owasp.org" target="_blank" rel="noopener">OWASP Foundation</a></li>
+          <li><a href="https://owasp.org/api/slack/invite" target="_blank" rel="noopener">OWASP Slack</a></li>
+          <li><a href="https://owasp.org/www-policy/operational/code-of-conduct" target="_blank" rel="noopener">Code of Conduct</a></li>
+        </ul>
+      </div>
+      <p class="footer__copy">© 2026 OWASP McAllen. OWASP® is a registered trademark of the OWASP Foundation.</p>
+      <ul class="footer__social">
+        <li><a href="https://join.slack.com/share/enQtMTIyNjI4MTY2OTA0MjAtOWU0ODIxNDBjZTRlOWE1MzkxYzJkZTA0N2JhNzlhNzFjM2MwODE5YjFiOTYzZmRhZjI5Zjk5YmU3NjlkYjRjMA" target="_blank" rel="noopener" aria-label="Slack"><img src="/assets/icons/slack.svg" alt="" /></a></li>
+        <li><a href="https://discord.gg/aNey2x23Vs" target="_blank" rel="noopener" aria-label="Discord"><img src="/assets/icons/discord.svg" alt="" /></a></li>
+        <li><a href="https://www.linkedin.com/company/owasp-mcallen" target="_blank" rel="noopener" aria-label="LinkedIn"><img src="/assets/icons/linkedin.svg" alt="" /></a></li>
+        <li><a href="https://github.com/OWASP-McAllen" target="_blank" rel="noopener" aria-label="GitHub"><img src="/assets/icons/github.svg" alt="" /></a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/ctf.js"></script>
+</body>
+</html>

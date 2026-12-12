@@ -1,0 +1,165 @@
+// Mission Zero storage: event settings, participants, submissions and points.
+import { MAIN_COUNT, MISSION, MISSIONS } from "./missions.js";
+
+const nowSec = () => Math.floor(Date.now() / 1000);
+
+// ---- Settings ------------------------------------------------------------------
+export async function getSetting(env, key) {
+  return (await env.DB.prepare("SELECT value FROM ctf_settings WHERE key = ?").bind(key).first())?.value ?? null;
+}
+export const setSetting = (env, key, value) =>
+  env.DB.prepare("INSERT INTO ctf_settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value")
+    .bind(key, String(value)).run();
+
+// The event's phase, set by an organizer:
+//   registration  sign in and pick an alias; nothing scores yet
+//   live          the event: submissions score and count for the event ranking
+//   followup      after the event: submissions still score, but only for the
+//                 full-completion list, not the event ranking
+//   closed        nothing more can be submitted
+export const EVENT_PHASES = ["registration", "live", "followup", "closed"];
+export async function eventState(env) {
+  const [phase, disabled, liveSince] = await Promise.all([
+    getSetting(env, "phase"), getSetting(env, "disabled"), getSetting(env, "live_since"),
+  ]);
+  let off = [];
+  try { off = JSON.parse(disabled || "[]"); } catch { /* ignore */ }
+  return {
+    phase: EVENT_PHASES.includes(phase) ? phase : "registration",
+    disabled: off.filter((id) => MISSION[id]),
+    liveSince: liveSince ? Number(liveSince) : null,
+  };
+}
+export const acceptsSubmissions = (event) => event.phase === "live" || event.phase === "followup";
+
+// ---- Admins ----------------------------------------------------------------------
+// Organizers are listed by Discord user id in CTF_ADMIN_IDS (comma-separated).
+const adminIds = (env) => String(env.CTF_ADMIN_IDS || "").split(/[\s,]+/).filter(Boolean);
+export const isAdmin = (env, user) => Boolean(user) && adminIds(env).includes(user.id);
+
+export const audit = (env, admin, action, target, detail) =>
+  env.DB.prepare("INSERT INTO ctf_audit (admin_id, action, target, detail, at) VALUES (?, ?, ?, ?, ?)")
+    .bind(admin.id, action, target ?? null, detail === undefined ? null : JSON.stringify(detail), nowSec()).run();
+
+// ---- Participants ---------------------------------------------------------------
+export const getParticipant = (env, userId) =>
+  env.DB.prepare("SELECT * FROM ctf_participants WHERE user_id = ?").bind(userId).first();
+
+// Aliases are public, so keep them short and plain: letters, digits, spaces and
+// - _ . only, and no links.
+export function cleanAlias(value) {
+  const alias = String(value ?? "").normalize("NFKC").replace(/\s+/g, " ").trim();
+  if (alias.length < 2 || alias.length > 24) return { error: "Pick an alias of 2 to 24 characters." };
+  if (!/^[\p{L}\p{N}][\p{L}\p{N} ._-]*$/u.test(alias)) return { error: "Use letters, numbers, spaces, dots, dashes or underscores." };
+  if (/(https?|www\.|\.com|\.org|discord\.gg)/i.test(alias)) return { error: "Aliases can't contain links." };
+  return { alias, key: alias.toLowerCase() };
+}
+
+// ---- Submissions and points -----------------------------------------------------
+// Each mission's latest submission, with has_pending set when one is still
+// waiting for review (a later wrong answer doesn't cancel it).
+export async function latestSubmissions(env, userId) {
+  const { results } = await env.DB.prepare(
+    `SELECT s.*,
+            EXISTS (SELECT 1 FROM ctf_submissions p WHERE p.user_id = s.user_id AND p.mission = s.mission AND p.status = 'pending') AS has_pending
+     FROM ctf_submissions s
+     WHERE s.user_id = ? AND s.id = (SELECT MAX(id) FROM ctf_submissions t WHERE t.user_id = s.user_id AND t.mission = s.mission AND t.status != 'superseded')`
+  ).bind(userId).all();
+  return Object.fromEntries(results.map((r) => [r.mission, r]));
+}
+
+export async function completions(env, userId) {
+  const { results } = await env.DB.prepare("SELECT * FROM ctf_completions WHERE user_id = ?").bind(userId).all();
+  return Object.fromEntries(results.map((r) => [r.mission, r]));
+}
+
+// Records a submission. A newer pending or accepted one replaces any of the
+// participant's earlier submissions for the same mission that were still
+// waiting for review; a wrong answer leaves them waiting.
+export async function recordSubmission(env, userId, mission, { evidence, status, note, duringEvent }) {
+  const t = nowSec();
+  const supersede = status === "wrong" ? "AND 0" : "";
+  const [, inserted] = await env.DB.batch([
+    env.DB.prepare(`UPDATE ctf_submissions SET status = 'superseded' WHERE user_id = ? AND mission = ? AND status = 'pending' ${supersede}`)
+      .bind(userId, mission),
+    env.DB.prepare(
+      `INSERT INTO ctf_submissions (user_id, mission, evidence, status, note, during_event, submitted_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id`
+    ).bind(userId, mission, evidence === undefined ? null : JSON.stringify(evidence), status, note ?? null, duringEvent ? 1 : 0, t),
+  ]);
+  return { id: inserted.results[0].id, submitted_at: t };
+}
+
+// Awards a mission's points once. Returns true if this call awarded them.
+export async function credit(env, userId, mission, submission) {
+  const m = MISSION[mission];
+  const { meta } = await env.DB.prepare(
+    `INSERT OR IGNORE INTO ctf_completions (user_id, mission, points, submitted_at, credited_at, during_event, submission_id)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`
+  ).bind(userId, mission, m.points, submission.submitted_at, nowSec(), submission.during_event ? 1 : 0, submission.id).run();
+  return meta.changes === 1;
+}
+
+// Recent wrong answers, for rate limiting guesses.
+export async function recentWrong(env, userId, mission, seconds = 600) {
+  const row = await env.DB.prepare(
+    "SELECT COUNT(*) AS n FROM ctf_submissions WHERE user_id = ? AND mission = ? AND status = 'wrong' AND submitted_at > ?"
+  ).bind(userId, mission, nowSec() - seconds).first();
+  return row?.n ?? 0;
+}
+export async function recentSubmissions(env, userId, seconds = 60) {
+  const row = await env.DB.prepare("SELECT COUNT(*) AS n FROM ctf_submissions WHERE user_id = ? AND submitted_at > ?")
+    .bind(userId, nowSec() - seconds).first();
+  return row?.n ?? 0;
+}
+
+// Where each mission stands for one participant.
+export function missionStatus(m, { done, latest, event }) {
+  if (done[m.id]) return "done";
+  if (m.requires && !done[m.requires]) return "locked";
+  if (event.disabled.includes(m.id)) return "off";
+  const s = latest[m.id];
+  if (s?.status === "pending" || s?.has_pending) return "pending";
+  if (s?.status === "rejected") return "rejected";
+  return "open";
+}
+
+// ---- Leaderboard -----------------------------------------------------------------
+// Ranks by verified points, then by who sent their last credited mission first.
+// Review time doesn't count against anyone: the time used is when they sent it.
+// `scope` "event" counts only what was sent while the event was live.
+// Organizers (CTF_ADMIN_IDS) test the missions, so they're left out unless
+// includeHidden is set.
+export async function standings(env, { scope = "event", includeHidden = false, limit = 200 } = {}) {
+  const eventOnly = scope === "event" ? "AND c.during_event = 1" : "";
+  const { results } = await env.DB.prepare(
+    `SELECT p.user_id, p.alias, p.on_leaderboard,
+            COALESCE(SUM(c.points), 0) AS points,
+            COUNT(c.mission) AS missions,
+            SUM(CASE WHEN c.mission != 'stc' THEN 1 ELSE 0 END) AS main_done,
+            MAX(c.submitted_at) AS last_at,
+            (SELECT COUNT(*) FROM ctf_submissions s WHERE s.user_id = p.user_id AND s.status = 'pending') AS pending
+     FROM ctf_participants p
+     LEFT JOIN ctf_completions c ON c.user_id = p.user_id ${eventOnly}
+     ${includeHidden ? "" : "WHERE p.on_leaderboard = 1"}
+     GROUP BY p.user_id
+     ORDER BY points DESC, (last_at IS NULL), last_at ASC, p.created_at ASC
+     LIMIT ?`
+  ).bind(limit).all();
+  const admins = adminIds(env);
+  let rank = 0;
+  return results.filter((r) => includeHidden || !admins.includes(r.user_id)).map((r) => ({
+    rank: ++rank,
+    userId: r.user_id,
+    alias: r.alias,
+    points: r.points,
+    done: r.main_done ?? 0,
+    of: MAIN_COUNT,
+    bonus: r.missions > (r.main_done ?? 0),
+    pending: r.pending,
+    lastAt: r.last_at,
+    hidden: !r.on_leaderboard || admins.includes(r.user_id),
+  }));
+}
+
+export const missionIds = MISSIONS.map((m) => m.id);

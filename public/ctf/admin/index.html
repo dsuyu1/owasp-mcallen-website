@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Organizer desk | Mission Zero | OWASP McAllen</title>
+  <meta name="description" content="Mission Zero organizer desk." />
+  <meta name="robots" content="noindex" />
+  <link rel="icon" type="image/png" href="/assets/img/owasp-mcallen-logo-dark.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Darker+Grotesque:wght@500;600;700&family=Inter:wght@300;400;500&family=Manrope:wght@200;300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="page-ctf page-ctf-admin">
+  <!-- ============ NAV ============ -->
+  <header class="nav">
+    <div class="container nav__inner">
+      <a href="/" class="nav__logo" aria-label="OWASP McAllen home">
+        <img src="/assets/img/owasp-mcallen-logo.png" alt="OWASP McAllen" />
+      </a>
+      <button class="nav__toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav-menu">
+        <span></span><span></span><span></span>
+      </button>
+      <nav id="nav-menu" class="nav__menu">
+        <ul class="nav__items">
+          <li><a href="/">Home</a></li>
+          <li><a href="/#about">About us</a></li>
+          <li><a href="/projects/">Projects</a></li>
+          <li><a href="/ctf/" aria-current="page">CTF</a></li>
+          <li><a href="/#meetings">Meetings</a></li>
+          <li><a href="/#leaders">Leaders</a></li>
+        </ul>
+        <div class="nav__actions">
+          <div class="nav__auth" data-auth hidden></div>
+          <a href="https://owasp.org/chapters/mcallen#chapter-application-form" class="btn btn--outline nav__cta" target="_blank" rel="noopener">Join chapter</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="mz-admin" data-mz-admin-root aria-labelledby="mz-admin-title">
+      <div class="mz-admin__head">
+        <div>
+          <p class="mz-kicker">Mission Zero</p>
+          <h1 id="mz-admin-title" class="mz-h1">Organizer desk</h1>
+        </div>
+        <div class="mz-admin__tools">
+          <button type="button" class="btn btn--outline mz-btn mz-btn--sm" data-mz-refresh>Refresh</button>
+          <a class="btn btn--outline mz-btn mz-btn--sm" href="/api/ctf/admin/export" data-mz-export>Export CSV</a>
+          <a class="btn btn--outline mz-btn mz-btn--sm" href="/ctf/leaderboard/" target="_blank" rel="noopener">Leaderboard ↗</a>
+        </div>
+      </div>
+      <div class="notice" data-notice role="status"></div>
+      <p class="mz-sub" data-mz-gate hidden></p>
+
+      <div class="mz-admin__grid" data-mz-admin hidden>
+        <div class="mz-card">
+          <h2 class="mz-h3">Event</h2>
+          <form class="mz-form" data-mz-event-form>
+            <fieldset class="field">
+              <legend>Phase</legend>
+              <div class="choices">
+                <label><input type="radio" name="phase" value="registration" /> Registration: sign in and pick aliases, nothing scores</label>
+                <label><input type="radio" name="phase" value="live" /> Live: submissions score for the event ranking</label>
+                <label><input type="radio" name="phase" value="followup" /> Follow-up: submissions score for full completion only</label>
+                <label><input type="radio" name="phase" value="closed" /> Closed: nothing can be submitted</label>
+              </div>
+            </fieldset>
+            <fieldset class="field">
+              <legend>Paused missions</legend>
+              <div class="choices mz-choices-cols" data-mz-disabled></div>
+            </fieldset>
+            <div class="field">
+              <label for="mz-prsince">Pull requests count if opened after</label>
+              <input id="mz-prsince" name="prSince" type="datetime-local" />
+              <span class="field__hint">Your local time. Leave empty for midnight on Dec 12, 2026 (McAllen time).</span>
+            </div>
+            <button class="btn btn--dark btn--sm mz-save" type="submit">Save event settings</button>
+          </form>
+          <p class="mz-small" data-mz-config></p>
+        </div>
+
+        <div class="mz-card">
+          <h2 class="mz-h3">Handler codes (mission 08)</h2>
+          <form class="mz-form mz-inline" data-mz-code-form>
+            <div class="field">
+              <label for="mz-code">Code from the Slack message</label>
+              <input id="mz-code" name="code" type="text" maxlength="20" placeholder="MZ-ABCD-EFGH" autocomplete="off" spellcheck="false" />
+            </div>
+            <div class="mz-inline__btns">
+              <button class="btn btn--outline mz-btn mz-btn--sm" type="button" data-mz-code-lookup>Look up</button>
+              <button class="btn btn--dark btn--sm mz-save" type="submit">Approve</button>
+            </div>
+          </form>
+          <p class="mz-small" data-mz-code-result role="status"></p>
+          <h2 class="mz-h3 mz-mt">Post to Discord</h2>
+          <div class="mz-inline__btns">
+            <button type="button" class="btn btn--outline mz-btn mz-btn--sm" data-mz-post="event">Post event top 10</button>
+            <button type="button" class="btn btn--outline mz-btn mz-btn--sm" data-mz-post="all">Post all-time top 10</button>
+          </div>
+          <p class="mz-small" data-mz-counts></p>
+        </div>
+
+        <div class="mz-card mz-card--wide">
+          <h2 class="mz-h3">Waiting for review <span class="mz-count" data-mz-queue-count></span></h2>
+          <div data-mz-queue></div>
+        </div>
+
+        <div class="mz-card mz-card--wide">
+          <h2 class="mz-h3">Standings</h2>
+          <div class="mz-tabs" role="group" aria-label="Which points">
+            <button type="button" class="mz-tab" data-admin-scope="event" aria-pressed="true">Event</button>
+            <button type="button" class="mz-tab" data-admin-scope="all" aria-pressed="false">All verified</button>
+          </div>
+          <div class="mz-board__table">
+            <table>
+              <thead><tr><th scope="col">#</th><th scope="col">Alias</th><th scope="col">Points</th><th scope="col">Missions</th><th scope="col">Pending</th><th scope="col"></th></tr></thead>
+              <tbody data-mz-admin-rows></tbody>
+            </table>
+          </div>
+          <div class="mz-person" data-mz-person hidden></div>
+        </div>
+
+        <div class="mz-card mz-card--wide">
+          <h2 class="mz-h3">Audit log</h2>
+          <ol class="mz-audit" data-mz-audit></ol>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <img src="/assets/img/owasp-mcallen-logo.png" alt="OWASP McAllen" />
+        <p>Serving the greater Rio Grande Valley</p>
+      </div>
+      <div class="footer__col footer__col--features">
+        <h4>Chapter</h4>
+        <ul>
+          <li><a href="/#about">About Us</a></li>
+          <li><a href="/projects/">Projects</a></li>
+          <li><a href="/#meetings">Meetings</a></li>
+          <li><a href="/#leaders">Leaders</a></li>
+          <li><a href="mailto:damian.villarreal@owasp.org">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer__col footer__col--company">
+        <h4>OWASP</h4>
+        <ul>
+          <li><a href="https://owasp.org/chapters/mcallen" target="_blank" rel="noopener">Chapter page on owasp.org</a></li>
+          <li><a href="https://owasp.org" target="_blank" rel="noopener">OWASP Foundation</a></li>
+          <li><a href="https://owasp.org/api/slack/invite" target="_blank" rel="noopener">OWASP Slack</a></li>
+          <li><a href="https://owasp.org/www-policy/operational/code-of-conduct" target="_blank" rel="noopener">Code of Conduct</a></li>
+        </ul>
+      </div>
+      <p class="footer__copy">© 2026 OWASP McAllen. OWASP® is a registered trademark of the OWASP Foundation.</p>
+      <ul class="footer__social">
+        <li><a href="https://join.slack.com/share/enQtMTIyNjI4MTY2OTA0MjAtOWU0ODIxNDBjZTRlOWE1MzkxYzJkZTA0N2JhNzlhNzFjM2MwODE5YjFiOTYzZmRhZjI5Zjk5YmU3NjlkYjRjMA" target="_blank" rel="noopener" aria-label="Slack"><img src="/assets/icons/slack.svg" alt="" /></a></li>
+        <li><a href="https://discord.gg/aNey2x23Vs" target="_blank" rel="noopener" aria-label="Discord"><img src="/assets/icons/discord.svg" alt="" /></a></li>
+        <li><a href="https://www.linkedin.com/company/owasp-mcallen" target="_blank" rel="noopener" aria-label="LinkedIn"><img src="/assets/icons/linkedin.svg" alt="" /></a></li>
+        <li><a href="https://github.com/OWASP-McAllen" target="_blank" rel="noopener" aria-label="GitHub"><img src="/assets/icons/github.svg" alt="" /></a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/ctf-admin.js"></script>
+</body>
+</html>

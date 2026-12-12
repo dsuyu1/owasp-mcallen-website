@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resources | Mission Zero | OWASP McAllen</title>
+  <meta name="description" content="Links and rules for Mission Zero, the OWASP McAllen kickoff scavenger hunt." />
+  <link rel="icon" type="image/png" href="/assets/img/owasp-mcallen-logo-dark.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Darker+Grotesque:wght@500;600;700&family=Inter:wght@300;400;500&family=Manrope:wght@200;300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="page-ctf">
+  <!-- ============ NAV ============ -->
+  <header class="nav">
+    <div class="container nav__inner">
+      <a href="/" class="nav__logo" aria-label="OWASP McAllen home">
+        <img src="/assets/img/owasp-mcallen-logo.png" alt="OWASP McAllen" />
+      </a>
+      <button class="nav__toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav-menu">
+        <span></span><span></span><span></span>
+      </button>
+      <nav id="nav-menu" class="nav__menu">
+        <ul class="nav__items">
+          <li><a href="/">Home</a></li>
+          <li><a href="/#about">About us</a></li>
+          <li><a href="/projects/">Projects</a></li>
+          <li><a href="/ctf/" aria-current="page">CTF</a></li>
+          <li><a href="/#meetings">Meetings</a></li>
+          <li><a href="/#leaders">Leaders</a></li>
+        </ul>
+        <div class="nav__actions">
+          <div class="nav__auth" data-auth hidden></div>
+          <a href="https://owasp.org/chapters/mcallen#chapter-application-form" class="btn btn--outline nav__cta" target="_blank" rel="noopener">Join chapter</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="phead">
+      <p class="mz-kicker">Mission Zero</p>
+      <h1 class="section-title">Resources and <span class="hl">rules</span></h1>
+      <p class="phead__lead">Everything the missions point to, in one place. All of it is public and free.</p>
+    </section>
+    <section class="mz-info">
+      <div class="mz-info__grid">
+        <div class="mz-info__card">
+          <h2 class="mz-h3">Community</h2>
+          <ul class="mz-list mz-links-list">
+            <li><a href="https://discord.gg/aNey2x23Vs" target="_blank" rel="noopener">OWASP McAllen Discord</a>: #mission-zero for instructions, #ctf-help for help, #ctf-live and #ctf-leaderboard for news.</li>
+            <li><a href="https://owasp.org/chapters/mcallen" target="_blank" rel="noopener">OWASP McAllen chapter page</a>: press <em>Join Chapter</em> and sign in with a free owasp.org account.</li>
+            <li><a href="https://owasp.org/slack/invite" target="_blank" rel="noopener">Join OWASP Slack</a>, the global OWASP workspace.</li>
+            <li><a href="https://owasp.org/join-community" target="_blank" rel="noopener">OWASP community participation</a></li>
+          </ul>
+        </div>
+        <div class="mz-info__card">
+          <h2 class="mz-h3">AppSec</h2>
+          <ul class="mz-list mz-links-list">
+            <li><a href="https://owasp.org/Top10/2025/" target="_blank" rel="noopener">OWASP Top 10:2025</a></li>
+            <li><a href="https://owasp.org/Top10/2025/A01_2025-Broken_Access_Control/" target="_blank" rel="noopener">A01:2025 Broken Access Control</a>, the bug behind Pixel Vault.</li>
+            <li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html" target="_blank" rel="noopener">OWASP Authorization Cheat Sheet</a></li>
+            <li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html" target="_blank" rel="noopener">IDOR Prevention Cheat Sheet</a></li>
+          </ul>
+        </div>
+        <div class="mz-info__card">
+          <h2 class="mz-h3">Projects and pull requests</h2>
+          <ul class="mz-list mz-links-list">
+            <li><a href="https://owasp.org/projects" target="_blank" rel="noopener">OWASP project directory</a> and <a href="https://nest.owasp.org/projects" target="_blank" rel="noopener">OWASP Nest</a>.</li>
+            <li>Beginner-friendly: <a href="https://github.com/juice-shop/juice-shop" target="_blank" rel="noopener">Juice Shop</a> (send pull requests to <code>develop</code>, sign off commits, and say whether you used AI: it bans spam pull requests from events), <a href="https://github.com/WebGoat/WebGoat" target="_blank" rel="noopener">WebGoat</a>, <a href="https://github.com/OWASP/ASVS" target="_blank" rel="noopener">ASVS</a> (open an issue first), <a href="https://github.com/OWASP/Nest" target="_blank" rel="noopener">Nest</a> (get assigned first).</li>
+            <li><a href="https://docs.github.com/en/repositories/working-with-files/managing-files/editing-files" target="_blank" rel="noopener">GitHub: edit, commit and open a pull request in the browser</a>, no Git install needed.</li>
+            <li>ZAP left OWASP in 2023. It’s a great tool, but it doesn’t count for mission 10.</li>
+          </ul>
+        </div>
+        <div class="mz-info__card">
+          <h2 class="mz-h3">Rules</h2>
+          <ul class="mz-list">
+            <li>Only attack Pixel Vault. Never test this site, OWASP, STC, Discord, Slack or GitHub.</li>
+            <li>Read the project’s CONTRIBUTING file, check existing issues and pull requests, and follow any assignment or approval rules.</li>
+            <li>Explain what you changed and why, and follow the project’s rules on AI-assisted work.</li>
+            <li>No duplicate, cosmetic-for-points, bulk or low-quality AI changes. Never demand a merge.</li>
+            <li>Out of time? Save a draft, tick <em>I need a mentor</em> on mission 10, and finish later.</li>
+            <li>The <a href="https://owasp.org/www-policy/operational/code-of-conduct" target="_blank" rel="noopener">OWASP Code of Conduct</a> applies everywhere.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="mz-cta-row"><a class="btn btn--dark mz-btn" href="/ctf/">Back to Mission Zero</a></p>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <img src="/assets/img/owasp-mcallen-logo.png" alt="OWASP McAllen" />
+        <p>Serving the greater Rio Grande Valley</p>
+      </div>
+      <div class="footer__col footer__col--features">
+        <h4>Chapter</h4>
+        <ul>
+          <li><a href="/#about">About Us</a></li>
+          <li><a href="/projects/">Projects</a></li>
+          <li><a href="/#meetings">Meetings</a></li>
+          <li><a href="/#leaders">Leaders</a></li>
+          <li><a href="mailto:damian.villarreal@owasp.org">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer__col footer__col--company">
+        <h4>OWASP</h4>
+        <ul>
+          <li><a href="https://owasp.org/chapters/mcallen" target="_blank" rel="noopener">Chapter page on owasp.org</a></li>
+          <li><a href="https://owasp.org" target="_blank" rel="noopener">OWASP Foundation</a></li>
+          <li><a href="https://owasp.org/api/slack/invite" target="_blank" rel="noopener">OWASP Slack</a></li>
+          <li><a href="https://owasp.org/www-policy/operational/code-of-conduct" target="_blank" rel="noopener">Code of Conduct</a></li>
+        </ul>
+      </div>
+      <p class="footer__copy">© 2026 OWASP McAllen. OWASP® is a registered trademark of the OWASP Foundation.</p>
+      <ul class="footer__social">
+        <li><a href="https://join.slack.com/share/enQtMTIyNjI4MTY2OTA0MjAtOWU0ODIxNDBjZTRlOWE1MzkxYzJkZTA0N2JhNzlhNzFjM2MwODE5YjFiOTYzZmRhZjI5Zjk5YmU3NjlkYjRjMA" target="_blank" rel="noopener" aria-label="Slack"><img src="/assets/icons/slack.svg" alt="" /></a></li>
+        <li><a href="https://discord.gg/aNey2x23Vs" target="_blank" rel="noopener" aria-label="Discord"><img src="/assets/icons/discord.svg" alt="" /></a></li>
+        <li><a href="https://www.linkedin.com/company/owasp-mcallen" target="_blank" rel="noopener" aria-label="LinkedIn"><img src="/assets/icons/linkedin.svg" alt="" /></a></li>
+        <li><a href="https://github.com/OWASP-McAllen" target="_blank" rel="noopener" aria-label="GitHub"><img src="/assets/icons/github.svg" alt="" /></a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/auth.js"></script>
+
+</body>
+</html>
