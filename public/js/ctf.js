@@ -373,7 +373,7 @@
         // Scored earlier (another tab, or an organizer): no new points.
         const already = result.already === true || result.message === "Already verified.";
         lead = [already ? `${what} was already verified.` : `${what} complete: +${m.points} points.`, "ok"];
-      } else if (result.status === "pending") lead = [`${what} sent. An organizer will review it.`, "info"];
+      } else if (result.status === "pending") lead = [`${what} sent. The bot will check it shortly.`, "info"];
       if (lead) notify(...lead);
     } catch {
       msg.textContent = "Couldn’t reach the site. Check your connection and try again.";

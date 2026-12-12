@@ -59,6 +59,7 @@ migrations/                   D1 schema (0001 users/sessions/interests, 0002 gro
 workers/mailer/               owaspmcallen-mailer, the Worker that sends application emails
 workers/ctf-lab/              owaspmcallen-ctf-lab, Pixel Vault, the deliberately vulnerable lab for mission 06
 workers/checkin-ping/         owaspmcallen-checkin-ping, the cron that triggers the 8 AM check-in ping on kickoff day
+workers/ctf-clock/            owaspmcallen-ctf-clock, the cron that runs the Mission Zero autopilot every minute on kickoff day
 tools/build-preview.py        builds offline preview files
 ```
 
@@ -195,16 +196,16 @@ Mission Zero is the kickoff's AppSec scavenger hunt: ten missions worth 1,000 po
 | # | Mission | Points | How it's checked |
 | --- | --- | --- | --- |
 | 01 | Join the Discord server | 50 | The bot checks membership |
-| 02 | Join the chapter on owasp.org | 100 | An organizer confirms |
+| 02 | Join the chapter on owasp.org | 100 | Screenshot through `/mission-zero proof`, checked by the bot |
 | 03 | Top 10:2025 quiz | 100 | All six answers right |
-| 04 | Find an OWASP project | 100 | Repo on the OWASP list scores at once; other repos go to an organizer; ZAP is refused |
+| 04 | Find an OWASP project | 100 | Repo on the OWASP list scores at once; the bot checks other repos; ZAP is refused |
 | 05 | Hidden flag on `/ctf/signal/` | 75 | Per-person flag in an HTML comment and the `X-Mission-Zero-Signal` header |
-| 06 | Pixel Vault access-control lab | 175 | Per-person flag, plus an explanation; unclear explanations go to a volunteer |
-| 07 | Introduce yourself on OWASP Slack | 50 | An organizer confirms |
-| 08 | DM the handler a code on Slack | 50 | The handler approves the code on the organizer desk; unlocks 09 |
+| 06 | Pixel Vault access-control lab | 175 | Per-person flag, plus an explanation; the bot reads explanations the site can't match |
+| 07 | Introduce yourself on OWASP Slack | 50 | Screenshot through `/mission-zero proof`, checked by the bot |
+| 08 | DM the handler a code on Slack | 50 | Screenshot of the DM through `/mission-zero proof`; the bot matches the code (the handler can still approve codes on the desk); unlocks 09 |
 | 09 | Link GitHub | 50 | Per-person code in the GitHub bio, plus a three-question quiz |
-| 10 | Open a pull request to an OWASP project | 250 | GitHub checks (author is the linked account, opened after the start, unique), then an organizer reviews every one |
-| B | STC questions | +50 | Matching answers score at once; others go to a volunteer |
+| 10 | Open a pull request to an OWASP project | 250 | GitHub checks (author is the linked account, opened after the start, unique), then the bot reviews every one |
+| B | STC questions | +50 | Matching answers score at once; the bot checks the rest |
 
 Scoring is idempotent: each mission scores once. The leaderboard ranks by points, then by who sent their last scoring mission first; the time used is when they sent it, so slow reviews don't cost anyone. It shows aliases only, and anyone can play unranked. Milestones go to `#ctf-live` only for people who opted in. Submissions are rate-limited (12 a minute, 6 wrong answers per mission in 10 minutes).
 
@@ -223,7 +224,29 @@ Scoring is idempotent: each mission scores once. The leaderboard ranks by points
 | `CTF_LEADERBOARD_WEBHOOK_URL` | secret | Discord webhook for `#ctf-leaderboard` (optional) |
 | `GITHUB_TOKEN` | secret | Fine-grained GitHub token with no extra permissions, for a higher API limit (optional but recommended) |
 
-Mission 01 needs the Discord bot. Without it, or when GitHub can't be reached, those missions go to an organizer instead of failing. The site makes its own secret for flags and codes the first time it needs one and keeps it in D1 (`ctf_settings`).
+Mission 01 needs the Discord bot. When Discord or GitHub can't be reached, those missions wait as pending instead of failing, and the autopilot checks them again a minute later. The site makes its own secret for flags and codes the first time it needs one and keeps it in D1 (`ctf_settings`).
+
+### Mission Zero autopilot
+
+Nobody has to staff the organizer desk: the chapter's Discord bot and Claude do the reviews, and the results post themselves at noon.
+
+- **What's automatic.** `GET/POST /api/ctf/tick` (`functions/api/ctf/tick.js`) runs once a minute. Each run registers the `/mission-zero` command, reviews up to `CTF_AUTOPILOT_BATCH` pending submissions (default 2), oldest first (`functions/_lib/ctf/autopilot.js`), and after close posts the final standings once (`functions/_lib/ctf/results.js`). Anyone can call it: it only works from 3 hours before the hunt to 12 hours after, runs one at a time, at most every 20 seconds, and returns counts only (`claude: "missing"` means `ANTHROPIC_API_KEY` isn't set on the Pages project; `gave_up` counts submissions waiting for an organizer). The default batch keeps a run under the Workers Free plan's 50 D1 queries per request; on Workers Paid set `CTF_AUTOPILOT_BATCH=5`. Screenshot reviews need Workers Paid to be safe: on Free, each request gets 10 ms of CPU, and a large screenshot can come close to that.
+- **Reviews.** Deterministic checks come first: the bot re-checks Discord membership (01), the GitHub bio (09) and the pull request (10) when they couldn't be checked at the time, and compares the code in a mission 08 screenshot with the agent's own code on the server. Claude (`claude-opus-5-5`, `functions/_lib/ctf/claude.js`) reads screenshots, mission 06 explanations, unknown mission 04 repositories, pull request quality and STC answers. It reports facts in a fixed JSON schema and the server decides; a fork, or a new or personal repository off the OWASP list, never passes as an OWASP project for 04 or 10, whatever it says. Evidence goes to the model as untrusted data, and anything aimed at the reviewer is rejected ("Nice try, agent"). Participants only ever see fixed notes; the model's rationale is in the audit log (`autopilot` entries). A refusal, a timeout or bad output never accepts anything: the submission is tried again after 30 seconds, and after 3 failed tries (or at once if Claude rejects the request itself, such as a bad key) it stays pending for an organizer and the bot says so in `#volunteers`, at most every 30 minutes. Without `ANTHROPIC_API_KEY`, the model's missions just stay pending, `/mission-zero proof` and `help` say the bot can't help right now, and website-only 02/07/08 wait for an organizer.
+- **02, 07, 08 need a screenshot.** Participants send it with `/mission-zero proof` in Discord (an ephemeral reply, the result in seconds; up to 3.5 MB, which is the API's 5 MB once encoded). A website-only submission of those waits 15 minutes for the screenshot, then gets a note pointing to `/mission-zero proof`; while a screenshot is being checked, the site refuses a new one for that mission so it can't replace the screenshot. A screenshot (the same file) counts for one agent only, and so does a Slack introduction (by its author); the author must match the Slack name sent on the site. A Slack workspace name that's visible and isn't OWASP's is rejected. These are low-assurance checks (a cropped or edited screenshot can still pass), so 02, 07 and 08 are worth little; Damian can still approve handler codes on the desk. Mentor requests (10 without a link) are marked handled with a pointer to `/mission-zero help`, and the bot posts a heads-up in `#volunteers` (no pings, at most once per agent every 30 minutes).
+- **Discord.** `/mission-zero proof | help | status`, answered at `/api/discord/interactions` (`functions/_lib/ctf/commands.js`). Every request's Ed25519 signature is checked. The tick sets the app's Interactions Endpoint URL to `https://owaspmcallen.org/api/discord/interactions` if it's empty (it never changes one set to another URL: the tick status then says `endpoint_elsewhere`), and creates or updates only its own guild command. `help` answers from the public mission text only (10 questions per person in 10 minutes); `status` shows alias, points, missions and event rank. Someone without an alias is sent to the site first. The bot's messages never mention anyone.
+- **Results.** After noon the bot posts the event top 10 in #announcements, waiting until no submission sent during the event is pending, or 30 minutes, whichever comes first. It posts once (claim, Discord nonce, 10-second timeout, like the check-in ping), and also to `CTF_LEADERBOARD_WEBHOOK_URL` if set.
+- **Cron.** `workers/ctf-clock` calls the tick every minute from 7:00 AM to 12:59 PM McAllen time on Dec 12 (and once more 30 seconds later when a run reviewed a full batch). Deploy it from its folder with `npx wrangler deploy`; delete it after the kickoff. Before the first tick, deploy the site with `/api/discord/interactions`, and check that `ANTHROPIC_API_KEY` is a secret of the Pages project's Production environment (not of a Worker); the first tick should say `setup: "ok"` and `claude: "ok"`.
+- **Overriding.** Everything on the organizer desk still works and wins: review a pending submission yourself, approve handler codes, revoke points (the bot's accepts included), pause a mission (the bot then leaves that mission's queue alone too), or move the phase early. The bot only touches submissions that are still pending.
+- **Off switch.** To stop the bot reviewing anything (the tick, `/mission-zero proof` and `help`), run `npx wrangler d1 execute owasp-mcallen --remote --command "INSERT OR REPLACE INTO ctf_settings (key, value) VALUES ('autopilot', 'off')"`; delete that row to turn it back on. The tick still registers the command and posts the results. To skip the results post, insert `('results_announced', '{"skipped":true}')` before noon.
+
+| Name | Type | What |
+| --- | --- | --- |
+| `ANTHROPIC_API_KEY` | secret | Claude API key for reviews and `/mission-zero help` |
+| `DISCORD_PUBLIC_KEY` | text | optional: the app's public key (General Information); otherwise the bot looks it up |
+| `DISCORD_VOLUNTEERS_CHANNEL_ID` | text | optional: where mentor requests and "the bot couldn't review this" alerts go (already used for volunteers) |
+| `CTF_AUTOPILOT_BATCH` | text | optional: reviews per tick, 1 to 10 (default 2; 5 on Workers Paid) |
+
+Test-only (never set in production): `ANTHROPIC_BASE_URL`, `SITE_URL`, `DISCORD_CDN_TEST_HOST`, `CTF_LIVE_AT`, `CTF_CLOSE_AT`.
 
 **Privacy.** Participants' data hangs off their Discord account, so "Remove your data" deletes their alias, submissions and points too. After the event, export the results and delete what isn't needed.
 

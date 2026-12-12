@@ -77,7 +77,7 @@ export const MISSIONS = [
     id: "chapter", n: "02", phase: "recruitment", points: 100, kind: "form",
     title: "Local operative",
     task: "Join the McAllen chapter on owasp.org. Open the chapter page and press Join Chapter. Sign in or create a free owasp.org account, then press Join Chapter again. It should say “You're a member of OWASP McAllen”. No paid membership needed.",
-    criteria: "An organizer confirms you joined. Show them that screen on your phone, or tell us the name you joined with.",
+    criteria: "Send the name you joined with here, then post a screenshot of the “You're a member of OWASP McAllen” screen with /mission-zero proof in our Discord. The bot checks it.",
     links: [{ label: "OWASP McAllen chapter page", href: CHAPTER_PAGE }],
     fields: [{ name: "joined_as", label: "Name or email username you joined with", max: 80, required: true }],
   },
@@ -122,7 +122,7 @@ export const MISSIONS = [
     id: "lab", n: "06", phase: "appsec", points: 175, kind: "flag",
     title: "Access denied?",
     task: "Pixel Vault is a photo site with synthetic data, built to be broken. Find a private photo you shouldn't be able to see, take the flag from it, and explain how the server should have stopped you. Only test the lab: never the chapter site, OWASP or STC systems.",
-    criteria: "Your lab flag, plus an explanation of server-side authorization. A volunteer reads explanations that don't clearly cover it.",
+    criteria: "Your lab flag, plus an explanation of server-side authorization. The bot reads explanations the site can't match on its own.",
     links: [{ label: "Open Pixel Vault (your lab)", href: "/api/ctf/lab" }, { label: "A01:2025 Broken Access Control", href: A01 }],
     fields: [
       { name: "flag", label: "Flag", max: 200, required: true, placeholder: "MZ{gallery-…}" },
@@ -133,7 +133,7 @@ export const MISSIONS = [
     id: "slack", n: "07", phase: "connection", points: 50, kind: "form",
     title: "Global contact",
     task: "Join OWASP Slack, then find the OWASP McAllen chapter channel and introduce yourself there. To find it, search Channels in Slack for “mcallen”, or ask a volunteer for the link.",
-    criteria: "An organizer finds your introduction. A link to the message makes that quick (in Slack: ⋮ More actions → Copy link).",
+    criteria: "Send your Slack name here, then post a screenshot of your introduction in the McAllen channel with /mission-zero proof in our Discord. The bot checks it.",
     links: [{ label: "Join OWASP Slack", href: SLACK_INVITE }],
     fields: [
       { name: "slack_name", label: "Your Slack display name", max: 80, required: true },
@@ -143,8 +143,8 @@ export const MISSIONS = [
   {
     id: "handler", n: "08", phase: "connection", points: 50, kind: "code",
     title: "Contact the handler",
-    task: "Find Damian Villarreal on OWASP Slack and send him a direct message with your mission identifier (below). Then press the button so the handler knows to look.",
-    criteria: "The handler finds your identifier and approves it. That unlocks mission 09.",
+    task: "Find Damian Villarreal on OWASP Slack and send him a direct message with your mission identifier (below). Then press the button, and post a screenshot of your sent message with /mission-zero proof in our Discord.",
+    criteria: "The bot finds your own identifier in your screenshot of the message to Damian and approves it. That unlocks mission 09.",
     links: [{ label: "OWASP Slack", href: "https://owasp.slack.com" }],
     action: "I sent it",
   },
@@ -165,7 +165,7 @@ export const MISSIONS = [
     id: "pr", n: "10", phase: "contribution", points: 250, kind: "form", requires: "github",
     title: "Leave your mark",
     task: "Open one useful pull request to an OWASP project that accepts it. Follow its contribution rules (some need an issue or an assignment first), explain what changed and why, and say if you used AI. Ask a volunteer to look it over before you submit. Nobody has to merge it.",
-    criteria: "A pull request you opened today on an OWASP repository, from the GitHub account you linked. An organizer reviews every one for quality. Not finished? Save a draft and ask for a mentor: the mission stays pending.",
+    criteria: "A pull request you opened today on an OWASP repository, from the GitHub account you linked. The bot reviews every one for quality. Not finished? Tick “I need a mentor” and ask /mission-zero help in our Discord.",
     links: [
       { label: "GitHub: propose changes in the browser", href: "https://docs.github.com/en/repositories/working-with-files/managing-files/editing-files" },
       { label: "OWASP project directory", href: "https://owasp.org/projects" },
@@ -180,7 +180,7 @@ export const MISSIONS = [
     id: "stc", n: "B", phase: null, points: 50, kind: "form", bonus: true,
     title: "Local intelligence",
     task: "Our host is South Texas College. Find its cybersecurity program page and answer three questions.",
-    criteria: "Correct answers score right away; a volunteer checks anything the site can't match.",
+    criteria: "Correct answers score right away; the bot checks anything the site can't match.",
     links: [{ label: "STC Cybersecurity program", href: "https://www.southtexascollege.edu/academics/cybersecurity/" }],
     fields: [
       { name: "degree", label: "Which degree does the program offer?", max: 160, required: true },

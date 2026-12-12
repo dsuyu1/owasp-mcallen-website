@@ -91,6 +91,16 @@ const keptAnswers = (mission, answers) =>
 
 const sameFlag = (a, b) => text(a).toLowerCase() === String(b).toLowerCase();
 
+// 02, 07 and 08 are proven with a /mission-zero proof screenshot. While one is
+// still being checked, a website submission would replace (supersede) it, so
+// it's refused instead (422, nothing recorded).
+async function proofInReview(env, userId, mission) {
+  const row = await env.DB.prepare(
+    "SELECT 1 AS x FROM ctf_submissions WHERE user_id = ? AND mission = ? AND status = 'pending' AND json_extract(evidence, '$.via') = 'discord' LIMIT 1"
+  ).bind(userId, mission).first();
+  if (row) throw new Invalid("Your /mission-zero screenshot for this mission is still being checked. Wait for the result in Discord or on this page, or send a new screenshot with /mission-zero proof.");
+}
+
 export const GRADERS = {
   async discord({ env, user }) {
     if (!env.DISCORD_BOT_TOKEN) return { status: "pending", message: "An organizer will check that you're in the server." };
@@ -101,15 +111,16 @@ export const GRADERS = {
       // Discord down, rate limited or the bot misconfigured: the organizer queue
       // can still credit it, and checking again later replaces this.
       console.error("discord member check failed", e.status, e.code, e.message);
-      return { status: "pending", checks: { discord: e.message }, message: "Discord didn't answer. An organizer will check you're in the server." };
+      return { status: "pending", checks: { discord: e.message }, message: "Discord didn't answer. The bot will check again in a minute." };
     }
     if (member) return { status: "accepted", message: "You're in the OWASP McAllen server." };
     return { status: "wrong", message: "You aren't in the OWASP McAllen server yet. Join it, then check again." };
   },
 
-  async chapter({ body }) {
+  async chapter({ env, user, body }) {
+    await proofInReview(env, user.id, "chapter");
     const evidence = readFields(MISSION.chapter, body);
-    return { status: "pending", evidence, message: "Waiting for an organizer to confirm you joined the chapter." };
+    return { status: "pending", evidence, message: "Now post a screenshot of the “You're a member of OWASP McAllen” screen with /mission-zero proof in our Discord so the bot can verify it." };
   },
 
   async top10({ body }) {
@@ -142,7 +153,7 @@ export const GRADERS = {
       const checks = { repo: "not on the OWASP owner list" };
       if (looked?.found === false) checks.github = "GitHub doesn't know this repository (private, renamed or a typo?)";
       if (looked?.found === null) checks.github = "not checked: GitHub didn't answer";
-      return { status: "pending", evidence, checks, message: "We don't recognize that repository as an OWASP project; an organizer will check it." };
+      return { status: "pending", evidence, checks, message: "We don't recognize that repository as an OWASP project, so the bot will look it up in a minute." };
     }
     if (/^www-/i.test(repo.repo)) {
       return { status: "accepted", evidence, message: "Good find. That repository holds the project's website page. If the project's code lives elsewhere, use the code repository for mission 10." };
@@ -177,20 +188,22 @@ export const GRADERS = {
       return { status: "wrong", evidence, message: "That isn't your lab flag. Open Pixel Vault from this page so your own flag shows, then copy it again." };
     }
     if (explainsServerSideAuthz(evidence.explanation)) return { status: "accepted", evidence, message: "Flag and explanation accepted." };
-    return { status: "pending", evidence, checks: { flag: "correct" }, message: "Your flag is right. A volunteer will read your explanation." };
+    return { status: "pending", evidence, checks: { flag: "correct" }, message: "Your flag is right. The bot will read your explanation in a minute." };
   },
 
-  async slack({ body }) {
+  async slack({ env, user, body }) {
+    await proofInReview(env, user.id, "slack");
     const evidence = readFields(MISSION.slack, body);
     // A message's own link (⋮ → Copy link), not the channel's address in the web app.
     if (evidence.permalink && !/^https:\/\/[a-z0-9-]+\.slack\.com\/archives\/[A-Z0-9]+\/p\d+/i.test(evidence.permalink)) {
       throw new Invalid("Check the highlighted fields.", { permalink: "That isn't a message link. In Slack, open your message's ⋮ menu and choose Copy link, or leave this empty." });
     }
-    return { status: "pending", evidence, message: "Waiting for an organizer to find your introduction." };
+    return { status: "pending", evidence, message: "Now post a screenshot of your introduction with /mission-zero proof in our Discord so the bot can verify it." };
   },
 
-  async handler({ participant }) {
-    return { status: "pending", evidence: { code: participant.handler_code }, message: `The handler will look for ${participant.handler_code} in their messages.` };
+  async handler({ env, user, participant }) {
+    await proofInReview(env, user.id, "handler");
+    return { status: "pending", evidence: { code: participant.handler_code }, message: `Now post a screenshot of your Slack message to Damian with ${participant.handler_code} in it, with /mission-zero proof in our Discord.` };
   },
 
   async github({ env, user, participant, body }) {
@@ -204,7 +217,7 @@ export const GRADERS = {
       gh = await githubUser(env, login);
     } catch (e) {
       if (!(e instanceof GitHubUnavailable)) throw e;
-      return { status: "pending", evidence: { login, code, profile: `https://github.com/${login}` }, checks: { github: e.message }, message: "GitHub didn't answer. An organizer will check your bio." };
+      return { status: "pending", evidence: { login, code, profile: `https://github.com/${login}` }, checks: { github: e.message }, message: "GitHub didn't answer. The bot will check your bio again in a minute." };
     }
     if (!gh) return { status: "wrong", evidence: { login }, message: `There's no GitHub user called ${login}.` };
     if (!String(gh.bio || "").toLowerCase().includes(code)) {
@@ -229,7 +242,7 @@ export const GRADERS = {
     const fields = readFields(MISSION.pr, body);
     if (!fields.url) {
       if (!fields.mentor) throw new Invalid("Check the highlighted fields.", { url: "Paste your pull request link, or tick “I need a mentor”." });
-      return { status: "pending", evidence: fields, checks: { mentor: true }, message: "A mentor will reach out. Come back with your pull request link when it's open." };
+      return { status: "pending", evidence: fields, checks: { mentor: true }, message: "Ask /mission-zero help in our Discord, or find a volunteer in the room. Come back with your pull request link when it's open." };
     }
     const pr = parsePrUrl(fields.url);
     const offHub = pr ? null : notForMissionUrl(fields.url);
@@ -259,7 +272,7 @@ export const GRADERS = {
       return {
         status: "pending", evidence,
         checks: { ...checks, github: e.message, author: `NOT CHECKED: ${who}`, created_at: `NOT CHECKED: must be opened on or after ${mcallenTime(since)}`, repo: `${pr.owner}/${pr.repo}` },
-        message: "GitHub didn't answer, so an organizer will check your pull request by hand.",
+        message: "GitHub didn't answer, so the bot will check your pull request again in a minute.",
       };
     }
     if (!data) return { status: "wrong", evidence, message: "We couldn't find that pull request. Is the repository public?" };
@@ -272,6 +285,8 @@ export const GRADERS = {
     const created = Date.parse(data.created_at) / 1000;
     if (!(created >= since)) return { status: "wrong", evidence, message: "That pull request was opened before Mission Zero started. Open a new one today." };
     const base = data.base?.repo || {};
+    // Opened inside a fork (often the agent's own): it never reaches the project.
+    if (base.fork) return { status: "wrong", evidence, message: "That pull request is inside a fork. Open it against the original OWASP repository and send it again." };
     checks.repo = base.full_name;
     checks.state = data.merged ? "merged" : data.state;
     checks.files = data.changed_files;
@@ -280,16 +295,16 @@ export const GRADERS = {
     checks.created_at = data.created_at;
     if (!owaspRepo(base.owner?.login || pr.owner, base.name || pr.repo)) {
       checks.owasp = false;
-      return { status: "pending", evidence, checks, message: "That repository isn't on our OWASP list, so an organizer will check it along with your pull request." };
+      return { status: "pending", evidence, checks, message: "That repository isn't on our OWASP list, so the bot will check it along with your pull request." };
     }
     if (/^www-/i.test(base.name || "")) checks.note = "www- repositories are OWASP website pages, not projects";
-    return { status: "pending", evidence, checks, message: "Pull request found. An organizer will review it." };
+    return { status: "pending", evidence, checks, message: "Pull request found. The bot will review it in a minute." };
   },
 
   async stc({ body }) {
     const evidence = readFields(MISSION.stc, body);
     const g = gradeStc(evidence);
     if (g.all) return { status: "accepted", evidence, message: "All three right. Thanks for visiting STC!" };
-    return { status: "pending", evidence, checks: g, message: "A volunteer will check your answers." };
+    return { status: "pending", evidence, checks: g, message: "The bot will check your answers in a minute." };
   },
 };

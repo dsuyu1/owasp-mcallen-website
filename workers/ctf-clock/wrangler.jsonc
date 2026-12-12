@@ -1,0 +1,14 @@
+// Kickoff day: calls the Mission Zero autopilot (/api/ctf/tick) every minute.
+// Deploy from this folder: npx wrangler deploy. No secrets or bindings.
+// Delete it after the kickoff: npx wrangler delete owaspmcallen-ctf-clock
+{
+  "name": "owaspmcallen-ctf-clock",
+  "main": "index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  // Every minute from 13:00 to 18:59 UTC on Sat, Dec 12 (7:00 AM to 12:59 PM in
+  // McAllen): setup before the 8 AM start, reviews during the hunt, and the
+  // results post after noon.
+  "triggers": { "crons": ["* 13-18 12 12 *"] }
+}

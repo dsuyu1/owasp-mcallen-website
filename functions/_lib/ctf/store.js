@@ -67,7 +67,7 @@ export const audit = (env, admin, action, target, detail) =>
 // entry also gets the participant's current alias and the mission id.
 export async function auditLog(env, { before = null, limit = 60 } = {}) {
   const { results } = await env.DB.prepare(
-    `SELECT a.id, a.action, a.target, a.detail, a.at, u.username AS admin, p.alias
+    `SELECT a.id, a.action, a.target, a.detail, a.at, COALESCE(u.username, a.admin_id) AS admin, p.alias
      FROM ctf_audit a
      LEFT JOIN users u ON u.id = a.admin_id
      LEFT JOIN ctf_participants p ON instr(a.target, ':') > 1 AND p.user_id = substr(a.target, 1, instr(a.target, ':') - 1)
