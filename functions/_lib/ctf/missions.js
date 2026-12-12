@@ -132,8 +132,8 @@ export const MISSIONS = [
   {
     id: "slack", n: "07", phase: "connection", points: 50, kind: "form",
     title: "Global contact",
-    task: "Join OWASP Slack, then find the OWASP McAllen chapter channel and introduce yourself there. To find it, search Channels in Slack for “mcallen”, or ask a volunteer for the link.",
-    criteria: "Send your Slack name here, then post a screenshot of your introduction in the McAllen channel with /mission-zero proof in our Discord. The bot checks it.",
+    task: "Join OWASP Slack, the global workspace for all of OWASP (there's no separate McAllen Slack). Then open the #chapter-mcallen channel and introduce yourself there. To find it, search Channels in Slack for “mcallen”, or ask a volunteer for the link.",
+    criteria: "Send your Slack name here, then post a screenshot of your introduction in #chapter-mcallen with /mission-zero proof in our Discord. The bot checks it.",
     links: [{ label: "Join OWASP Slack", href: SLACK_INVITE }],
     fields: [
       { name: "slack_name", label: "Your Slack display name", max: 80, required: true },

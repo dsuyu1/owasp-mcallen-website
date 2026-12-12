@@ -93,16 +93,16 @@ export const NOTES = {
 
   discord_not_member: "You aren't in the OWASP McAllen server yet. Join it, then check again.",
   needs_proof_chapter: "To verify this one, post a screenshot of your owasp.org dashboard’s Memberships tab showing OWASP McAllen under Your Chapters with /mission-zero proof in our Discord.",
-  needs_proof_slack: "To verify this one, post a screenshot of your introduction in the McAllen channel with /mission-zero proof in our Discord.",
+  needs_proof_slack: "To verify this one, post a screenshot of your introduction in #chapter-mcallen on OWASP Slack with /mission-zero proof in our Discord.",
   needs_proof_handler: "To verify this one, post a screenshot of your Slack message to Damian with /mission-zero proof in our Discord.",
   proof_unreadable: "The bot couldn't open that screenshot. Send a PNG, JPEG, WebP or GIF under 3.5 MB (crop it if it's bigger) with /mission-zero proof.",
   proof_reused: "Another agent already sent that screenshot. Send a screenshot of your own screen.",
   chapter_not_shown: "The screenshot doesn't show that you're a member of OWASP McAllen. Press Join Chapter on the chapter page, then open your owasp.org dashboard, go to the Memberships tab and send a screenshot that shows OWASP McAllen under Your Chapters.",
-  slack_not_shown: "The screenshot doesn't show your introduction in the OWASP McAllen channel on Slack. Send a screenshot of your message in that channel.",
-  slack_no_author: "The bot couldn't see who wrote that introduction. Send a screenshot that shows your name above your message in the McAllen channel.",
+  slack_not_shown: "The screenshot doesn't show your introduction in the #chapter-mcallen channel on OWASP Slack. Send a screenshot of your message in that channel.",
+  slack_no_author: "The bot couldn't see who wrote that introduction. Send a screenshot that shows your name above your message in #chapter-mcallen.",
   slack_not_yours: "That introduction isn't from the Slack name you sent on the site. Send a screenshot of your own introduction, or fix your Slack name on the mission 07 page.",
   slack_taken: "That introduction already counted for another agent. Send a screenshot of your own introduction.",
-  slack_workspace: "That isn't the OWASP Slack workspace. Join OWASP Slack (https://app.slack.com/t/owasp/join/HTbXGhGVKv7), introduce yourself in the McAllen channel there, then send a new screenshot.",
+  slack_workspace: "That isn't the OWASP Slack workspace. Join OWASP Slack (https://app.slack.com/t/owasp/join/HTbXGhGVKv7), introduce yourself in #chapter-mcallen there, then send a new screenshot.",
   handler_workspace: "That isn't the OWASP Slack workspace. Message Damian on OWASP Slack (owasp.slack.com), then send a new screenshot.",
   handler_not_shown: "The screenshot doesn't show a Slack message to Damian Villarreal with your own mission identifier. Send him the identifier from mission 08 on the site, then send a new screenshot.",
   handler_closed: "Mission Zero is closed, so handler codes have expired.",
@@ -217,8 +217,8 @@ const SCREENSHOT = {
       : d.shows_owasp_site && d.member_confirmation_visible && /mc ?allen/i.test(d.chapter_name) ? accept("chapter_ok") : reject("chapter_not_shown"),
   },
   slack: {
-    system: "Mission 07 asks the participant to join OWASP Slack and introduce themselves in the OWASP McAllen chapter channel " +
-      "(its name contains “mcallen”, for example #chapter-mcallen) of the OWASP workspace (named OWASP, owasp.slack.com). Look at the " +
+    system: "Mission 07 asks the participant to join OWASP Slack and introduce themselves in the #chapter-mcallen channel " +
+      "(any channel whose name contains “mcallen”) of the global OWASP Slack workspace (named OWASP, owasp.slack.com). There is no separate McAllen workspace. Look at the " +
       "screenshot and report: whether it is Slack, the channel name shown, whether a message that introduces its author (a greeting with " +
       "who they are) is visible in that channel, the author name shown on that message, the first ten words of that introduction exactly as shown, the Slack workspace name if one is visible (the " +
       "header of the sidebar or the workspace switcher; leave it empty if none is visible), and whether the image looks digitally edited " +
