@@ -88,6 +88,7 @@ export async function ensureDiscordSetup(env) {
 const reply = (content) => json({ type: 4, data: { content: String(content).slice(0, 1900), flags: 64, allowed_mentions: NO_MENTIONS } });
 const deferred = () => json({ type: 5, data: { flags: 64 } });
 const signUp = (env) => `Sign in with Discord and pick an alias at ${SITE(env)}/ctf/ first, then try again.`;
+const pickAlias = (env) => `You're signed in, but you haven't joined Mission Zero yet. Open ${SITE(env)}/ctf/, fill in "Pick your agent alias", then try again.`;
 const CLOSED = {
   registration: "Scoring hasn't started yet. You'll be able to send this once Mission Zero is live.",
   closed: "Mission Zero has ended. Thanks for playing!",
@@ -101,7 +102,11 @@ export async function handleCommand(env, i, waitUntil) {
   const sub = i.data.options?.[0];
   const opts = Object.fromEntries((sub?.options || []).map((o) => [o.name, o.value]));
   const participant = await getParticipant(env, userId);
-  if (!participant) return reply(signUp(env));
+  if (!participant) {
+    // Signed in on the site but no alias yet: say so, or they'll think sign-in failed.
+    const known = await env.DB.prepare("SELECT 1 FROM users WHERE id = ?").bind(userId).first();
+    return reply(known ? pickAlias(env) : signUp(env));
+  }
   if (sub?.name === "status") return reply(await statusText(env, participant));
   if (sub?.name === "help") return help(env, i, userId, opts, waitUntil);
   if (sub?.name === "proof") return proof(env, i, participant, opts, i.data.resolved?.attachments?.[opts.screenshot], waitUntil);
