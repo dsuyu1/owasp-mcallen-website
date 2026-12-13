@@ -1,32 +1,29 @@
-// "Our Projects": wasps draw the dotted flight line, on the home page around the
+// "Our Projects": a wasp draws the dotted flight line, on the home page around the
 // project cards and on the projects page around the three steps.
-// One wasp flies the long line from the left edge of the screen to the right
-// edge, laying the dashes behind it. A second one loops in and lands beside the
-// heading. They fly once, when the section comes into view. With reduced motion
-// the lines are simply there and the second wasp is already resting.
+// The wasp flies the long line from the left edge of the screen to the right
+// edge, laying the dashes behind it. It flies once, when the section comes into
+// view. With reduced motion the line is simply there. Below 1100px wide there
+// is no flight.
 // Without this script the home page shows the static curve image (.trips__curve)
 // and the projects page shows no line.
 (() => {
   // The chapter wasp from the logo (40 x 40 units). It faces up and to the right.
   const WASP = "M27.1058 7.7949C27.1058 7.88282 27.2524 8.26377 27.4135 8.61542C27.6919 9.17219 27.7066 9.33337 27.5601 9.83153C27.3989 10.3883 27.3696 10.403 27.0619 10.1832C26.5051 9.78758 26.0802 9.90479 25.3183 10.7107C24.615 11.4286 24.5857 11.4726 24.6443 12.2052L24.6883 12.9671H23.941C23.2524 12.9817 23.1791 12.9524 22.8568 12.4542C22.5637 12.0147 22.5198 11.7803 22.5491 10.8718C22.5784 9.84619 22.4026 9.43593 22.2121 10.1539C21.963 11.1649 21.9483 12.1172 22.1828 12.5715C22.3146 12.8352 22.3586 13.0403 22.2853 13.0403C21.9483 13.0403 21.5381 12.4396 21.245 11.5312C20.9373 10.5641 20.6443 10.2418 20.6736 10.8718C20.6736 11.0623 20.7908 11.6484 20.9227 12.1759C21.2304 13.348 21.1132 13.3627 20.0582 12.2638C19.2524 11.4286 18.9593 11.4286 19.5308 12.2638C20.1315 13.1575 20.571 13.5531 21.3036 13.8315C22.3879 14.2418 22.0949 14.3297 20.5857 14.0513C16.1315 13.1868 14.1388 12.9817 10.0069 12.9817C6.53442 12.9671 5.99229 12.9964 5.78716 13.2015C5.56738 13.4213 5.59669 13.4799 6.16812 13.9634C6.84211 14.5495 8.19009 15.3846 9.64064 16.1026C10.8128 16.6887 12.7762 17.1575 14.1388 17.1722C15.0912 17.1868 15.2963 17.1282 15.941 16.7326C16.8934 16.1466 17.4355 16.0147 19.5015 15.8242C21.8751 15.6191 21.9044 15.6191 22.0949 16.044C22.2707 16.4103 22.256 16.4249 21.7725 16.337C21.4209 16.2638 21.0692 16.3224 20.5857 16.5422C19.0326 17.2308 16.3952 19.7803 14.93 22.022C13.9923 23.4286 11.7505 27.7803 11.8824 27.9121C12.0289 28.0586 16.3806 25.7876 17.8897 24.7766C18.9593 24.0733 19.8971 23.2674 21.0253 22.0953C22.8421 20.2345 23.4868 19.1942 23.4721 18.2271C23.4721 17.6118 23.4721 17.6118 23.8238 17.7583C24.0143 17.8462 24.1754 17.9927 24.1754 18.0806C24.1754 18.1685 24.0729 19.2674 23.941 20.5129C23.7359 22.6374 23.6919 22.8425 23.2231 23.6191C22.5784 24.718 22.4905 25.4066 22.7835 27.1795C22.974 28.3663 23.1645 28.9524 23.7945 30.2564C24.615 31.9268 25.8165 33.7729 26.2707 34.0513C26.637 34.2857 26.7689 33.9927 26.9007 32.674C27.1645 29.8755 26.7395 24.6447 25.8751 19.7803C25.6846 18.696 25.5381 17.7876 25.5674 17.7583C25.582 17.7436 25.7872 18.0953 26.0216 18.5641C26.3146 19.1356 26.7102 19.6191 27.2524 20.0586C28.2487 20.8645 28.4831 20.5861 27.5161 19.707C26.4319 18.7253 26.4905 18.6081 27.9264 18.9451C29.7286 19.37 29.8458 19.0183 28.0875 18.4909C27.4868 18.3151 27.1352 18.1099 26.93 17.8315C26.593 17.3773 26.6077 17.3627 27.2963 17.6557C27.7359 17.8315 28.0143 17.8462 28.9373 17.7143C29.5381 17.6264 30.0363 17.4945 30.0363 17.4213C30.0363 17.348 29.5381 17.2894 28.9373 17.2894C28.0436 17.2894 27.7359 17.2308 27.3403 16.9671C26.8714 16.6594 26.8421 16.5861 26.8421 15.8828L26.8568 15.1209L27.3403 15.1942C28.1022 15.3114 28.5564 15.1356 29.245 14.403C29.9483 13.6704 30.0509 13.2015 29.6113 12.7619C29.333 12.4835 29.333 12.4689 29.7725 12.3224C30.4172 12.0879 30.6956 12.1172 31.3842 12.4689C31.7505 12.6594 32.0289 12.718 32.1168 12.6301C32.278 12.4689 30.8861 11.7216 30.4465 11.7216C30.3 11.7216 29.9337 11.8242 29.6113 11.9561L29.0253 12.1905L27.604 10.7693L27.8678 10.1832C28.2047 9.40663 28.2047 9.27476 27.7505 8.38099C27.3989 7.66304 27.1058 7.3993 27.1058 7.7949Z";
 
-  // Where to fly. `cards` holds the row of cards the line weaves behind, `sy`
-  // squeezes the designed curve to fit shorter cards, and `rise` is how far above
-  // its resting spot the second wasp loops (wide screens, narrow screens): less
-  // on the projects page, where the heading sits right under the navigation bar.
+  // Where to fly. `cards` holds the row of cards the line weaves behind, and `sy`
+  // squeezes the designed curve to fit shorter cards.
   const PLACES = [
-    { section: ".trips", cards: ".trips__grid", word: ".hl--trips", sy: 1, rise: [92, 70] },
-    { section: ".phead", cards: ".steps", word: ".hl--trips", sy: 0.6, rise: [38, 12] },
+    { section: ".trips", cards: ".trips__grid", sy: 1 },
+    { section: ".phead", cards: ".steps", sy: 0.6 },
   ];
   if (!window.requestAnimationFrame) return;
   for (const place of PLACES) {
     const section = document.querySelector(place.section);
     const grid = section?.querySelector(place.cards);
-    const word = section?.querySelector(place.word);
-    if (section && grid && word) setup(section, grid, word, place);
+    if (section && grid) setup(section, grid, place);
   }
 
-  function setup(section, grid, word, { sy, rise }) {
+  function setup(section, grid, { sy }) {
     const NS = "http://www.w3.org/2000/svg";
     let started = false;
     let frame = 0;
@@ -35,7 +32,7 @@
 
     // The designed curve, in pixels from the top-left corner of the project
     // cards when the cards are 1200px wide. Extensions to the screen edges and
-    // the loops are added around it to fit the window.
+    // loops are added around it to fit the window.
     const CURVE = [[-129,323],[-73,322],[-19,297],[22,252],[45,196],[53,135],[54,74],[64,14],[103,-31],[157,-57],[215,-63],[271,-44],[317,-8],[361,31],[405,71],[456,101],[512,122],[570,134],[629,141],[688,144],[748,144],[807,139],[865,126],[922,108],[977,86],[1030,59],[1081,30],[1131,-3],[1180,-37],[1226,-74],[1271,-113],[1315,-154],[1359,-200]];
     const DOTS = [[-88,324],[201,-65],[1290,-130]];
 
@@ -94,8 +91,7 @@
     }
 
     const main = makeFlight("main");
-    const perch = makeFlight("perch");
-    const flights = [main, perch];
+    const flights = [main];
 
     section.classList.add("has-flight");
     section.insertBefore(lineSvg, section.firstChild);
@@ -128,7 +124,6 @@
       const left = Math.min(...cards.map((c) => c.left));
       const right = Math.max(...cards.filter((c) => c.top - top < 10).map((c) => c.right));
       const g = { left, top, width: right - left };
-      const t = box(word);
 
       // Main line: the designed curve, stretched to the cards' width, and carried
       // on to both edges of the screen, with a loop wherever there's room.
@@ -168,24 +163,7 @@
         main.dotsAt = DOTS.map(at);
       }
 
-      // Second wasp: drops in from above on the right, loops, and lands beside
-      // the heading, facing it.
-      let rest = narrow.matches ? [t.right + 18, t.top + 2] : [t.right + 30, t.top + 4];
-      if (rest[0] > R - 26) rest = [t.right - 12, t.top - 20]; // no room beside it: above the end of the word
-      const span = narrow.matches ? Math.max(40, Math.min(R - rest[0] - 4, 120)) : 300;
-      const r = narrow.matches ? 22 : 34;
-      const lx = rest[0] + span * 0.55, ly = rest[1] - (narrow.matches ? rise[1] : rise[0]);
-      const perchPts = [
-        [rest[0] + span + 90, ly - 150],
-        [lx + r + 40, ly + 10],
-        ...loop(lx, ly, r, -1).slice(0, 7),
-        [lx - r * 0.6, ly + r + 18],
-        [rest[0] + 16, rest[1] + 22],
-        rest,
-      ];
-      perch.dotsAt = [];
-
-      for (const [f, pts] of [[main, mainPts], [perch, perchPts]]) {
+      for (const [f, pts] of [[main, mainPts]]) {
         f.line.classList.toggle("is-off", !f.on);
         f.wasp.classList.toggle("is-off", !f.on);
         if (!f.on) {
@@ -258,12 +236,10 @@
       f.wasp.setAttribute("transform",
         `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${f.angle.toFixed(1)}) scale(${f.mirrored ? -1 : 1} 1)`);
       f.wasp.classList.toggle("is-waiting", !started || f.progress <= 0);
-      f.wasp.classList.toggle("is-gone", f === main && f.progress >= 1);
+      f.wasp.classList.toggle("is-gone", f.progress >= 1);
     }
 
     // ---- Flying ---------------------------------------------------------------
-    const easeOut = (x) => 1 - (1 - x) ** 3;
-
     function finish() {
       for (const f of flights) { f.progress = 1; f.angle = null; draw(f); }
       section.classList.add("is-flown");
@@ -275,10 +251,7 @@
       if (reduceMotion.matches) return finish();
       section.classList.add("is-flying");
       const t0 = performance.now();
-      const plan = [
-        { f: main, delay: 0, ease: (x) => x },
-        { f: perch, delay: 900, ease: easeOut },
-      ];
+      const plan = [{ f: main, delay: 0, ease: (x) => x }];
       const tick = (now) => {
         let busy = false;
         for (const { f, delay, ease } of plan) {
@@ -309,7 +282,7 @@
     // A link to a spot further down (/projects/#more-owasp), a reload or Back
     // scrolls the page around the time it finishes loading, sometimes after it
     // and sometimes smoothly, over many frames. Until it gets there the top of the
-    // page looks visible, and the wasps would fly out of sight. So once the page
+    // page looks visible, and the wasp would fly out of sight. So once the page
     // has loaded, wait until it has stopped scrolling for a moment.
     const nav = performance.getEntriesByType?.("navigation")?.[0]?.type;
     if (location.hash || nav === "reload" || nav === "back_forward") {
