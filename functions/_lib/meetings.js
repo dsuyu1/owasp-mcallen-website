@@ -73,14 +73,19 @@ export const MEETINGS = [
   },
   {
     id: "2027-01-30-secure-by-design",
-    date: "2027-01-30", start: "08:30", end: "15:30",
+    date: "2027-01-30", start: "09:00", end: "16:00",
     kind: "launch",
     title: "Secure by Design",
-    summary: "Breakfast, two talks, a guided exercise, a sponsored lunch, and an afternoon workshop.",
+    summary: "A free, hands-on application security day: breakfast, two talks, a guided exercise, lunch, and an afternoon workshop.",
     detail: "The morning exercise and the afternoon workshop use the same sample app, so the day builds toward something you finish.",
     venue: "stc-v",
-    confirmed: false,
-    registrationOpens: "2027-01-15",
+    confirmed: true,
+    registration: "https://www.eventbrite.com/e/owasp-mcallen-secure-by-design-tickets-2007032737947",
+    image: "/assets/img/meeting-secure-by-design.webp",
+    links: [{ label: "Flyer", href: "/assets/img/secure-by-design-flyer.webp" }],
+    // Times changed from the first draft (8:30 to 3:30): calendars replace their copy.
+    sequence: 1,
+    updated: "2026-12-16T23:00:00Z",
   },
   {
     id: "2027-02-27-api-security",

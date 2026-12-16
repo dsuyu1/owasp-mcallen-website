@@ -109,7 +109,8 @@ function nextCard() {
         <p class="mt-next__meta" data-next-meta>${esc(longDate(m))} · ${times(timeRange(m))} · ${esc(v.short)}${m.room ? `, Room ${esc(m.room)}` : ""}</p>
         <p class="mt-next__count" data-next-count></p>
         <div class="ag-actions" data-next-acts>
-          <a class="btn btn--yellow ag-btn" href="#${m.id}" data-next-link>Details</a>
+          ${m.registration ? `<a class="btn btn--yellow ag-btn" href="${esc(m.registration)}" target="_blank" rel="noopener" data-next-reg>Register, free</a>
+          <a class="btn btn--outline ag-btn ag-btn--dark" href="#${m.id}" data-next-link>Details</a>` : `<a class="btn btn--yellow ag-btn" href="#${m.id}" data-next-link>Details</a>`}
           <a class="btn btn--outline ag-btn ag-btn--dark" href="#map">Map and directions</a>
         </div>
       </div>
@@ -183,7 +184,8 @@ function homeCards() {
       : `<span class="event__date" aria-hidden="true"><span>${p.dow}</span><strong>${p.day}</strong><span>${p.month} ${p.year}</span></span>`;
     const links = isPast
       ? (m.links || []).map((l) => `<a href="${esc(l.href)}" class="event__cal"${linkAttrs(l.href)}>${esc(l.label)}</a>`).join("\n              ")
-      : `<a href="/meetings/#${m.id}" class="event__cal">Details and map</a>
+      : `${m.registration ? `<a href="${esc(m.registration)}" class="event__cal" target="_blank" rel="noopener">Register, free</a>
+              ` : ""}<a href="/meetings/#${m.id}" class="event__cal">Details and map</a>
               <a href="${esc(googleLink(m))}" class="event__cal" target="_blank" rel="noopener"><img src="/assets/icons/add.svg" alt="" />Add to calendar</a>`;
     const shown = (!from || now >= from) && (!until || now < until);
     const win = `${from ? ` data-show-from="${iso(from)}"` : ""}${until ? ` data-show-until="${iso(until)}"` : ""}`;
