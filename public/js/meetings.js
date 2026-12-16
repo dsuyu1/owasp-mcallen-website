@@ -36,21 +36,27 @@
       it.li.classList.remove("is-next");
     }
     upcoming?.li.classList.add("is-next");
-    if (!next) return;
+    // The page is built ahead of time: if the meeting the card shows is over, show
+    // the next one, or "To be announced" once the schedule has run out.
+    if (!next?.dataset.nextId) return;
+    const title = next.querySelector("[data-next-title]");
+    const meta = next.querySelector("[data-next-meta]");
+    const planned = next.querySelector(".mt-tag--planned");
     if (!upcoming) {
-      next.querySelector("[data-next-label]")?.replaceChildren("Next meeting");
-      count && (count.textContent = "The next meetings are being planned.");
+      delete next.dataset.nextId;
+      if (title) { title.textContent = "To be announced"; title.removeAttribute("href"); }
+      if (meta) meta.textContent = "Get reminders and you’ll hear as soon as it’s set.";
+      planned?.setAttribute("hidden", "");
+      next.querySelector("[data-next-acts]")?.setAttribute("hidden", "");
+      count?.setAttribute("hidden", "");
       return;
     }
-    // The page is built ahead of time: if the meeting it shows is over, show the next one.
-    const title = next.querySelector("[data-next-title]");
-    if (title && title.textContent !== upcoming.title) {
-      title.textContent = upcoming.title;
-      title.setAttribute("href", `#${upcoming.li.id}`);
+    if (next.dataset.nextId !== upcoming.li.id) {
+      next.dataset.nextId = upcoming.li.id;
+      if (title) { title.textContent = upcoming.title; title.setAttribute("href", `#${upcoming.li.id}`); }
       next.querySelector("[data-next-link]")?.setAttribute("href", `#${upcoming.li.id}`);
-      const meta = next.querySelector("[data-next-meta]");
       if (meta) meta.textContent = `${upcoming.when} · ${upcoming.where}`;
-      next.querySelector(".mt-tag--planned")?.toggleAttribute("hidden", !upcoming.li.classList.contains("is-planned"));
+      planned?.toggleAttribute("hidden", !upcoming.li.classList.contains("is-planned"));
     }
     if (!count) return;
     const days = dayNumber(upcoming.from) - dayNumber(now);
@@ -82,10 +88,10 @@
     const state = store.get();
     const on = state === "calendar" || state === "email";
     bell?.classList.toggle("is-on", on || state === "email-sent");
-    bell?.setAttribute("aria-label", on ? "Reminders are on. Change how you get them" : "Get meeting reminders");
-    if (bellLabel) bellLabel.textContent = on ? "Reminders on" : state === "email-sent" ? "Check your email" : "Get reminders";
+    // The visible label is the button's name.
+    if (bellLabel) bellLabel.textContent = state === "calendar" ? "In your calendar" : state === "email" ? "Reminders on" : state === "email-sent" ? "Check your email" : "Get reminders";
     let text = "";
-    if (state === "calendar") text = "You’re set. Your calendar will remind you the day before each meeting, and new meetings will show up in it.";
+    if (state === "calendar") text = "Once you’ve added it in your calendar app, you’re set. Calendar didn’t open? Copy the calendar link below and add it by URL.";
     else if (state === "email") text = "You’re set. You’ll get an email a week before and the day before each meeting.";
     else if (state === "email-sent") text = "Almost there: open the email we just sent and confirm. Then you’ll get a reminder before each meeting.";
     if (done) {
@@ -93,18 +99,24 @@
       done.hidden = !text;
       done.classList.toggle("is-new", justNow);
     }
-    if (title) title.textContent = on ? "Reminders are on" : "Get meeting reminders";
+    if (title) title.textContent = state === "email" ? "Reminders are on" : "Get meeting reminders";
   }
 
   for (const b of bells) {
     b.hidden = false;
     b.addEventListener("click", () => {
       paint();
+      checkEmail();
       dialog.showModal();
     });
   }
-  // Click on the backdrop closes it.
-  dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+  // A click on the backdrop closes it. Clicks on the dialog's own padding also
+  // land on the dialog element, so check where the click was.
+  dialog.addEventListener("click", (e) => {
+    if (e.target !== dialog) return;
+    const r = dialog.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
+  });
 
   for (const a of dialog.querySelectorAll("[data-subscribe]")) {
     a.addEventListener("click", () => {
@@ -134,10 +146,16 @@
     msg.textContent = text;
     msg.classList.toggle("is-error", bad);
   };
-  fetch("/api/meetings/subscribe", { headers: { Accept: "application/json" }, credentials: "same-origin" })
-    .then((r) => (r.ok ? r.json() : null))
-    .then((d) => { if (d?.email && emailOpt) emailOpt.hidden = false; })
-    .catch(() => {});
+  // Asked once, the first time the dialog opens.
+  let asked = false;
+  function checkEmail() {
+    if (asked || !emailOpt) return;
+    asked = true;
+    fetch("/api/meetings/subscribe", { headers: { Accept: "application/json" }, credentials: "same-origin" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (d?.email) emailOpt.hidden = false; })
+      .catch(() => {});
+  }
 
   form?.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -184,6 +202,7 @@
     store.set("email");
     history.replaceState(null, "", location.pathname + location.hash);
     paint(true);
+    checkEmail();
     dialog.showModal();
   } else if (params.get("reminders") === "off") {
     if (store.get()?.startsWith("email")) store.set("");

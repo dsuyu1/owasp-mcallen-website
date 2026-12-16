@@ -12,7 +12,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   MEETINGS, TIME_ZONE, SITE, FEED_PATH, instant, startOf, endOf, upcoming, past, venueOf, kindOf,
-  timeRange, shortDate, longDate, shortDay, dateParts, icsPath, pageUrl, googleLink,
+  locationOf, eventName, timeRange, shortDate, longDate, shortDay, dateParts, icsPath, pageUrl, googleLink,
 } from "../functions/_lib/meetings.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -44,7 +44,8 @@ function registration(m) {
   if (m.registration) return `<a class="mt-act mt-act--go" href="${esc(m.registration)}" target="_blank" rel="noopener">Register</a>`;
   if (m.registrationOpens) {
     const opens = instant(m.registrationOpens, "00:00");
-    if (now < opens) return `<span class="mt-act mt-act--note">Registration opens ${esc(shortDay(m.registrationOpens))}</span>`;
+    // main.js hides the note once the day comes, even if nobody has rebuilt the page.
+    if (now < opens) return `<span class="mt-act mt-act--note" data-show-until="${iso(opens)}">Registration opens ${esc(shortDay(m.registrationOpens))}</span>`;
   }
   return "";
 }
@@ -102,12 +103,12 @@ function nextCard() {
   }
   const v = venueOf(m);
   return `
-      <div class="mt-next" data-next>
-        <p class="mt-next__eyebrow"><span data-next-label>Next meeting</span>${m.confirmed ? "" : ' <span class="mt-tag mt-tag--planned">Planned</span>'}</p>
+      <div class="mt-next" data-next data-next-id="${m.id}">
+        <p class="mt-next__eyebrow"><span data-next-label>Next meeting</span> <span class="mt-tag mt-tag--planned"${m.confirmed ? " hidden" : ""}>Planned</span></p>
         <p class="mt-next__title"><a href="#${m.id}" data-next-title>${esc(m.title)}</a></p>
         <p class="mt-next__meta" data-next-meta>${esc(longDate(m))} · ${times(timeRange(m))} · ${esc(v.short)}</p>
         <p class="mt-next__count" data-next-count></p>
-        <div class="ag-actions">
+        <div class="ag-actions" data-next-acts>
           <a class="btn btn--yellow ag-btn" href="#${m.id}" data-next-link>Details</a>
           <a class="btn btn--outline ag-btn ag-btn--dark" href="#map">Map and directions</a>
         </div>
@@ -141,7 +142,7 @@ function jsonLd() {
     const v = venueOf(m);
     return {
       "@type": "Event",
-      name: `OWASP McAllen: ${m.title}`,
+      name: eventName(m),
       description: m.summary,
       startDate: startOf(m).toISOString(),
       endDate: endOf(m).toISOString(),
@@ -149,7 +150,7 @@ function jsonLd() {
       eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
       isAccessibleForFree: true,
       url: pageUrl(m),
-      location: { "@type": "Place", name: v.name, address: v.address },
+      location: { "@type": "Place", name: `${v.name}${m.room ? `, Room ${m.room}` : ""}`, address: v.address },
       organizer: { "@type": "Organization", name: "OWASP McAllen", url: SITE },
     };
   });
@@ -157,6 +158,15 @@ function jsonLd() {
   // "</" can't appear inside the script element.
   const json = JSON.stringify({ "@context": "https://schema.org", "@graph": events }).replace(/</g, "\\u003c");
   return `<script type="application/ld+json">${json}</script>`;
+}
+
+// "STEM Building (V)<br />South Texas College, Pecan Campus"; a venue without a
+// campus gets its name and street address.
+function venueLines(m) {
+  const v = venueOf(m);
+  if (!v.campus) return `${esc(v.name)}<br />${esc(v.address)}`;
+  const first = [v.building, m.room ? `Room ${m.room}` : ""].filter(Boolean).join(", ");
+  return first ? `${esc(first)}<br />${esc(v.campus)}` : esc(v.campus);
 }
 
 // Home page: the next meeting and the most recent past one. The page is static,
@@ -183,7 +193,7 @@ function homeCards() {
           <div class="event__body">
             <h3 class="event__name">${esc(m.kind === "launch" ? `Season launch: ${m.title}` : m.title)}</h3>
             <dl>
-              <div><dt>Venue</dt><dd>${esc(v.name.replace(", South Texas College Pecan Campus", ""))}${m.venue.startsWith("stc") ? "<br />South Texas College, Pecan Campus" : `<br />${esc(v.address)}`}</dd></div>
+              <div><dt>Venue</dt><dd>${venueLines(m)}</dd></div>
               <div><dt>Date</dt><dd>${esc(shortDate(m))}, ${p.year} · ${times(timeRange(m))}</dd></div>
               <div><dt>What</dt><dd>${esc(m.summary)}</dd></div>
             </dl>
@@ -245,16 +255,16 @@ function vevent(m) {
     `SEQUENCE:${m.sequence || 0}`,
     `DTSTART:${icsTime(startOf(m))}`,
     `DTEND:${icsTime(endOf(m))}`,
-    `SUMMARY:${icsText(`OWASP McAllen: ${m.title}`)}`,
+    `SUMMARY:${icsText(eventName(m))}`,
     `DESCRIPTION:${icsText(`${m.summary}${m.detail ? ` ${m.detail}` : ""}${m.confirmed ? "" : "\n\nPlanned date: check the website for changes."}\n\n${pageUrl(m)}`)}`,
-    `LOCATION:${icsText(`${v.name}${m.room ? `, Room ${m.room}` : ""}, ${v.address}`)}`,
+    `LOCATION:${icsText(locationOf(m))}`,
     ...(v.lat ? [`GEO:${v.lat};${v.lon}`] : []),
     `URL:${pageUrl(m)}`,
     `STATUS:${m.cancelled ? "CANCELLED" : m.confirmed ? "CONFIRMED" : "TENTATIVE"}`,
     "TRANSP:OPAQUE",
   ];
   if (endOf(m) > now && !m.cancelled) {
-    lines.push("BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${icsText(`OWASP McAllen: ${m.title} tomorrow`)}`, "TRIGGER:-P1D", "END:VALARM");
+    lines.push("BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${icsText(`${eventName(m)} tomorrow`)}`, "TRIGGER:-P1D", "END:VALARM");
   }
   lines.push("END:VEVENT");
   return lines;

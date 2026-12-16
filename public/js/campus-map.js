@@ -1,6 +1,7 @@
 // The STC Pecan Campus map (pan, zoom, "show where I am") and the "Show the
 // Google map here" button, on /agenda/ and /meetings/. The map's SVG is in each
-// page; data-arrived on [data-cmap] is what it says when you reach Building V.
+// page. On [data-cmap], data-arrived is what it says when you reach Building V,
+// and data-target-note is the line under Building V's name in its tooltip.
 (() => {
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -101,9 +102,9 @@
       const strong = document.createElement("strong");
       strong.textContent = letter ? `${letter} · ${name}` : name;
       tip.append(strong);
-      if (letter === "V") {
+      if (letter === "V" && box.dataset.targetNote) {
         const more = document.createElement("span");
-        more.textContent = "The kickoff is here: Rooms 1.202 and 1.108";
+        more.textContent = box.dataset.targetNote;
         tip.append(more);
       }
       const b = box.getBoundingClientRect();

@@ -14,6 +14,9 @@ export const VENUES = {
   "stc-v": {
     name: "STEM Building (V), South Texas College Pecan Campus",
     short: "STEM Building (V), STC Pecan Campus",
+    // The home page's venue line: building, then campus.
+    building: "STEM Building (V)",
+    campus: "South Texas College, Pecan Campus",
     address: "3201 W. Pecan Blvd., McAllen, TX 78501",
     lat: 26.217863,
     lon: -98.255782,
@@ -21,6 +24,7 @@ export const VENUES = {
   "stc-pecan": {
     name: "South Texas College, Pecan Campus",
     short: "STC Pecan Campus",
+    campus: "South Texas College, Pecan Campus",
     address: "3201 W. Pecan Blvd., McAllen, TX 78501",
     lat: 26.217863,
     lon: -98.255782,
@@ -159,8 +163,9 @@ export function upcoming(now = new Date()) {
   return MEETINGS.filter((m) => endOf(m) > now);
 }
 
+// Meetings that took place, most recent first. A cancelled one didn't happen.
 export function past(now = new Date()) {
-  return MEETINGS.filter((m) => endOf(m) <= now).reverse();
+  return MEETINGS.filter((m) => endOf(m) <= now && !m.cancelled).reverse();
 }
 
 // ---------------------------------------------------------------- labels
@@ -217,6 +222,17 @@ export function shortDay(date) {
 }
 
 export const venueOf = (m) => VENUES[m.venue];
+
+// "STEM Building (V), South Texas College Pecan Campus, Room 1.202, 3201 W. Pecan Blvd., …"
+export function locationOf(m) {
+  const v = venueOf(m);
+  if (!v) return "";
+  return `${v.name}${m.room ? `, Room ${m.room}` : ""}, ${v.address}`;
+}
+
+// The name calendars and search engines get: "OWASP McAllen: API Security",
+// without saying the chapter twice ("OWASP McAllen Kickoff").
+export const eventName = (m) => (/^OWASP McAllen\b/.test(m.title) ? m.title : `OWASP McAllen: ${m.title}`);
 export const kindOf = (m) => KINDS[m.kind] || "Meeting";
 
 export const SITE = "https://owaspmcallen.org";
@@ -227,12 +243,11 @@ export const pageUrl = (m) => `${SITE}/meetings/#${m.id}`;
 // Google Calendar "add event" link.
 export function googleLink(m) {
   const z = (t) => t.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
-  const v = venueOf(m);
   const q = new URLSearchParams({
     action: "TEMPLATE",
-    text: `OWASP McAllen: ${m.title}`,
+    text: eventName(m),
     dates: `${z(startOf(m))}/${z(endOf(m))}`,
-    location: v ? `${v.name}, ${v.address}` : "",
+    location: locationOf(m),
     details: `${m.summary}${m.confirmed ? "" : " Planned date; check owaspmcallen.org/meetings for changes."}\n\n${pageUrl(m)}`,
     ctz: TIME_ZONE,
   });
