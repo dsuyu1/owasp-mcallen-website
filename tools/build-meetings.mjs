@@ -103,7 +103,8 @@ function nextCard() {
   }
   const v = venueOf(m);
   return `
-      <div class="mt-next" data-next data-next-id="${m.id}">
+      <div class="mt-next${m.banner ? " mt-next--art" : ""}" data-next data-next-id="${m.id}">${m.banner ? `
+        <img class="mt-next__banner" src="${esc(m.banner)}" alt="${esc(m.title)}, ${esc(longDate(m))}" width="1600" height="800" data-next-banner />` : ""}
         <p class="mt-next__eyebrow"><span data-next-label>Next meeting</span> <span class="mt-tag mt-tag--planned"${m.confirmed ? " hidden" : ""}>Planned</span></p>
         <p class="mt-next__title"><a href="#${m.id}" data-next-title>${esc(m.title)}</a></p>
         <p class="mt-next__meta" data-next-meta>${esc(longDate(m))} · ${times(timeRange(m))} · ${esc(v.short)}${m.room ? `, Room ${esc(m.room)}` : ""}</p>
@@ -151,6 +152,7 @@ function jsonLd() {
       eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
       isAccessibleForFree: true,
       url: pageUrl(m),
+      ...(m.banner || m.image ? { image: `${SITE}${m.banner || m.image}` } : {}),
       location: { "@type": "Place", name: `${v.name}${m.room ? `, Room ${m.room}` : ""}`, address: v.address },
       organizer: { "@type": "Organization", name: "OWASP McAllen", url: SITE },
     };

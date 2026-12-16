@@ -1910,6 +1910,13 @@ html.cmap-lock .ag-dock { display: none; }
 .mt-next__meta { margin-top: 10px; font-size: 16px; line-height: 1.5; color: rgba(255, 255, 255, .9); }
 .mt-next__count { margin-top: 4px; font-size: 15px; font-weight: 600; color: var(--yellow); }
 .mt-next__count:empty { display: none; }
+/* Event art: on top when narrow, beside the text when wide. */
+.mt-next__banner { display: block; width: 100%; height: auto; margin-bottom: 18px; border-radius: 12px; aspect-ratio: 2 / 1; object-fit: cover; }
+@media (min-width: 900px) {
+  .mt-next--art { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); column-gap: 28px; align-items: center; }
+  .mt-next--art > :not(.mt-next__banner) { grid-column: 1; }
+  .mt-next--art .mt-next__banner { grid-column: 2; grid-row: 1 / span 6; margin: 0; }
+}
 .mt-next .ag-actions { margin-top: 18px; }
 .mt-next .btn--outline { border-color: rgba(255, 255, 255, .8); color: var(--white); }
 .mt-next .btn--outline:hover { background: var(--white); color: var(--black); }

@@ -84,6 +84,8 @@ export const MEETINGS = [
     confirmed: true,
     registration: "https://www.eventbrite.com/e/owasp-mcallen-secure-by-design-tickets-2007032737947",
     image: "/assets/img/meeting-secure-by-design.webp",
+    // Wide art for the next-meeting card on /meetings/ (2:1).
+    banner: "/assets/img/secure-by-design-banner.webp",
     links: [{ label: "Flyer", href: "/assets/img/secure-by-design-flyer.webp" }],
     // Changed since first published (times, venue, text): calendars replace their copy.
     sequence: 2,

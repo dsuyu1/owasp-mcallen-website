@@ -55,6 +55,8 @@
       next.dataset.nextId = upcoming.li.id;
       // The registration link was for the meeting the page was built with.
       next.querySelector("[data-next-reg]")?.remove();
+      next.querySelector("[data-next-banner]")?.remove();
+      next.classList.remove("mt-next--art");
       if (title) { title.textContent = upcoming.title; title.setAttribute("href", `#${upcoming.li.id}`); }
       next.querySelector("[data-next-link]")?.setAttribute("href", `#${upcoming.li.id}`);
       if (meta) meta.textContent = `${upcoming.when} · ${upcoming.where}`;
