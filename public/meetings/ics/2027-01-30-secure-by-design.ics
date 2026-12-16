@@ -5,18 +5,18 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
 UID:2027-01-30-secure-by-design@owaspmcallen.org
-DTSTAMP:20261216T230000Z
-SEQUENCE:1
+DTSTAMP:20261217T003000Z
+SEQUENCE:2
 DTSTART:20270130T150000Z
 DTEND:20270130T220000Z
 SUMMARY:OWASP McAllen: Secure by Design
-DESCRIPTION:A free\, hands-on application security day: breakfast\, two tal
- ks\, a guided exercise\, lunch\, and an afternoon workshop. The morning ex
- ercise and the afternoon workshop use the same sample app\, so the day bui
- lds toward something you finish.\n\nhttps://owaspmcallen.org/meetings/#202
- 7-01-30-secure-by-design
-LOCATION:STEM Building (V)\, South Texas College Pecan Campus\, 3201 W. Pec
- an Blvd.\, McAllen\, TX 78501
+DESCRIPTION:Join OWASP McAllen for Secure by Design\, a free\, hands-on app
+ lication security event. The event is open to students\, developers\, desi
+ gners\, and anyone curious about how secure software gets built. Beginners
+  are welcome!\n\nhttps://owaspmcallen.org/meetings/#2027-01-30-secure-by-d
+ esign
+LOCATION:South Texas College\, Pecan Campus\, 3201 W. Pecan Blvd.\, McAllen
+ \, TX 78501
 GEO:26.217863;-98.255782
 URL:https://owaspmcallen.org/meetings/#2027-01-30-secure-by-design
 STATUS:CONFIRMED

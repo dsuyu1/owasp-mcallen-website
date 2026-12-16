@@ -38,6 +38,7 @@ export const VENUES = {
 
 export const KINDS = {
   launch: "Season launch",
+  event: "Event",
   meetup: "Monthly meetup",
   night: "AppSec Night",
   kickoff: "Kickoff",
@@ -74,18 +75,19 @@ export const MEETINGS = [
   {
     id: "2027-01-30-secure-by-design",
     date: "2027-01-30", start: "09:00", end: "16:00",
-    kind: "launch",
+    kind: "event",
     title: "Secure by Design",
-    summary: "A free, hands-on application security day: breakfast, two talks, a guided exercise, lunch, and an afternoon workshop.",
-    detail: "The morning exercise and the afternoon workshop use the same sample app, so the day builds toward something you finish.",
-    venue: "stc-v",
+    // As on Eventbrite. The agenda comes later.
+    summary: "Join OWASP McAllen for Secure by Design, a free, hands-on application security event.",
+    detail: "The event is open to students, developers, designers, and anyone curious about how secure software gets built. Beginners are welcome!",
+    venue: "stc-pecan",
     confirmed: true,
     registration: "https://www.eventbrite.com/e/owasp-mcallen-secure-by-design-tickets-2007032737947",
     image: "/assets/img/meeting-secure-by-design.webp",
     links: [{ label: "Flyer", href: "/assets/img/secure-by-design-flyer.webp" }],
-    // Times changed from the first draft (8:30 to 3:30): calendars replace their copy.
-    sequence: 1,
-    updated: "2026-12-16T23:00:00Z",
+    // Changed since first published (times, venue, text): calendars replace their copy.
+    sequence: 2,
+    updated: "2026-12-17T00:30:00Z",
   },
   {
     id: "2027-02-27-api-security",

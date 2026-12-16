@@ -1929,14 +1929,14 @@ html.cmap-lock .ag-dock { display: none; }
 }
 .mt-item__dow, .mt-item__mon { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
 .mt-item__day { margin: 4px 0 3px; font-family: var(--font-display); font-size: 40px; font-weight: 700; line-height: .9; }
-.mt-item--launch .mt-item__date { background: var(--blue); color: var(--white); }
+.mt-item--launch .mt-item__date, .mt-item--event .mt-item__date { background: var(--blue); color: var(--white); }
 .mt-item--night .mt-item__date { background: var(--black); color: var(--white); }
 .mt-item__tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .mt-tag {
   display: inline-block; padding: 3px 10px; border: 1px solid transparent; border-radius: 20px;
   font-family: var(--font-alt); font-size: 12px; font-weight: 600; line-height: 1.3; background: var(--card-1); color: var(--black);
 }
-.mt-tag--launch { background: var(--blue); color: var(--white); }
+.mt-tag--launch, .mt-tag--event { background: var(--blue); color: var(--white); }
 .mt-tag--night { background: var(--black); color: var(--white); }
 .mt-tag--kickoff { background: var(--yellow); }
 .mt-tag--planned { background: transparent; border: 1px dashed #6b7680; color: #3f4a53; font-weight: 500; }
