@@ -106,7 +106,7 @@ function nextCard() {
       <div class="mt-next" data-next data-next-id="${m.id}">
         <p class="mt-next__eyebrow"><span data-next-label>Next meeting</span> <span class="mt-tag mt-tag--planned"${m.confirmed ? " hidden" : ""}>Planned</span></p>
         <p class="mt-next__title"><a href="#${m.id}" data-next-title>${esc(m.title)}</a></p>
-        <p class="mt-next__meta" data-next-meta>${esc(longDate(m))} · ${times(timeRange(m))} · ${esc(v.short)}</p>
+        <p class="mt-next__meta" data-next-meta>${esc(longDate(m))} · ${times(timeRange(m))} · ${esc(v.short)}${m.room ? `, Room ${esc(m.room)}` : ""}</p>
         <p class="mt-next__count" data-next-count></p>
         <div class="ag-actions" data-next-acts>
           <a class="btn btn--yellow ag-btn" href="#${m.id}" data-next-link>Details</a>

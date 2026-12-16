@@ -1953,8 +1953,11 @@ html.cmap-lock .ag-dock { display: none; }
 .mt-act--go:hover { box-shadow: 3px 3px 0 0 var(--black); }
 .mt-act--note { border: 0; color: #4a5560; font-weight: 500; }
 .mt-item.is-next { outline: 3px solid var(--yellow); box-shadow: 0 10px 28px rgba(0, 53, 149, .12); }
+/* Over: greyed with solid colours, so the small labels keep their contrast. */
 .mt-item.is-past { background: #eef1f4; box-shadow: none; }
-.mt-item.is-past .mt-item__date, .mt-item.is-past .mt-item__tags { opacity: .55; }
+.mt-item.is-past .mt-item__date, .mt-item.is-past .mt-tag { background: #dfe4ea; color: #1d252b; }
+.mt-item.is-past .mt-tag--planned { background: transparent; border-color: #6b7680; color: #3f4a53; }
+.mt-item.is-past .mt-tag--cancelled { background: #b3261e; color: var(--white); }
 .mt-item:target { outline: 3px solid var(--blue); }
 .mt-sched__foot { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 .mt-empty { margin-top: 16px; padding: 20px 22px; border-radius: 16px; background: var(--white); font-size: 16px; line-height: 1.5; }
@@ -1986,6 +1989,8 @@ html.cmap-lock .ag-dock { display: none; }
 .mt-dialog__title { padding-right: 40px; font-family: var(--font-display); font-weight: 700; font-size: 36px; line-height: 1; }
 .mt-dialog__done { margin-top: 14px; padding: 14px 16px; border-radius: 12px; background: var(--card-2); font-size: 15px; font-weight: 500; line-height: 1.5; }
 .mt-dialog__done.is-new { animation: mt-pop .35s ease-out; }
+.mt-dialog__done:focus { outline: none; }
+.mt-dialog__pending { display: grid; gap: 12px; justify-items: start; }
 @keyframes mt-pop { from { transform: scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
 .mt-opt { margin-top: 20px; padding: 18px 20px; border-radius: 16px; background: var(--white); }
 .mt-opt__title { font-weight: 600; font-size: 17px; line-height: 1.35; }

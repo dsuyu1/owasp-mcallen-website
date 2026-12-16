@@ -76,6 +76,7 @@
   const bell = document.querySelector("[data-bell]");
   const bellLabel = document.querySelector("[data-bell-label]");
   const done = dialog?.querySelector("[data-remind-done]");
+  const pending = dialog?.querySelector("[data-cal-pending]");
   const title = dialog?.querySelector("[data-remind-title]");
   if (!dialog || typeof dialog.showModal !== "function") return; // the feed link under the schedule still works
 
@@ -84,6 +85,9 @@
     set(v) { try { localStorage.setItem(KEY, v); } catch {} },
   };
 
+  // After a calendar button, until they say they added it: not stored.
+  let waiting = false;
+
   function paint(justNow = false) {
     const state = store.get();
     const on = state === "calendar" || state === "email";
@@ -91,13 +95,17 @@
     // The visible label is the button's name.
     if (bellLabel) bellLabel.textContent = state === "calendar" ? "In your calendar" : state === "email" ? "Reminders on" : state === "email-sent" ? "Check your email" : "Get reminders";
     let text = "";
-    if (state === "calendar") text = "Once you’ve added it in your calendar app, you’re set. Calendar didn’t open? Copy the calendar link below and add it by URL.";
+    if (state === "calendar") text = "You’re set. New meetings and changes show up in your calendar on their own.";
     else if (state === "email") text = "You’re set. You’ll get an email a week before and the day before each meeting.";
     else if (state === "email-sent") text = "Almost there: open the email we just sent and confirm. Then you’ll get a reminder before each meeting.";
+    if (pending) {
+      pending.hidden = !waiting;
+      pending.classList.toggle("is-new", waiting && justNow);
+    }
     if (done) {
       done.textContent = text;
-      done.hidden = !text;
-      done.classList.toggle("is-new", justNow);
+      done.hidden = !text || waiting;
+      done.classList.toggle("is-new", justNow && !waiting);
     }
     if (title) title.textContent = state === "email" ? "Reminders are on" : "Get meeting reminders";
   }
@@ -118,13 +126,20 @@
     if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
   });
 
+  // A calendar button can't tell whether the app added the feed, so ask.
   for (const a of dialog.querySelectorAll("[data-subscribe]")) {
     a.addEventListener("click", () => {
-      store.set("calendar");
       // Let the calendar app open first.
-      setTimeout(() => paint(true), 400);
+      setTimeout(() => { waiting = true; paint(true); }, 400);
     });
   }
+  dialog.querySelector("[data-cal-confirm]")?.addEventListener("click", () => {
+    waiting = false;
+    store.set("calendar");
+    paint(true);
+    done?.focus();
+  });
+  dialog.addEventListener("close", () => { waiting = false; });
 
   const copyStatus = dialog.querySelector("[data-copy-status]");
   dialog.querySelector("[data-copy-feed]")?.addEventListener("click", async () => {
@@ -204,9 +219,11 @@
     paint(true);
     checkEmail();
     dialog.showModal();
-  } else if (params.get("reminders") === "off") {
-    if (store.get()?.startsWith("email")) store.set("");
-    history.replaceState(null, "", location.pathname + location.hash);
+  } else {
+    if (params.get("reminders") === "off") {
+      if (store.get()?.startsWith("email")) store.set("");
+      history.replaceState(null, "", location.pathname + location.hash);
+    }
+    paint();
   }
-  paint();
 })();
