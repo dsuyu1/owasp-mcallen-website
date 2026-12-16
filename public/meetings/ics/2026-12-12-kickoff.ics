@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//OWASP McAllen//Meetings//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2026-12-12-kickoff@owaspmcallen.org
+DTSTAMP:20261216T000000Z
+SEQUENCE:0
+DTSTART:20261212T140000Z
+DTEND:20261212T180000Z
+SUMMARY:OWASP McAllen: OWASP McAllen Kickoff
+DESCRIPTION:Breakfast tacos\, short talks\, and Mission Zero\, the chapter
+ ’s AppSec scavenger hunt.\n\nhttps://owaspmcallen.org/meetings/#2026-12-
+ 12-kickoff
+LOCATION:STEM Building (V)\, South Texas College Pecan Campus\, 3201 W. Pec
+ an Blvd.\, McAllen\, TX 78501
+GEO:26.217863;-98.255782
+URL:https://owaspmcallen.org/meetings/#2026-12-12-kickoff
+STATUS:CONFIRMED
+TRANSP:OPAQUE
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,28 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//OWASP McAllen//Meetings//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2027-05-22-secure-software-delivery@owaspmcallen.org
+DTSTAMP:20261216T000000Z
+SEQUENCE:0
+DTSTART:20270522T140000Z
+DTEND:20270522T170000Z
+SUMMARY:OWASP McAllen: Secure Software Delivery
+DESCRIPTION:Review a sample CI/CD pipeline and its dependencies.\n\nPlanned
+  date: check the website for changes.\n\nhttps://owaspmcallen.org/meetings
+ /#2027-05-22-secure-software-delivery
+LOCATION:STEM Building (V)\, South Texas College Pecan Campus\, 3201 W. Pec
+ an Blvd.\, McAllen\, TX 78501
+GEO:26.217863;-98.255782
+URL:https://owaspmcallen.org/meetings/#2027-05-22-secure-software-delivery
+STATUS:TENTATIVE
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OWASP McAllen: Secure Software Delivery tomorrow
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

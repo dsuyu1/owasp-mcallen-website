@@ -1,0 +1,28 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//OWASP McAllen//Meetings//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2027-04-15-appsec-night@owaspmcallen.org
+DTSTAMP:20261216T000000Z
+SEQUENCE:0
+DTSTART:20270415T230000Z
+DTEND:20270416T010000Z
+SUMMARY:OWASP McAllen: AppSec Night
+DESCRIPTION:Small groups review a sample app and share what they’d change
+ .\n\nPlanned date: check the website for changes.\n\nhttps://owaspmcallen.
+ org/meetings/#2027-04-15-appsec-night
+LOCATION:STEM Building (V)\, South Texas College Pecan Campus\, 3201 W. Pec
+ an Blvd.\, McAllen\, TX 78501
+GEO:26.217863;-98.255782
+URL:https://owaspmcallen.org/meetings/#2027-04-15-appsec-night
+STATUS:TENTATIVE
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OWASP McAllen: AppSec Night tomorrow
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

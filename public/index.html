@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Darker+Grotesque:wght@500;600;700&family=Inter:wght@300;400;500;600&family=Manrope:wght@200;300;400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=4ede76fee7" />
+  <link rel="stylesheet" href="css/styles.css?v=354bc0c115" />
 </head>
 <body>
   <!-- ============ EVENT BANNER (js/event.js keeps the text current) ============ -->
@@ -35,7 +35,7 @@
           <li><a href="#home">Home</a></li>
           <li><a href="#about">About us</a></li>
           <li><a href="/projects/">Projects</a></li>
-          <li><a href="#meetings">Meetings</a></li>
+          <li><a href="/meetings/">Meetings</a></li>
           <li><a href="#leaders">Leaders</a></li>
         </ul>
         <div class="nav__actions">
@@ -243,38 +243,229 @@
     <!-- ============ MEETINGS ============ -->
     <section class="events" id="meetings">
       <h2 class="section-title">Chapter <span class="hl hl--events">Meetings</span></h2>
+      <!-- build-meetings:home -->
       <div class="events__grid">
-        <article class="event">
-          <div class="event__img"><img src="assets/img/meeting-kickoff.webp" alt="OWASP McAllen: Kickoff" /><span class="event__tag">Next meeting</span></div>
+        <article class="event" data-show-from="2026-12-12T18:00:00Z" data-show-until="2027-01-30T21:30:00Z">
+          <div class="event__img event__img--date"><span class="event__date" aria-hidden="true"><span>Sat</span><strong>30</strong><span>Jan 2027</span></span><span class="event__tag">Next meeting · planned</span></div>
           <div class="event__body">
-            <h3 class="event__name">OWASP McAllen Kickoff</h3>
+            <h3 class="event__name">Season launch: Secure by Design</h3>
             <dl>
-              <div><dt>Venue</dt><dd>South Texas College, Pecan Campus<br />3201 Pecan Blvd, McAllen</dd></div>
-              <div><dt>Date</dt><dd>Sat, Dec 12, 2026 · 8 AM – 12 PM CST</dd></div>
-              <div><dt>What</dt><dd>Breakfast tacos, short talks, and an AppSec challenge</dd></div>
+              <div><dt>Venue</dt><dd>STEM Building (V)<br />South Texas College, Pecan Campus</dd></div>
+              <div><dt>Date</dt><dd>Sat, Jan 30, 2027 · 8:30&nbsp;AM to 3:30&nbsp;PM</dd></div>
+              <div><dt>What</dt><dd>Breakfast, two talks, a guided exercise, a sponsored lunch, and an afternoon workshop.</dd></div>
             </dl>
             <div class="event__links">
-              <a href="https://owasp.org/meetings/186dc889-a356-4650-a543-26ba589ca983" class="event__cal" target="_blank" rel="noopener">Details &amp; RSVP</a>
-              <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=OWASP+McAllen+Kickoff&amp;dates=20261212T140000Z/20261212T180000Z&amp;location=South+Texas+College+-+Pecan+Campus,+3201+Pecan+Blvd,+McAllen,+TX+78501&amp;details=OWASP+McAllen+chapter+kickoff+meeting" class="event__cal" target="_blank" rel="noopener"><img src="assets/icons/add.svg" alt="" />Add to calendar</a>
+              <a href="/meetings/#2027-01-30-secure-by-design" class="event__cal">Details and map</a>
+              <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=OWASP+McAllen%3A+Secure+by+Design&amp;dates=20270130T143000Z%2F20270130T213000Z&amp;location=STEM+Building+%28V%29%2C+South+Texas+College+Pecan+Campus%2C+3201+W.+Pecan+Blvd.%2C+McAllen%2C+TX+78501&amp;details=Breakfast%2C+two+talks%2C+a+guided+exercise%2C+a+sponsored+lunch%2C+and+an+afternoon+workshop.+Planned+date%3B+check+owaspmcallen.org%2Fmeetings+for+changes.%0A%0Ahttps%3A%2F%2Fowaspmcallen.org%2Fmeetings%2F%232027-01-30-secure-by-design&amp;ctz=America%2FChicago" class="event__cal" target="_blank" rel="noopener"><img src="/assets/icons/add.svg" alt="" />Add to calendar</a>
             </div>
           </div>
         </article>
-        <article class="event event--past">
-          <div class="event__img"><img src="assets/img/meeting-first.webp" alt="Drinks at Sovereign Coffee" /><span class="event__tag">Past meeting</span></div>
+        <article class="event event--past" data-show-from="2026-12-12T18:00:00Z" data-show-until="2027-01-30T21:30:00Z">
+          <div class="event__img"><img src="/assets/img/meeting-kickoff.webp" alt="OWASP McAllen Kickoff" loading="lazy" /><span class="event__tag">Past meeting</span></div>
           <div class="event__body">
-            <h3 class="event__name">OWASP McAllen First Meeting</h3>
+            <h3 class="event__name">OWASP McAllen Kickoff</h3>
             <dl>
-              <div><dt>Venue</dt><dd>Sovereign Coffee Trenton<br />2500 W Trenton Rd, Edinburg</dd></div>
-              <div><dt>Date</dt><dd>Sat, Nov 7, 2026 · 8 AM – 12 PM CST</dd></div>
-              <div><dt>What</dt><dd>Coffee and a chat about the Robot TARA project</dd></div>
+              <div><dt>Venue</dt><dd>STEM Building (V)<br />South Texas College, Pecan Campus</dd></div>
+              <div><dt>Date</dt><dd>Sat, Dec 12, 2026 · 8&nbsp;AM to noon</dd></div>
+              <div><dt>What</dt><dd>Breakfast tacos, short talks, and Mission Zero, the chapter’s AppSec scavenger hunt.</dd></div>
             </dl>
             <div class="event__links">
-              <a href="https://owasp.org/meetings/24ca2048-e6ba-4f19-a492-45396256c743" class="event__cal" target="_blank" rel="noopener">View details</a>
+              <a href="/agenda/" class="event__cal">Kickoff agenda</a>
+              <a href="https://owasp.org/meetings/186dc889-a356-4650-a543-26ba589ca983" class="event__cal" target="_blank" rel="noopener">View on owasp.org</a>
+            </div>
+          </div>
+        </article>
+        <article class="event" data-show-from="2027-01-30T21:30:00Z" data-show-until="2027-02-27T18:00:00Z" hidden>
+          <div class="event__img event__img--date"><span class="event__date" aria-hidden="true"><span>Sat</span><strong>27</strong><span>Feb 2027</span></span><span class="event__tag">Next meeting · planned</span></div>
+          <div class="event__body">
+            <h3 class="event__name">API Security</h3>
+            <dl>
+              <div><dt>Venue</dt><dd>STEM Building (V)<br />South Texas College, Pecan Campus</dd></div>
+              <div><dt>Date</dt><dd>Sat, Feb 27, 2027 · 9&nbsp;AM to noon</dd></div>
+              <div><dt>What</dt><dd>One talk and a guided API design exercise.</dd></div>
+            </dl>
+            <div class="event__links">
+              <a href="/meetings/#2027-02-27-api-security" class="event__cal">Details and map</a>
+              <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=OWASP+McAllen%3A+API+Security&amp;dates=20270227T150000Z%2F20270227T180000Z&amp;location=STEM+Building+%28V%29%2C+South+Texas+College+Pecan+Campus%2C+3201+W.+Pecan+Blvd.%2C+McAllen%2C+TX+78501&amp;details=One+talk+and+a+guided+API+design+exercise.+Planned+date%3B+check+owaspmcallen.org%2Fmeetings+for+changes.%0A%0Ahttps%3A%2F%2Fowaspmcallen.org%2Fmeetings%2F%232027-02-27-api-security&amp;ctz=America%2FChicago" class="event__cal" target="_blank" rel="noopener"><img src="/assets/icons/add.svg" alt="" />Add to calendar</a>
+            </div>
+          </div>
+        </article>
+        <article class="event event--past" data-show-from="2027-01-30T21:30:00Z" data-show-until="2027-02-27T18:00:00Z" hidden>
+          <div class="event__img event__img--date"><span class="event__date" aria-hidden="true"><span>Sat</span><strong>30</strong><span>Jan 2027</span></span><span class="event__tag">Past meeting</span></div>
+          <div class="event__body">
+            <h3 class="event__name">Season launch: Secure by Design</h3>
+            <dl>
+              <div><dt>Venue</dt><dd>STEM Building (V)<br />South Texas College, Pecan Campus</dd></div>
+              <div><dt>Date</dt><dd>Sat, Jan 30, 2027 · 8:30&nbsp;AM to 3:30&nbsp;PM</dd></div>
+              <div><dt>What</dt><dd>Breakfast, two talks, a guided exercise, a sponsored lunch, and an afternoon workshop.</dd></div>
+            </dl>
+            <div class="event__links">
+              
+            </div>
+          </div>
+        </article>
+        <article class="event" data-show-from="2027-02-27T18:00:00Z" data-show-until="2027-03-13T18:00:00Z" hidden>
+          <div class="event__img event__img--date"><span class="event__date" aria-hidden="true"><span>Sat</span><strong>13</strong><span>Mar 2027</span></span><span class="event__tag">Next meeting · planned</span></div>
+          <div class="event__body">
+            <h3 class="event__name">Secure AI Applications</h3>
+            <dl>
+              <div><dt>Venue</dt><dd>STEM Building (V)<br />South Texas College, Pecan Campus</dd></div>
+              <div><dt>Date</dt><dd>Sat, Mar 13, 2027 · 9&nbsp;AM to noon</dd></div>
+              <div><dt>What</dt><dd>Review the data boundaries and tool permissions of a sample app.</dd></div>
+            </dl>
+            <div class="event__links">
+              <a href="/meetings/#2027-03-13-secure-ai-applications" class="event__cal">Details and map</a>
+              <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=OWASP+McAllen%3A+Secure+AI+Applications&amp;dates=20270313T150000Z%2F20270313T180000Z&amp;location=STEM+Building+%28V%29%2C+South+Texas+College+Pecan+Campus%2C+3201+W.+Pecan+Blvd.%2C+McAllen%2C+TX+78501&amp;details=Review+the+data+boundaries+and+tool+permissions+of+a+sample+app.+Planned+date%3B+check+owaspmcallen.org%2Fmeetings+for+changes.%0A%0Ahttps%3A%2F%2Fowaspmcallen.org%2Fmeetings%2F%232027-03-13-secure-ai-applications&amp;ctz=America%2FChicago" class="event__cal" target="_blank" rel="noopener"><img src="/assets/icons/add.svg" alt="" />Add to calendar</a>
+            </div>
+          </div>
+        </article>
+        <article class="event event--past" data-show-from="2027-02-27T18:00:00Z" data-show-until="2027-03-13T18:00:00Z" hidden>
+          <div class="event__img event__img--date"><span class="event__date" aria-hidden="true"><span>Sat</span><strong>27</strong><span>Feb 2027</span></span><span class="event__tag">Past meeting</span></div>
+          <div class="event__body">
+            <h3 class="event__name">API Security</h3>
+            <dl>
+              <div><dt>Venue</dt><dd>STEM Building (V)<br />South Texas College, Pecan Campus</dd></div>
+              <div><dt>Date</dt><dd>Sat, Feb 27, 2027 · 9&nbsp;AM to noon</dd></div>
+              <div><dt>What</dt><dd>One talk and a guided API design exercise.</dd></div>
+            </dl>
+            <div class="event__links">
+              
+            </div>
+          </div>
+        </article>
+        <article class="event" data-show-from="2027-03-13T18:00:00Z" data-show-until="2027-04-16T01:00:00Z" hidden>
+          <div class="event__img event__img--date"><span class="event__date" aria-hidden="true"><span>Thu</span><strong>15</strong><span>Apr 2027</span></span><span class="event__tag">Next meeting · planned</span></div>
+          <div class="event__body">
+            <h3 class="event__name">AppSec Night</h3>
+            <dl>
+              <div><dt>Venue</dt><dd>STEM Building (V)<br />South Texas College, Pecan Campus</dd></div>
+              <div><dt>Date</dt><dd>Thu, Apr 15, 2027 · 6 to 8&nbsp;PM</dd></div>
+              <div><dt>What</dt><dd>Small groups review a sample app and share what they’d change.</dd></div>
+            </dl>
+            <div class="event__links">
+              <a href="/meetings/#2027-04-15-appsec-night" class="event__cal">Details and map</a>
+              <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=OWASP+McAllen%3A+AppSec+Night&amp;dates=20270415T230000Z%2F20270416T010000Z&amp;location=STEM+Building+%28V%29%2C+South+Texas+College+Pecan+Campus%2C+3201+W.+Pecan+Blvd.%2C+McAllen%2C+TX+78501&amp;details=Small+groups+review+a+sample+app+and+share+what+they%E2%80%99d+change.+Planned+date%3B+check+owaspmcallen.org%2Fmeetings+for+changes.%0A%0Ahttps%3A%2F%2Fowaspmcallen.org%2Fmeetings%2F%232027-04-15-appsec-night&amp;ctz=America%2FChicago" class="event__cal" target="_blank" rel="noopener"><img src="/assets/icons/add.svg" alt="" />Add to calendar</a>
+            </div>
+          </div>
+        </article>
+        <article class="event event--past" data-show-from="2027-03-13T18:00:00Z" data-show-until="2027-04-16T01:00:00Z" hidden>
+          <div class="event__img event__img--date"><span class="event__date" aria-hidden="true"><span>Sat</span><strong>13</strong><span>Mar 2027</span></span><span class="event__tag">Past meeting</span></div>
+          <div class="event__body">
+            <h3 class="event__name">Secure AI Applications</h3>
+            <dl>
+              <div><dt>Venue</dt><dd>STEM Building (V)<br />South Texas College, Pecan Campus</dd></div>
+              <div><dt>Date</dt><dd>Sat, Mar 13, 2027 · 9&nbsp;AM to noon</dd></div>
+              <div><dt>What</dt><dd>Review the data boundaries and tool permissions of a sample app.</dd></div>
+            </dl>
+            <div class="event__links">
+              
+            </div>
+          </div>
+        </article>
+        <article class="event" data-show-from="2027-04-16T01:00:00Z" data-show-until="2027-04-24T17:00:00Z" hidden>
+          <div class="event__img event__img--date"><span class="event__date" aria-hidden="true"><span>Sat</span><strong>24</strong><span>Apr 2027</span></span><span class="event__tag">Next meeting · planned</span></div>
+          <div class="event__body">
+            <h3 class="event__name">Identity and Access</h3>
+            <dl>
+              <div><dt>Venue</dt><dd>STEM Building (V)<br />South Texas College, Pecan Campus</dd></div>
+              <div><dt>Date</dt><dd>Sat, Apr 24, 2027 · 9&nbsp;AM to noon</dd></div>
+              <div><dt>What</dt><dd>Work through authentication and authorization decisions.</dd></div>
+            </dl>
+            <div class="event__links">
+              <a href="/meetings/#2027-04-24-identity-and-access" class="event__cal">Details and map</a>
+              <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=OWASP+McAllen%3A+Identity+and+Access&amp;dates=20270424T140000Z%2F20270424T170000Z&amp;location=STEM+Building+%28V%29%2C+South+Texas+College+Pecan+Campus%2C+3201+W.+Pecan+Blvd.%2C+McAllen%2C+TX+78501&amp;details=Work+through+authentication+and+authorization+decisions.+Planned+date%3B+check+owaspmcallen.org%2Fmeetings+for+changes.%0A%0Ahttps%3A%2F%2Fowaspmcallen.org%2Fmeetings%2F%232027-04-24-identity-and-access&amp;ctz=America%2FChicago" class="event__cal" target="_blank" rel="noopener"><img src="/assets/icons/add.svg" alt="" />Add to calendar</a>
+            </div>
+          </div>
+        </article>
+        <article class="event event--past" data-show-from="2027-04-16T01:00:00Z" data-show-until="2027-04-24T17:00:00Z" hidden>
+          <div class="event__img event__img--date"><span class="event__date" aria-hidden="true"><span>Thu</span><strong>15</strong><span>Apr 2027</span></span><span class="event__tag">Past meeting</span></div>
+          <div class="event__body">
+            <h3 class="event__name">AppSec Night</h3>
+            <dl>
+              <div><dt>Venue</dt><dd>STEM Building (V)<br />South Texas College, Pecan Campus</dd></div>
+              <div><dt>Date</dt><dd>Thu, Apr 15, 2027 · 6 to 8&nbsp;PM</dd></div>
+              <div><dt>What</dt><dd>Small groups review a sample app and share what they’d change.</dd></div>
+            </dl>
+            <div class="event__links">
+              
+            </div>
+          </div>
+        </article>
+        <article class="event" data-show-from="2027-04-24T17:00:00Z" data-show-until="2027-05-22T17:00:00Z" hidden>
+          <div class="event__img event__img--date"><span class="event__date" aria-hidden="true"><span>Sat</span><strong>22</strong><span>May 2027</span></span><span class="event__tag">Next meeting · planned</span></div>
+          <div class="event__body">
+            <h3 class="event__name">Secure Software Delivery</h3>
+            <dl>
+              <div><dt>Venue</dt><dd>STEM Building (V)<br />South Texas College, Pecan Campus</dd></div>
+              <div><dt>Date</dt><dd>Sat, May 22, 2027 · 9&nbsp;AM to noon</dd></div>
+              <div><dt>What</dt><dd>Review a sample CI/CD pipeline and its dependencies.</dd></div>
+            </dl>
+            <div class="event__links">
+              <a href="/meetings/#2027-05-22-secure-software-delivery" class="event__cal">Details and map</a>
+              <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=OWASP+McAllen%3A+Secure+Software+Delivery&amp;dates=20270522T140000Z%2F20270522T170000Z&amp;location=STEM+Building+%28V%29%2C+South+Texas+College+Pecan+Campus%2C+3201+W.+Pecan+Blvd.%2C+McAllen%2C+TX+78501&amp;details=Review+a+sample+CI%2FCD+pipeline+and+its+dependencies.+Planned+date%3B+check+owaspmcallen.org%2Fmeetings+for+changes.%0A%0Ahttps%3A%2F%2Fowaspmcallen.org%2Fmeetings%2F%232027-05-22-secure-software-delivery&amp;ctz=America%2FChicago" class="event__cal" target="_blank" rel="noopener"><img src="/assets/icons/add.svg" alt="" />Add to calendar</a>
+            </div>
+          </div>
+        </article>
+        <article class="event event--past" data-show-from="2027-04-24T17:00:00Z" data-show-until="2027-05-22T17:00:00Z" hidden>
+          <div class="event__img event__img--date"><span class="event__date" aria-hidden="true"><span>Sat</span><strong>24</strong><span>Apr 2027</span></span><span class="event__tag">Past meeting</span></div>
+          <div class="event__body">
+            <h3 class="event__name">Identity and Access</h3>
+            <dl>
+              <div><dt>Venue</dt><dd>STEM Building (V)<br />South Texas College, Pecan Campus</dd></div>
+              <div><dt>Date</dt><dd>Sat, Apr 24, 2027 · 9&nbsp;AM to noon</dd></div>
+              <div><dt>What</dt><dd>Work through authentication and authorization decisions.</dd></div>
+            </dl>
+            <div class="event__links">
+              
+            </div>
+          </div>
+        </article>
+        <article class="event" data-show-from="2027-05-22T17:00:00Z" data-show-until="2027-06-12T17:00:00Z" hidden>
+          <div class="event__img event__img--date"><span class="event__date" aria-hidden="true"><span>Sat</span><strong>12</strong><span>Jun 2027</span></span><span class="event__tag">Next meeting · planned</span></div>
+          <div class="event__body">
+            <h3 class="event__name">Threat Modeling Workshop</h3>
+            <dl>
+              <div><dt>Venue</dt><dd>STEM Building (V)<br />South Texas College, Pecan Campus</dd></div>
+              <div><dt>Date</dt><dd>Sat, Jun 12, 2027 · 9&nbsp;AM to noon</dd></div>
+              <div><dt>What</dt><dd>Take one app from requirements through release.</dd></div>
+            </dl>
+            <div class="event__links">
+              <a href="/meetings/#2027-06-12-threat-modeling" class="event__cal">Details and map</a>
+              <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=OWASP+McAllen%3A+Threat+Modeling+Workshop&amp;dates=20270612T140000Z%2F20270612T170000Z&amp;location=STEM+Building+%28V%29%2C+South+Texas+College+Pecan+Campus%2C+3201+W.+Pecan+Blvd.%2C+McAllen%2C+TX+78501&amp;details=Take+one+app+from+requirements+through+release.+Planned+date%3B+check+owaspmcallen.org%2Fmeetings+for+changes.%0A%0Ahttps%3A%2F%2Fowaspmcallen.org%2Fmeetings%2F%232027-06-12-threat-modeling&amp;ctz=America%2FChicago" class="event__cal" target="_blank" rel="noopener"><img src="/assets/icons/add.svg" alt="" />Add to calendar</a>
+            </div>
+          </div>
+        </article>
+        <article class="event event--past" data-show-from="2027-05-22T17:00:00Z" data-show-until="2027-06-12T17:00:00Z" hidden>
+          <div class="event__img event__img--date"><span class="event__date" aria-hidden="true"><span>Sat</span><strong>22</strong><span>May 2027</span></span><span class="event__tag">Past meeting</span></div>
+          <div class="event__body">
+            <h3 class="event__name">Secure Software Delivery</h3>
+            <dl>
+              <div><dt>Venue</dt><dd>STEM Building (V)<br />South Texas College, Pecan Campus</dd></div>
+              <div><dt>Date</dt><dd>Sat, May 22, 2027 · 9&nbsp;AM to noon</dd></div>
+              <div><dt>What</dt><dd>Review a sample CI/CD pipeline and its dependencies.</dd></div>
+            </dl>
+            <div class="event__links">
+              
+            </div>
+          </div>
+        </article>
+        <article class="event event--past" data-show-from="2027-06-12T17:00:00Z" hidden>
+          <div class="event__img event__img--date"><span class="event__date" aria-hidden="true"><span>Sat</span><strong>12</strong><span>Jun 2027</span></span><span class="event__tag">Past meeting</span></div>
+          <div class="event__body">
+            <h3 class="event__name">Threat Modeling Workshop</h3>
+            <dl>
+              <div><dt>Venue</dt><dd>STEM Building (V)<br />South Texas College, Pecan Campus</dd></div>
+              <div><dt>Date</dt><dd>Sat, Jun 12, 2027 · 9&nbsp;AM to noon</dd></div>
+              <div><dt>What</dt><dd>Take one app from requirements through release.</dd></div>
+            </dl>
+            <div class="event__links">
+              
             </div>
           </div>
         </article>
       </div>
-      <p class="events__more"><a href="https://owasp.org/chapters/mcallen/meetings" target="_blank" rel="noopener">View all meetings on owasp.org</a></p>
+      <!-- /build-meetings:home -->
+      <p class="events__more"><a href="/meetings/">Full schedule, map and reminders</a></p>
     </section>
 
     <!-- ============ GET INVOLVED ============ -->
@@ -312,7 +503,7 @@
         <ul>
           <li><a href="#about">About Us</a></li>
           <li><a href="/projects/">Projects</a></li>
-          <li><a href="#meetings">Meetings</a></li>
+          <li><a href="/meetings/">Meetings</a></li>
           <li><a href="#leaders">Leaders</a></li>
           <li><a href="mailto:damian.villarreal@owasp.org">Contact</a></li>
         </ul>
@@ -336,7 +527,7 @@
     </div>
   </footer>
 
-  <script src="js/main.js?v=13959ef5b1"></script>
+  <script src="js/main.js?v=20535ada69"></script>
   <script src="js/hero.js?v=df26662a01"></script>
   <script src="js/wasps.js?v=63a586a67c"></script>
   <script src="js/auth.js?v=a6b7c3a115"></script>

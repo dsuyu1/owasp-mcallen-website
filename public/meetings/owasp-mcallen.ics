@@ -1,0 +1,198 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//OWASP McAllen//Meetings//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:OWASP McAllen meetings
+X-WR-CALDESC:OWASP McAllen chapter meetings. owaspmcallen.org/meetings
+X-WR-TIMEZONE:America/Chicago
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:2026-11-07-first-meeting@owaspmcallen.org
+DTSTAMP:20261216T000000Z
+SEQUENCE:0
+DTSTART:20261107T140000Z
+DTEND:20261107T180000Z
+SUMMARY:OWASP McAllen: OWASP McAllen First Meeting
+DESCRIPTION:Coffee and a chat about the Robot TARA project.\n\nhttps://owas
+ pmcallen.org/meetings/#2026-11-07-first-meeting
+LOCATION:Sovereign Coffee Trenton\, 2500 W Trenton Rd\, Edinburg\, TX 78539
+URL:https://owaspmcallen.org/meetings/#2026-11-07-first-meeting
+STATUS:CONFIRMED
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-12-12-kickoff@owaspmcallen.org
+DTSTAMP:20261216T000000Z
+SEQUENCE:0
+DTSTART:20261212T140000Z
+DTEND:20261212T180000Z
+SUMMARY:OWASP McAllen: OWASP McAllen Kickoff
+DESCRIPTION:Breakfast tacos\, short talks\, and Mission Zero\, the chapter
+ ’s AppSec scavenger hunt.\n\nhttps://owaspmcallen.org/meetings/#2026-12-
+ 12-kickoff
+LOCATION:STEM Building (V)\, South Texas College Pecan Campus\, 3201 W. Pec
+ an Blvd.\, McAllen\, TX 78501
+GEO:26.217863;-98.255782
+URL:https://owaspmcallen.org/meetings/#2026-12-12-kickoff
+STATUS:CONFIRMED
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-01-30-secure-by-design@owaspmcallen.org
+DTSTAMP:20261216T000000Z
+SEQUENCE:0
+DTSTART:20270130T143000Z
+DTEND:20270130T213000Z
+SUMMARY:OWASP McAllen: Secure by Design
+DESCRIPTION:Breakfast\, two talks\, a guided exercise\, a sponsored lunch\,
+  and an afternoon workshop. The morning exercise and the afternoon worksho
+ p use the same sample app\, so the day builds toward something you finish.
+ \n\nPlanned date: check the website for changes.\n\nhttps://owaspmcallen.o
+ rg/meetings/#2027-01-30-secure-by-design
+LOCATION:STEM Building (V)\, South Texas College Pecan Campus\, 3201 W. Pec
+ an Blvd.\, McAllen\, TX 78501
+GEO:26.217863;-98.255782
+URL:https://owaspmcallen.org/meetings/#2027-01-30-secure-by-design
+STATUS:TENTATIVE
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OWASP McAllen: Secure by Design tomorrow
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-02-27-api-security@owaspmcallen.org
+DTSTAMP:20261216T000000Z
+SEQUENCE:0
+DTSTART:20270227T150000Z
+DTEND:20270227T180000Z
+SUMMARY:OWASP McAllen: API Security
+DESCRIPTION:One talk and a guided API design exercise.\n\nPlanned date: che
+ ck the website for changes.\n\nhttps://owaspmcallen.org/meetings/#2027-02-
+ 27-api-security
+LOCATION:STEM Building (V)\, South Texas College Pecan Campus\, 3201 W. Pec
+ an Blvd.\, McAllen\, TX 78501
+GEO:26.217863;-98.255782
+URL:https://owaspmcallen.org/meetings/#2027-02-27-api-security
+STATUS:TENTATIVE
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OWASP McAllen: API Security tomorrow
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-03-13-secure-ai-applications@owaspmcallen.org
+DTSTAMP:20261216T000000Z
+SEQUENCE:0
+DTSTART:20270313T150000Z
+DTEND:20270313T180000Z
+SUMMARY:OWASP McAllen: Secure AI Applications
+DESCRIPTION:Review the data boundaries and tool permissions of a sample app
+ .\n\nPlanned date: check the website for changes.\n\nhttps://owaspmcallen.
+ org/meetings/#2027-03-13-secure-ai-applications
+LOCATION:STEM Building (V)\, South Texas College Pecan Campus\, 3201 W. Pec
+ an Blvd.\, McAllen\, TX 78501
+GEO:26.217863;-98.255782
+URL:https://owaspmcallen.org/meetings/#2027-03-13-secure-ai-applications
+STATUS:TENTATIVE
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OWASP McAllen: Secure AI Applications tomorrow
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-04-15-appsec-night@owaspmcallen.org
+DTSTAMP:20261216T000000Z
+SEQUENCE:0
+DTSTART:20270415T230000Z
+DTEND:20270416T010000Z
+SUMMARY:OWASP McAllen: AppSec Night
+DESCRIPTION:Small groups review a sample app and share what they’d change
+ .\n\nPlanned date: check the website for changes.\n\nhttps://owaspmcallen.
+ org/meetings/#2027-04-15-appsec-night
+LOCATION:STEM Building (V)\, South Texas College Pecan Campus\, 3201 W. Pec
+ an Blvd.\, McAllen\, TX 78501
+GEO:26.217863;-98.255782
+URL:https://owaspmcallen.org/meetings/#2027-04-15-appsec-night
+STATUS:TENTATIVE
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OWASP McAllen: AppSec Night tomorrow
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-04-24-identity-and-access@owaspmcallen.org
+DTSTAMP:20261216T000000Z
+SEQUENCE:0
+DTSTART:20270424T140000Z
+DTEND:20270424T170000Z
+SUMMARY:OWASP McAllen: Identity and Access
+DESCRIPTION:Work through authentication and authorization decisions.\n\nPla
+ nned date: check the website for changes.\n\nhttps://owaspmcallen.org/meet
+ ings/#2027-04-24-identity-and-access
+LOCATION:STEM Building (V)\, South Texas College Pecan Campus\, 3201 W. Pec
+ an Blvd.\, McAllen\, TX 78501
+GEO:26.217863;-98.255782
+URL:https://owaspmcallen.org/meetings/#2027-04-24-identity-and-access
+STATUS:TENTATIVE
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OWASP McAllen: Identity and Access tomorrow
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-05-22-secure-software-delivery@owaspmcallen.org
+DTSTAMP:20261216T000000Z
+SEQUENCE:0
+DTSTART:20270522T140000Z
+DTEND:20270522T170000Z
+SUMMARY:OWASP McAllen: Secure Software Delivery
+DESCRIPTION:Review a sample CI/CD pipeline and its dependencies.\n\nPlanned
+  date: check the website for changes.\n\nhttps://owaspmcallen.org/meetings
+ /#2027-05-22-secure-software-delivery
+LOCATION:STEM Building (V)\, South Texas College Pecan Campus\, 3201 W. Pec
+ an Blvd.\, McAllen\, TX 78501
+GEO:26.217863;-98.255782
+URL:https://owaspmcallen.org/meetings/#2027-05-22-secure-software-delivery
+STATUS:TENTATIVE
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OWASP McAllen: Secure Software Delivery tomorrow
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-06-12-threat-modeling@owaspmcallen.org
+DTSTAMP:20261216T000000Z
+SEQUENCE:0
+DTSTART:20270612T140000Z
+DTEND:20270612T170000Z
+SUMMARY:OWASP McAllen: Threat Modeling Workshop
+DESCRIPTION:Take one app from requirements through release.\n\nPlanned date
+ : check the website for changes.\n\nhttps://owaspmcallen.org/meetings/#202
+ 7-06-12-threat-modeling
+LOCATION:STEM Building (V)\, South Texas College Pecan Campus\, 3201 W. Pec
+ an Blvd.\, McAllen\, TX 78501
+GEO:26.217863;-98.255782
+URL:https://owaspmcallen.org/meetings/#2027-06-12-threat-modeling
+STATUS:TENTATIVE
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OWASP McAllen: Threat Modeling Workshop tomorrow
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

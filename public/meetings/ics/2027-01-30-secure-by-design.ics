@@ -1,0 +1,30 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//OWASP McAllen//Meetings//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:2027-01-30-secure-by-design@owaspmcallen.org
+DTSTAMP:20261216T000000Z
+SEQUENCE:0
+DTSTART:20270130T143000Z
+DTEND:20270130T213000Z
+SUMMARY:OWASP McAllen: Secure by Design
+DESCRIPTION:Breakfast\, two talks\, a guided exercise\, a sponsored lunch\,
+  and an afternoon workshop. The morning exercise and the afternoon worksho
+ p use the same sample app\, so the day builds toward something you finish.
+ \n\nPlanned date: check the website for changes.\n\nhttps://owaspmcallen.o
+ rg/meetings/#2027-01-30-secure-by-design
+LOCATION:STEM Building (V)\, South Texas College Pecan Campus\, 3201 W. Pec
+ an Blvd.\, McAllen\, TX 78501
+GEO:26.217863;-98.255782
+URL:https://owaspmcallen.org/meetings/#2027-01-30-secure-by-design
+STATUS:TENTATIVE
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OWASP McAllen: Secure by Design tomorrow
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

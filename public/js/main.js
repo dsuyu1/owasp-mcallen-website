@@ -20,3 +20,12 @@ document.addEventListener("keydown", (e) => {
 const onScroll = () => nav?.classList.toggle("is-scrolled", window.scrollY > 4 && nav.getBoundingClientRect().top <= 0);
 window.addEventListener("scroll", onScroll, { passive: true });
 onScroll();
+
+// Things that only show for a while, like the home page's "Next meeting" card
+// (built by tools/build-meetings.mjs): data-show-from / data-show-until.
+for (const el of document.querySelectorAll("[data-show-from], [data-show-until]")) {
+  const now = Date.now();
+  const from = el.dataset.showFrom ? Date.parse(el.dataset.showFrom) : -Infinity;
+  const until = el.dataset.showUntil ? Date.parse(el.dataset.showUntil) : Infinity;
+  el.hidden = !(now >= from && now < until);
+}

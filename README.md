@@ -18,6 +18,8 @@ With sign-in, see [Local development with sign-in](#local-development-with-sign-
 public/                       everything served to visitors (Pages build output)
   index.html                  home page
   projects/index.html         Projects page: "I'm interested!" buttons, volunteer band
+  meetings/index.html         Meetings page: next meeting, schedule, map, reminders (partly generated)
+  meetings/owasp-mcallen.ics  the meetings calendar feed (generated), and meetings/ics/<id>.ics per meeting
   leads/apply/index.html      chapter-lead application form
   ctf/index.html              Mission Zero: landing page and the participant's missions
   ctf/leaderboard/index.html  Mission Zero leaderboard (projector-friendly, refreshes itself)
@@ -35,6 +37,7 @@ public/                       everything served to visitors (Pages build output)
   _routes.json                only /api/*, /auth/* and /ctf/signal run Functions; everything else is static
 functions/                    Pages Functions (server code, not served as files)
   _lib/projects.js            the list of followable projects
+  _lib/meetings.js            the chapter's meetings (see Meetings below)
   _lib/groups.js              Discord groups: volunteers and leads
   _lib/application.js         lead application fields, validation, the email and the Discord message
   _lib/mail.js                sends email through the mailer Worker
@@ -61,6 +64,7 @@ workers/ctf-lab/              owaspmcallen-ctf-lab, Pixel Vault, the deliberatel
 workers/checkin-ping/         owaspmcallen-checkin-ping, the cron that triggers the 8 AM check-in ping on kickoff day
 workers/ctf-clock/            owaspmcallen-ctf-clock, the cron that runs the Mission Zero autopilot every minute on kickoff day
 tools/build-preview.py        builds offline preview files
+tools/build-meetings.mjs      builds the meeting schedule, home page cards and calendar files from _lib/meetings.js
 ```
 
 ## Discord features
@@ -178,6 +182,17 @@ npx wrangler d1 migrations apply owasp-mcallen --local
 npx wrangler pages dev
 ```
 
+## Meetings (/meetings/)
+
+`/meetings/` has the next meeting with a countdown, the schedule, the STC Pecan Campus map and directions, past meetings, and a bell that opens "Get meeting reminders".
+
+- **One list.** Every meeting is in `MEETINGS` in `functions/_lib/meetings.js`: date, McAllen start and end time, title, summary, venue, optional room and registration link, and `confirmed` (false shows it as *Planned*, and calendars get it as tentative). This repository is public, so private sessions don't go in it.
+- **After changing it**, run `node tools/build-meetings.mjs`, then `python3 -I tools/bust-cache.py`. The build checks the list, works out CST or CDT for each date, and rewrites the generated blocks (`<!-- build-meetings:… -->`) in `public/meetings/index.html` and the home page, the calendar feed `public/meetings/owasp-mcallen.ics`, and one `.ics` per meeting in `public/meetings/ics/`. Running it twice changes nothing.
+- **Changing a meeting someone may have in their calendar**: also raise its `sequence` (and set `updated` to now), so calendar apps replace the old copy. To call one off, set `cancelled: true` and rebuild instead of deleting it, so subscribed calendars show it as cancelled.
+- **Nothing goes stale.** The home page carries a card for each meeting still to come, each with the dates it shows between (`data-show-from` / `data-show-until`, applied by `js/main.js`), so "Next meeting" moves on by itself after each meeting. On `/meetings/`, `js/meetings.js` dims meetings that are over and moves "Next meeting" along. The past-meetings list and the event data for search engines update on the next build.
+- **Reminders.** The bell offers the calendar feed (`webcal://owaspmcallen.org/meetings/owasp-mcallen.ics`, or Google Calendar's subscribe link). Calendars refresh it about every 12 hours and remind people the day before each meeting. The bell turns yellow once someone subscribes (remembered in the browser only).
+- **The map** is shared with `/agenda/`: `js/campus-map.js` runs any `[data-cmap]` map and `[data-gmap]` button on the page. The SVG is in each page.
+
 ## Kickoff check-in (/agenda/#check-in)
 
 On kickoff day the banner on every page says "Check in" and links to a box at the top of `/agenda/`. People type their name and nothing else. Then the page asks whether they already RSVP'd on Eventbrite; "Not yet" shows the Eventbrite link, which is how the chapter gets their email.
@@ -253,7 +268,7 @@ Test-only (never set in production): `ANTHROPIC_BASE_URL`, `SITE_URL`, `DISCORD_
 
 ## Content
 
-Page content comes from the chapter's page on owasp.org (https://owasp.org/chapters/mcallen): the About text, focus areas, Robot TARA project, leaders, meetings and social links. Meeting and project images were downloaded from that page into `public/assets/img/` (`chapter-banner.webp`, `robot-tara.webp`, `meeting-*.webp`). When owasp.org changes, for example a new meeting, update `public/index.html` to match.
+Page content comes from the chapter's page on owasp.org (https://owasp.org/chapters/mcallen): the About text, focus areas, Robot TARA project, leaders, meetings and social links. Meeting and project images were downloaded from that page into `public/assets/img/` (`chapter-banner.webp`, `robot-tara.webp`, `meeting-*.webp`). When owasp.org changes, update `public/index.html` to match. Meetings come from `functions/_lib/meetings.js` (see Meetings above); post each one on owasp.org too, where people RSVP.
 
 The hero shows the OWASP logo as inline SVG with a CSS animation. The paths come from https://owasp.org/images/logos/owasp-logo.svg. Visitors with "reduce motion" turned on see it static.
 
